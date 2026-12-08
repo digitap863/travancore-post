@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiEye, FiEyeOff, FiAlertCircle } from "react-icons/fi";
 import Image from "next/image";
+import { useAuthStore } from "@/stores/admin/authStore";
 
 const BG_IMAGE = "/images/admin/login.png";
 
@@ -13,49 +14,35 @@ const BG_IMAGE = "/images/admin/login.png";
 
 export default function Login() {
   const router = useRouter();
+  const { login, isLoading, error: authError, clearError } = useAuthStore();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [validationError, setValidationError] = useState("");
+
+  const error = validationError || authError || "";
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (loading) return;
-    setError("");
+    if (isLoading) return;
+    setValidationError("");
+    clearError();
 
     const trimmed = email.trim();
     if (!trimmed || !password) {
-      setError("Please enter your email and password.");
+      setValidationError("Please enter your email and password.");
       return;
     }
     if (!/^\S+@\S+\.\S+$/.test(trimmed)) {
-      setError("Please enter a valid email address.");
+      setValidationError("Please enter a valid email address.");
       return;
     }
 
-    setLoading(true);
-    try {
-      // TODO: connect your authentication endpoint
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: trimmed, password, remember }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        setError(data?.message || "Invalid email or password.");
-        setLoading(false);
-        return;
-      }
-
-      router.push("/admin"); // where to go after a successful login
-    } catch {
-      setError("Something went wrong. Please try again.");
-      setLoading(false);
+    const success = await login(trimmed, password);
+    if (success) {
+      router.push("/dasboard");
     }
   };
 
@@ -156,10 +143,10 @@ export default function Login() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={isLoading}
               className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#14306E] text-[14.5px] font-semibold text-white transition-colors hover:bg-[#0F2557] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {loading ? (
+              {isLoading ? (
                 <>
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                   Signing in…
