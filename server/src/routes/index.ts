@@ -1,7 +1,12 @@
 import { Router, type Request, type Response } from "express";
 import mongoose from "mongoose";
+import adminUserRoutes from "./adminUser.routes.js";
+import authRoutes from "./auth.routes.js";
 
 const router = Router();
+
+router.use("/auth", authRoutes);
+router.use("/admin/users", adminUserRoutes);
 
 router.get("/health", (_req: Request, res: Response) => {
   const dbStates: Record<number, string> = {
