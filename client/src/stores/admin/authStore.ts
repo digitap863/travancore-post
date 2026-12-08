@@ -1,6 +1,7 @@
 import axios from "axios";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { api } from "@/lib/api";
 
 export type UserRole = "admin" | "editor";
 
@@ -34,15 +35,6 @@ interface AuthState {
   clearError: () => void;
 }
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
-  "http://localhost:4000/api/v1";
-
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  withCredentials: true,
-  headers: { "Content-Type": "application/json" },
-});
 
 export const useAuthStore = create<AuthState>()(
   persist(
