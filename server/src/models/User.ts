@@ -9,9 +9,8 @@ export interface IRefreshToken {
 }
 
 export interface IPasswordReset {
-  otpHash: string;
+  tokenHash: string;
   expiresAt: Date;
-  attempts: number;
 }
 
 export interface IUser extends Document {
@@ -39,9 +38,8 @@ const refreshTokenSchema = new Schema<IRefreshToken>(
 
 const passwordResetSchema = new Schema<IPasswordReset>(
   {
-    otpHash: { type: String, required: true },
+    tokenHash: { type: String, required: true },
     expiresAt: { type: Date, required: true },
-    attempts: { type: Number, default: 0 },
   },
   { _id: false },
 );

@@ -9,14 +9,11 @@ import { useAuthStore } from "@/stores/admin/authStore";
 
 const BG_IMAGE = "/images/admin/login.png";
 
-type AuthView = "login" | "forgot" | "reset";
-
-
-
+type AuthView = "login" | "forgot";
 
 export default function Login() {
   const router = useRouter();
-  const { login, isLoading, error: authError, clearError } = useAuthStore();
+  const { login, forgotPassword, isLoading, error: authError, clearError } = useAuthStore();
 
   const [view, setView] = useState<AuthView>("login");
 
@@ -26,15 +23,11 @@ export default function Login() {
   const [remember, setRemember] = useState(true);
 
   const [forgotEmail, setForgotEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showNewPassword, setShowNewPassword] = useState(false);
 
   const [validationError, setValidationError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
 
-  const error = validationError || (view === "login" ? authError : "") || "";
+  const error = validationError || authError || "";
 
   const switchView = (nextView: AuthView, keepStatus = false) => {
     setValidationError("");
@@ -66,9 +59,12 @@ export default function Login() {
     }
   };
 
-  const handleForgotSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleForgotSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isLoading) return;
     setValidationError("");
+    setStatusMessage("");
+    clearError();
 
     const trimmed = forgotEmail.trim();
     if (!trimmed) {
@@ -80,34 +76,12 @@ export default function Login() {
       return;
     }
 
-    setForgotEmail(trimmed);
-    setOtp("");
-    setNewPassword("");
-    setConfirmPassword("");
-    setStatusMessage(`Check ${trimmed} for the 6-digit verification code.`);
-    switchView("reset", true);
-  };
-
-  const handleResetSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setValidationError("");
-
-    const trimmedOtp = otp.trim();
-    if (!/^\d{6}$/.test(trimmedOtp)) {
-      setValidationError("Please enter the 6-digit code sent to your email.");
-      return;
+    const message = await forgotPassword(trimmed);
+    if (message) {
+      setEmail(trimmed);
+      setStatusMessage(message);
+      switchView("login", true);
     }
-    if (newPassword.length < 8) {
-      setValidationError("New password must be at least 8 characters.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setValidationError("Passwords do not match.");
-      return;
-    }
-
-    setStatusMessage("Password reset complete. You can now sign in.");
-    switchView("login", true);
   };
 
   return (
@@ -138,14 +112,12 @@ export default function Login() {
           </Link>
 
           <h1 className="mt-7 text-[22px] font-semibold text-[#111827]">
-            {view === "login" && "Admin login"}
-            {view === "forgot" && "Forgot password"}
-            {view === "reset" && "Reset password"}
+            {view === "login" ? "Admin login" : "Forgot password"}
           </h1>
           <p className="mt-1 text-[14px] text-[#6B7280]">
-            {view === "login" && "Sign in to manage the newsroom."}
-            {view === "forgot" && "Enter your email to receive a reset code."}
-            {view === "reset" && "Enter the 6-digit code and your new password."}
+            {view === "login"
+              ? "Sign in to manage the newsroom."
+              : "Enter your email to receive a password reset link."}
           </p>
 
           {statusMessage && !error && (
@@ -267,9 +239,17 @@ export default function Login() {
 
               <button
                 type="submit"
-                className="flex h-11 w-full cursor-pointer items-center justify-center rounded-md bg-[#14306E] text-[14.5px] font-semibold text-white transition-colors hover:bg-[#0F2557]"
+                disabled={isLoading}
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#14306E] text-[14.5px] font-semibold text-white transition-colors hover:bg-[#0F2557] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Send reset code
+                {isLoading ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                    Sending link…
+                  </>
+                ) : (
+                  "Send reset link"
+                )}
               </button>
 
               <button
@@ -280,89 +260,6 @@ export default function Login() {
                 <FiArrowLeft className="h-3.5 w-3.5" />
                 Back to sign in
               </button>
-            </form>
-          )}
-
-          {view === "reset" && (
-            <form onSubmit={handleResetSubmit} noValidate className="mt-6 space-y-4">
-              <div>
-                <label htmlFor="reset-otp" className="mb-1.5 block text-[13px] font-medium text-[#374151]">
-                  6-digit code
-                </label>
-                <input
-                  id="reset-otp"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoComplete="one-time-code"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  className="h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3.5 text-[14.5px] tracking-widest text-[#111827] outline-none transition-colors focus:border-[#14306E]"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="new-password" className="mb-1.5 block text-[13px] font-medium text-[#374151]">
-                  New password
-                </label>
-                <div className="relative">
-                  <input
-                    id="new-password"
-                    type={showNewPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="h-11 w-full rounded-md border border-[#D1D5DB] bg-white pl-3.5 pr-11 text-[14.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword((v) => !v)}
-                    aria-label={showNewPassword ? "Hide password" : "Show password"}
-                    className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[#9CA3AF] transition-colors hover:text-[#374151]"
-                  >
-                    {showNewPassword ? <FiEyeOff className="h-[17px] w-[17px]" /> : <FiEye className="h-[17px] w-[17px]" />}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="confirm-password" className="mb-1.5 block text-[13px] font-medium text-[#374151]">
-                  Confirm password
-                </label>
-                <input
-                  id="confirm-password"
-                  type={showNewPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3.5 text-[14.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="flex h-11 w-full cursor-pointer items-center justify-center rounded-md bg-[#14306E] text-[14.5px] font-semibold text-white transition-colors hover:bg-[#0F2557]"
-              >
-                Reset password
-              </button>
-
-              <div className="flex items-center justify-between pt-1 text-[13px]">
-                <button
-                  type="button"
-                  onClick={() => switchView("forgot")}
-                  className="cursor-pointer font-medium text-[#4B5563] hover:text-[#111827] hover:underline"
-                >
-                  Change email
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchView("login")}
-                  className="flex cursor-pointer items-center gap-1.5 font-medium text-[#14306E] hover:underline"
-                >
-                  <FiArrowLeft className="h-3.5 w-3.5" />
-                  Back to sign in
-                </button>
-              </div>
             </form>
           )}
         </div>

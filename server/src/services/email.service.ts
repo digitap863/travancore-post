@@ -1,45 +1,67 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
 
-const resendClient = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
-const DEFAULT_FROM = "Travancore Post <onboarding@resend.dev>";
+const transporter =
+  env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS
+    ? nodemailer.createTransport({
+        host: env.SMTP_HOST,
+        port: env.SMTP_PORT,
+        secure: env.SMTP_PORT === 465,
+        auth: {
+          user: env.SMTP_USER,
+          pass: env.SMTP_PASS,
+        },
+      })
+    : null;
 
 /**
- * Sends a password reset OTP email via Resend (or logs to console in non-production if unconfigured).
+ * Sends a password reset link email via Nodemailer (or logs to console in non-production if SMTP is unconfigured).
  */
-export async function sendPasswordResetOtpEmail(
+export async function sendPasswordResetLinkEmail(
   to: string,
   name: string,
-  otp: string,
+  resetUrl: string,
 ): Promise<void> {
-  if (!resendClient) {
+  if (!transporter) {
     if (env.NODE_ENV === "production") {
       throw new AppError("Email service is not configured", 500, "EMAIL_NOT_CONFIGURED");
     }
-    console.log(`[DEV EMAIL] Password reset OTP for ${to}: ${otp} (valid for 10 minutes)`);
+    console.log(`[DEV EMAIL] Password reset link for ${to}: ${resetUrl} (valid for 15 minutes)`);
     return;
   }
 
-  const from = env.NEWSLETTER_FROM?.trim() || DEFAULT_FROM;
+  const from =
+    env.SMTP_FROM?.trim() ||
+    env.NEWSLETTER_FROM?.trim() ||
+    env.SMTP_USER;
 
-  const { error } = await resendClient.emails.send({
-    from,
-    to,
-    subject: "Travancore Post - Password Reset OTP",
-    html: `
-      <div style="font-family: sans-serif; line-height: 1.6; color: #111;">
-        <h2>Password Reset Request</h2>
-        <p>Hello ${name},</p>
-        <p>Use the following 6-digit OTP to reset your password:</p>
-        <p style="font-size: 24px; font-weight: bold; letter-spacing: 4px;">${otp}</p>
-        <p>This code expires in 10 minutes. If you did not request this, you can ignore this email.</p>
-      </div>
-    `,
-  });
-
-  if (error) {
-    console.error("Failed to send password reset email via Resend:", error);
-    throw new AppError("Failed to send OTP email", 502, "EMAIL_SEND_FAILED");
+  try {
+    await transporter.sendMail({
+      from,
+      to,
+      subject: "Travancore Post - Reset Your Password",
+      html: `
+        <div style="font-family: sans-serif; line-height: 1.6; color: #111;">
+          <h2>Password Reset Request</h2>
+          <p>Hello ${name},</p>
+          <p>Click the button below to set a new password:</p>
+          <p style="margin: 24px 0;">
+            <a
+              href="${resetUrl}"
+              style="display: inline-block; padding: 12px 24px; background-color: #14306E; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600;"
+            >
+              Reset Password
+            </a>
+          </p>
+          <p>Or copy and paste this link into your browser:</p>
+          <p style="word-break: break-all; color: #14306E;">${resetUrl}</p>
+          <p>This link expires in 15 minutes. If you did not request this, you can ignore this email.</p>
+        </div>
+      `,
+    });
+  } catch (error) {
+    console.error("Failed to send password reset email via Nodemailer:", error);
+    throw new AppError("Failed to send password reset email", 502, "EMAIL_SEND_FAILED");
   }
 }

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { api } from "@/lib/api";
+import { api, configureApiAuth } from "@/lib/api";
 
 export type UserRole = "admin" | "editor";
 
@@ -32,9 +32,16 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<boolean>;
+  forgotPassword: (email: string) => Promise<string | null>;
+  resetPassword: (
+    token: string,
+    newPassword: string,
+    confirmPassword: string,
+  ) => Promise<string | null>;
+  logout: () => Promise<void>;
+  clearAuth: () => void;
   clearError: () => void;
 }
-
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -46,6 +53,29 @@ export const useAuthStore = create<AuthState>()(
       error: null,
 
       clearError: () => set({ error: null }),
+
+      clearAuth: () =>
+        set({
+          user: null,
+          accessToken: null,
+          isAuthenticated: false,
+          isLoading: false,
+          error: null,
+        }),
+
+      logout: async () => {
+        try {
+          await api.post("/auth/logout");
+        } finally {
+          set({
+            user: null,
+            accessToken: null,
+            isAuthenticated: false,
+            isLoading: false,
+            error: null,
+          });
+        }
+      },
 
       login: async (email: string, password: string) => {
         set({ isLoading: true, error: null });
@@ -97,6 +127,82 @@ export const useAuthStore = create<AuthState>()(
           return false;
         }
       },
+
+      forgotPassword: async (email: string) => {
+        set({ isLoading: true, error: null });
+
+        try {
+          const { data: payload } = await api.post<{
+            success: boolean;
+            data?: { message?: string };
+            error?: { message?: string };
+          }>("/auth/forgot-password", { email });
+
+          if (!payload?.success) {
+            set({
+              isLoading: false,
+              error: payload?.error?.message || "Failed to send reset link.",
+            });
+            return null;
+          }
+
+          set({ isLoading: false, error: null });
+          return (
+            payload.data?.message ||
+            "Password reset link has been sent to your email."
+          );
+        } catch (err) {
+          let message = "Something went wrong. Please try again.";
+          if (axios.isAxiosError<LoginResponse>(err) && err.response) {
+            message =
+              err.response.data?.error?.message ||
+              err.response.data?.message ||
+              "Failed to send reset link.";
+          }
+          set({ isLoading: false, error: message });
+          return null;
+        }
+      },
+
+      resetPassword: async (
+        token: string,
+        newPassword: string,
+        confirmPassword: string,
+      ) => {
+        set({ isLoading: true, error: null });
+
+        try {
+          const { data: payload } = await api.post<{
+            success: boolean;
+            data?: { message?: string };
+            error?: { message?: string };
+          }>("/auth/reset-password", { token, newPassword, confirmPassword });
+
+          if (!payload?.success) {
+            set({
+              isLoading: false,
+              error: payload?.error?.message || "Failed to reset password.",
+            });
+            return null;
+          }
+
+          set({ isLoading: false, error: null });
+          return (
+            payload.data?.message ||
+            "Password has been reset successfully. Please log in again."
+          );
+        } catch (err) {
+          let message = "Something went wrong. Please try again.";
+          if (axios.isAxiosError<LoginResponse>(err) && err.response) {
+            message =
+              err.response.data?.error?.message ||
+              err.response.data?.message ||
+              "Failed to reset password.";
+          }
+          set({ isLoading: false, error: message });
+          return null;
+        }
+      },
     }),
     {
       name: "travancore-auth",
@@ -108,3 +214,12 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+configureApiAuth({
+  onTokenRefreshed: (accessToken) => {
+    useAuthStore.setState({ accessToken, isAuthenticated: true });
+  },
+  onAuthFailure: () => {
+    useAuthStore.getState().clearAuth();
+  },
+});
