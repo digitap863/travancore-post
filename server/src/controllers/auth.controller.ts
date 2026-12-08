@@ -20,6 +20,16 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().email("Valid email is required"),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().trim().email("Valid email is required"),
+  otp: z.string().trim().regex(/^\d{6}$/, "OTP must be a 6-digit code"),
+  newPassword: z.string().min(8, "Password must be at least 8 characters"),
+});
+
 export async function loginHandler(
   req: Request,
   res: Response,
@@ -111,6 +121,46 @@ export async function meHandler(
     res.status(200).json({
       success: true,
       data: { user },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function forgotPasswordHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { email } = req.body as z.infer<typeof forgotPasswordSchema>;
+    await authService.forgotPassword(email);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: "If an account with that email exists, an OTP has been sent.",
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetPasswordHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { email, otp, newPassword } = req.body as z.infer<typeof resetPasswordSchema>;
+    await authService.resetPassword(email, otp, newPassword);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        message: "Password has been reset successfully. Please log in again.",
+      },
     });
   } catch (err) {
     next(err);
