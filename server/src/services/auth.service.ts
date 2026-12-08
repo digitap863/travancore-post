@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import bcrypt from "bcrypt";
+import { env } from "../config/env.js";
 import { User, type UserRole } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import {
@@ -9,11 +10,10 @@ import {
   signRefreshToken,
   verifyRefreshToken,
 } from "../utils/jwt.js";
-import { sendPasswordResetOtpEmail } from "./email.service.js";
+import { sendPasswordResetLinkEmail } from "./email.service.js";
 
 export const BCRYPT_SALT_ROUNDS = 12;
-const OTP_TTL_MS = 10 * 60 * 1000;
-const MAX_OTP_ATTEMPTS = 5;
+const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
 
 export interface AuthUserDTO {
   id: string;
@@ -173,63 +173,43 @@ export async function forgotPassword(email: string): Promise<void> {
     "+passwordReset",
   );
 
-  if (!user || !user.isActive) {
-    return;
+  if (!user) {
+    throw new AppError("No account found with this email address", 404, "USER_NOT_FOUND");
   }
 
-  const otp = crypto.randomInt(100000, 1000000).toString();
+  if (!user.isActive) {
+    throw new AppError("Account is disabled", 403, "ACCOUNT_DISABLED");
+  }
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
   user.passwordReset = {
-    otpHash: hashToken(otp),
-    expiresAt: new Date(Date.now() + OTP_TTL_MS),
-    attempts: 0,
+    tokenHash: hashToken(rawToken),
+    expiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MS),
   };
 
   await user.save();
-  await sendPasswordResetOtpEmail(user.email, user.name, otp);
+
+  const clientBaseUrl = env.CLIENT_URL.replace(/\/+$/, "");
+  const resetUrl = `${clientBaseUrl}/admin/reset-password?token=${rawToken}`;
+  await sendPasswordResetLinkEmail(user.email, user.name, resetUrl);
 }
 
 export async function resetPassword(
-  email: string,
-  otp: string,
+  token: string,
   newPassword: string,
 ): Promise<void> {
-  const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
-    "+passwordReset +passwordHash +refreshTokens",
-  );
+  const tokenHash = hashToken(token);
+  const user = await User.findOne({
+    "passwordReset.tokenHash": tokenHash,
+    "passwordReset.expiresAt": { $gt: new Date() },
+  }).select("+passwordReset +passwordHash +refreshTokens");
 
-  if (!user || !user.isActive || !user.passwordReset) {
-    throw new AppError("Invalid or expired OTP", 400, "INVALID_OTP");
-  }
-
-  if (user.passwordReset.expiresAt <= new Date()) {
-    user.passwordReset = undefined;
-    await user.save();
-    throw new AppError("OTP has expired. Please request a new one.", 400, "OTP_EXPIRED");
-  }
-
-  if (user.passwordReset.attempts >= MAX_OTP_ATTEMPTS) {
-    user.passwordReset = undefined;
-    await user.save();
+  if (!user || !user.isActive) {
     throw new AppError(
-      "Too many invalid OTP attempts. Please request a new one.",
-      429,
-      "OTP_ATTEMPTS_EXCEEDED",
+      "Invalid or expired password reset link",
+      400,
+      "INVALID_RESET_TOKEN",
     );
-  }
-
-  const presentedHash = Buffer.from(hashToken(otp), "hex");
-  const storedHash = Buffer.from(user.passwordReset.otpHash, "hex");
-  const isMatch =
-    presentedHash.length === storedHash.length &&
-    crypto.timingSafeEqual(presentedHash, storedHash);
-
-  if (!isMatch) {
-    user.passwordReset.attempts += 1;
-    if (user.passwordReset.attempts >= MAX_OTP_ATTEMPTS) {
-      user.passwordReset = undefined;
-    }
-    await user.save();
-    throw new AppError("Invalid OTP", 400, "INVALID_OTP");
   }
 
   user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);

@@ -1,6 +1,7 @@
 import axios from "axios";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { api, configureApiAuth } from "@/lib/api";
 
 export type UserRole = "admin" | "editor";
 
@@ -31,18 +32,10 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<boolean>;
+  logout: () => Promise<void>;
+  clearAuth: () => void;
   clearError: () => void;
 }
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
-  "http://localhost:4000/api/v1";
-
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  withCredentials: true,
-  headers: { "Content-Type": "application/json" },
-});
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -54,6 +47,29 @@ export const useAuthStore = create<AuthState>()(
       error: null,
 
       clearError: () => set({ error: null }),
+
+      clearAuth: () =>
+        set({
+          user: null,
+          accessToken: null,
+          isAuthenticated: false,
+          isLoading: false,
+          error: null,
+        }),
+
+      logout: async () => {
+        try {
+          await api.post("/auth/logout");
+        } finally {
+          set({
+            user: null,
+            accessToken: null,
+            isAuthenticated: false,
+            isLoading: false,
+            error: null,
+          });
+        }
+      },
 
       login: async (email: string, password: string) => {
         set({ isLoading: true, error: null });
@@ -116,3 +132,12 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+configureApiAuth({
+  onTokenRefreshed: (accessToken) => {
+    useAuthStore.setState({ accessToken, isAuthenticated: true });
+  },
+  onAuthFailure: () => {
+    useAuthStore.getState().clearAuth();
+  },
+});

@@ -21,23 +21,35 @@ export function notFoundHandler(req: Request, res: Response): void {
  */
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction,
 ): void {
   if (err instanceof ZodError) {
+    const details = err.flatten().fieldErrors;
+    if (env.NODE_ENV !== "test") {
+      console.error(
+        `[ERROR] ${req.method} ${req.originalUrl} -> 400 VALIDATION_ERROR`,
+        details,
+      );
+    }
     res.status(400).json({
       success: false,
       error: {
         code: "VALIDATION_ERROR",
         message: "Validation failed",
-        details: err.flatten().fieldErrors,
+        details,
       },
     });
     return;
   }
 
   if (err instanceof AppError) {
+    if (env.NODE_ENV !== "test") {
+      console.error(
+        `[ERROR] ${req.method} ${req.originalUrl} -> ${err.statusCode} ${err.code}: ${err.message}`,
+      );
+    }
     res.status(err.statusCode).json({
       success: false,
       error: {
@@ -56,7 +68,7 @@ export function errorHandler(
         : "Internal server error";
 
   if (env.NODE_ENV !== "test") {
-    console.error(err);
+    console.error(`[ERROR] ${req.method} ${req.originalUrl} -> 500 INTERNAL_ERROR`, err);
   }
 
   res.status(500).json({
