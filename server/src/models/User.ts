@@ -8,6 +8,11 @@ export interface IRefreshToken {
   userAgent?: string;
 }
 
+export interface IPasswordReset {
+  tokenHash: string;
+  expiresAt: Date;
+}
+
 export interface IUser extends Document {
   _id: Types.ObjectId;
   name: string;
@@ -16,6 +21,7 @@ export interface IUser extends Document {
   role: UserRole;
   isActive: boolean;
   refreshTokens: IRefreshToken[];
+  passwordReset?: IPasswordReset | undefined;
   lastLoginAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -26,6 +32,14 @@ const refreshTokenSchema = new Schema<IRefreshToken>(
     tokenHash: { type: String, required: true },
     expiresAt: { type: Date, required: true },
     userAgent: { type: String },
+  },
+  { _id: false },
+);
+
+const passwordResetSchema = new Schema<IPasswordReset>(
+  {
+    tokenHash: { type: String, required: true },
+    expiresAt: { type: Date, required: true },
   },
   { _id: false },
 );
@@ -62,6 +76,10 @@ const userSchema = new Schema<IUser>(
     refreshTokens: {
       type: [refreshTokenSchema],
       default: [],
+      select: false,
+    },
+    passwordReset: {
+      type: passwordResetSchema,
       select: false,
     },
     lastLoginAt: {

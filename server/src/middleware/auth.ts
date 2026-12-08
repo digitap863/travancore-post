@@ -19,7 +19,7 @@ declare global {
 }
 
 /**
- * Verifies the Bearer access token and ensures the user exists and is active.
+ * Verifies the accessToken cookie and ensures the user exists and is active.
  */
 export async function requireAuth(
   req: Request,
@@ -27,12 +27,8 @@ export async function requireAuth(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      throw new AppError("Authentication required", 401, "UNAUTHORIZED");
-    }
+    const token = req.cookies?.accessToken as string | undefined;
 
-    const token = authHeader.slice(7).trim();
     if (!token) {
       throw new AppError("Authentication required", 401, "UNAUTHORIZED");
     }

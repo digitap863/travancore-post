@@ -1,4 +1,6 @@
+import crypto from "node:crypto";
 import bcrypt from "bcrypt";
+import { env } from "../config/env.js";
 import { User, type UserRole } from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 import {
@@ -8,8 +10,10 @@ import {
   signRefreshToken,
   verifyRefreshToken,
 } from "../utils/jwt.js";
+import { sendPasswordResetLinkEmail } from "./email.service.js";
 
 export const BCRYPT_SALT_ROUNDS = 12;
+const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
 
 export interface AuthUserDTO {
   id: string;
@@ -162,4 +166,54 @@ export async function getMe(userId: string) {
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
+}
+
+export async function forgotPassword(email: string): Promise<void> {
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
+    "+passwordReset",
+  );
+
+  if (!user) {
+    throw new AppError("No account found with this email address", 404, "USER_NOT_FOUND");
+  }
+
+  if (!user.isActive) {
+    throw new AppError("Account is disabled", 403, "ACCOUNT_DISABLED");
+  }
+
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  user.passwordReset = {
+    tokenHash: hashToken(rawToken),
+    expiresAt: new Date(Date.now() + PASSWORD_RESET_TTL_MS),
+  };
+
+  await user.save();
+
+  const clientBaseUrl = env.CLIENT_URL.replace(/\/+$/, "");
+  const resetUrl = `${clientBaseUrl}/admin/reset-password?token=${rawToken}`;
+  await sendPasswordResetLinkEmail(user.email, user.name, resetUrl);
+}
+
+export async function resetPassword(
+  token: string,
+  newPassword: string,
+): Promise<void> {
+  const tokenHash = hashToken(token);
+  const user = await User.findOne({
+    "passwordReset.tokenHash": tokenHash,
+    "passwordReset.expiresAt": { $gt: new Date() },
+  }).select("+passwordReset +passwordHash +refreshTokens");
+
+  if (!user || !user.isActive) {
+    throw new AppError(
+      "Invalid or expired password reset link",
+      400,
+      "INVALID_RESET_TOKEN",
+    );
+  }
+
+  user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+  user.passwordReset = undefined;
+  user.refreshTokens = [];
+  await user.save();
 }
