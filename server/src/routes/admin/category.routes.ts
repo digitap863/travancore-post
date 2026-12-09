@@ -6,14 +6,14 @@ import {
   listAdminCategoriesHandler,
   reorderCategoriesHandler,
   updateCategoryHandler,
-} from "../controllers/category.controller.js";
-import { requireAuth, requireRole } from "../middleware/auth.js";
-import { validateBody } from "../middleware/validate.js";
+} from "../../controllers/admin/category.controller.js";
+import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { validateBody } from "../../middleware/validate.js";
 import {
   createCategorySchema,
   reorderCategoriesSchema,
   updateCategorySchema,
-} from "../schemas/category.schema.js";
+} from "../../schemas/category.schema.js";
 
 const router = Router();
 

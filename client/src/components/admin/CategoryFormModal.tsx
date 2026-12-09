@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useToastStore } from "@/components/ui/Toast";
 import { Toggle } from "@/components/ui/Toggle";
-import { categoryService, getApiErrorMessage } from "@/services/adminApi";
+import { getApiErrorMessage } from "@/services/adminApi";
+import { useCategoryStore } from "@/stores/admin/categoryStore";
 import type { Category } from "@/types/api";
 
 interface CategoryFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSaved: () => Promise<void> | void;
   editingCategory: Category | null;
   nextOrder: number;
 }
@@ -38,11 +38,11 @@ function toSlug(value: string): string {
 export function CategoryFormModal({
   isOpen,
   onClose,
-  onSaved,
   editingCategory,
   nextOrder,
 }: CategoryFormModalProps) {
   const showToast = useToastStore((state) => state.showToast);
+  const { createCategory, updateCategory } = useCategoryStore();
 
   const [nameEn, setNameEn] = useState("");
   const [nameMl, setNameMl] = useState("");
@@ -137,17 +137,16 @@ export function CategoryFormModal({
       };
 
       if (editingCategory) {
-        await categoryService.update(editingCategory.id, payload);
+        await updateCategory(editingCategory.id, payload);
         showToast("Category updated successfully.", "success");
       } else {
-        await categoryService.create({
+        await createCategory({
           ...payload,
           order: nextOrder,
         });
         showToast("Category created successfully.", "success");
       }
 
-      await onSaved();
       onClose();
     } catch (err) {
       const message = getApiErrorMessage(

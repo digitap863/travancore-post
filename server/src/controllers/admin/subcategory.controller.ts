@@ -4,8 +4,8 @@ import {
   type CreateSubcategoryBody,
   type ReorderSubcategoriesBody,
   type UpdateSubcategoryBody,
-} from "../schemas/subcategory.schema.js";
-import * as subcategoryService from "../services/subcategory.service.js";
+} from "../../schemas/subcategory.schema.js";
+import * as adminSubcategoryService from "../../services/admin/subcategory.service.js";
 
 export async function listSubcategoriesHandler(
   req: Request,
@@ -14,7 +14,7 @@ export async function listSubcategoriesHandler(
 ): Promise<void> {
   try {
     const parsed = listSubcategoriesQuerySchema.parse(req.query);
-    const result = await subcategoryService.listSubcategories({
+    const result = await adminSubcategoryService.listSubcategories({
       page: parsed.page,
       limit: parsed.limit,
       ...(parsed.category ? { category: parsed.category } : {}),
@@ -37,7 +37,7 @@ export async function getSubcategoryHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const subcategory = await subcategoryService.getSubcategoryById(
+    const subcategory = await adminSubcategoryService.getSubcategoryById(
       String(req.params.id),
     );
     res.status(200).json({
@@ -56,7 +56,7 @@ export async function createSubcategoryHandler(
 ): Promise<void> {
   try {
     const body = req.body as CreateSubcategoryBody;
-    const subcategory = await subcategoryService.createSubcategory(body);
+    const subcategory = await adminSubcategoryService.createSubcategory(body);
 
     res.status(201).json({
       success: true,
@@ -74,7 +74,7 @@ export async function updateSubcategoryHandler(
 ): Promise<void> {
   try {
     const body = req.body as UpdateSubcategoryBody;
-    const subcategory = await subcategoryService.updateSubcategory(
+    const subcategory = await adminSubcategoryService.updateSubcategory(
       String(req.params.id),
       body,
     );
@@ -94,7 +94,7 @@ export async function deleteSubcategoryHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    await subcategoryService.deleteSubcategory(String(req.params.id));
+    await adminSubcategoryService.deleteSubcategory(String(req.params.id));
     res.status(200).json({
       success: true,
       data: { message: "Subcategory deleted successfully" },
@@ -111,7 +111,7 @@ export async function reorderSubcategoriesHandler(
 ): Promise<void> {
   try {
     const { category, items } = req.body as ReorderSubcategoriesBody;
-    const subcategories = await subcategoryService.reorderSubcategories(
+    const subcategories = await adminSubcategoryService.reorderSubcategories(
       category,
       items,
     );

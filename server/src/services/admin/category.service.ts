@@ -1,19 +1,8 @@
 import mongoose from "mongoose";
-import { Category, type IBilingualText, type ICategory } from "../models/Category.js";
-import { Subcategory, type ISubcategory } from "../models/Subcategory.js";
-import { AppError } from "../utils/AppError.js";
-
-export interface SubcategoryDTO {
-  id: string;
-  name: IBilingualText;
-  slug: string;
-  category: string;
-  showInMenu: boolean;
-  order: number;
-  isActive: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { Category, type IBilingualText } from "../../models/Category.js";
+import { Subcategory, type ISubcategory } from "../../models/Subcategory.js";
+import { AppError } from "../../utils/AppError.js";
+import { toSubcategoryDTO, type SubcategoryDTO } from "./subcategory.service.js";
 
 export interface CategoryDTO {
   id: string;
@@ -25,24 +14,6 @@ export interface CategoryDTO {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
-}
-
-export interface PublicSubcategoryNode {
-  id: string;
-  name: IBilingualText;
-  slug: string;
-  showInMenu: boolean;
-  order: number;
-}
-
-export interface CategoryTreeNode {
-  id: string;
-  name: IBilingualText;
-  slug: string;
-  showInMenu: boolean;
-  order: number;
-  subcategories: PublicSubcategoryNode[];
-  children: PublicSubcategoryNode[];
 }
 
 export interface ListCategoriesQuery {
@@ -73,30 +44,26 @@ export interface ReorderCategoryItem {
   order: number;
 }
 
-export function toSubcategoryDTO(sub: ISubcategory): SubcategoryDTO {
-  return {
-    id: sub._id.toString(),
-    name: { en: sub.name.en, ml: sub.name.ml },
-    slug: sub.slug,
-    category: sub.category.toString(),
-    showInMenu: sub.showInMenu,
-    order: sub.order,
-    isActive: sub.isActive,
-    createdAt: sub.createdAt,
-    updatedAt: sub.updatedAt,
-  };
-}
-
 function toCategoryDTO(
   cat: Pick<
-    ICategory,
-    "_id" | "name" | "slug" | "showInMenu" | "order" | "isActive" | "createdAt" | "updatedAt"
+    import("../../models/Category.js").ICategory,
+    | "_id"
+    | "name"
+    | "slug"
+    | "showInMenu"
+    | "order"
+    | "isActive"
+    | "createdAt"
+    | "updatedAt"
   >,
   populatedSubs?: ISubcategory[],
 ): CategoryDTO {
   const subs = (populatedSubs ?? [])
     .slice()
-    .sort((a, b) => a.order - b.order || a.createdAt.getTime() - b.createdAt.getTime())
+    .sort(
+      (a, b) =>
+        a.order - b.order || a.createdAt.getTime() - b.createdAt.getTime(),
+    )
     .map(toSubcategoryDTO);
 
   return {
@@ -116,39 +83,6 @@ function assertValidObjectId(id: string): void {
   if (!mongoose.isValidObjectId(id)) {
     throw new AppError("Invalid category ID", 400, "INVALID_ID");
   }
-}
-
-export async function getPublicCategoryTree(): Promise<CategoryTreeNode[]> {
-  const categories = await Category.find({ isActive: true })
-    .sort({ order: 1, createdAt: 1 })
-    .populate<{ subcategories: ISubcategory[] }>({
-      path: "subcategories",
-      match: { isActive: true },
-      options: { sort: { order: 1, createdAt: 1 } },
-    });
-
-  return categories.map((cat) => {
-    const activeSubs: PublicSubcategoryNode[] = (cat.subcategories ?? [])
-      .filter((sub) => sub && sub.isActive)
-      .sort((a, b) => a.order - b.order || a.createdAt.getTime() - b.createdAt.getTime())
-      .map((sub) => ({
-        id: sub._id.toString(),
-        name: { en: sub.name.en, ml: sub.name.ml },
-        slug: sub.slug,
-        showInMenu: sub.showInMenu,
-        order: sub.order,
-      }));
-
-    return {
-      id: cat._id.toString(),
-      name: { en: cat.name.en, ml: cat.name.ml },
-      slug: cat.slug,
-      showInMenu: cat.showInMenu,
-      order: cat.order,
-      subcategories: activeSubs,
-      children: activeSubs,
-    };
-  });
 }
 
 export async function listCategories(query: ListCategoriesQuery) {
@@ -210,7 +144,9 @@ export async function getCategoryById(id: string): Promise<CategoryDTO> {
   return toCategoryDTO(category, category.subcategories);
 }
 
-export async function createCategory(input: CreateCategoryInput): Promise<CategoryDTO> {
+export async function createCategory(
+  input: CreateCategoryInput,
+): Promise<CategoryDTO> {
   const normalizedSlug = input.slug.trim().toLowerCase();
 
   const existing = await Category.findOne({ slug: normalizedSlug });

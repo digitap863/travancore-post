@@ -2,7 +2,7 @@ import { Router } from "express";
 import {
   getPublicTagHandler,
   listPublicTagsHandler,
-} from "../controllers/tag.controller.js";
+} from "../../controllers/client/tag.controller.js";
 
 const router = Router();
 

@@ -1,18 +1,22 @@
 import { Router, type Request, type Response } from "express";
 import mongoose from "mongoose";
-import adminCategoryRoutes from "./adminCategory.routes.js";
-import adminSubcategoryRoutes from "./adminSubcategory.routes.js";
-import adminTagRoutes from "./adminTag.routes.js";
-import adminUserRoutes from "./adminUser.routes.js";
+import adminCategoryRoutes from "./admin/category.routes.js";
+import adminSubcategoryRoutes from "./admin/subcategory.routes.js";
+import adminTagRoutes from "./admin/tag.routes.js";
+import adminUserRoutes from "./admin/user.routes.js";
 import authRoutes from "./auth.routes.js";
-import categoryRoutes from "./category.routes.js";
-import tagRoutes from "./tag.routes.js";
+import clientCategoryRoutes from "./client/category.routes.js";
+import clientTagRoutes from "./client/tag.routes.js";
 
 const router = Router();
 
 router.use("/auth", authRoutes);
-router.use("/categories", categoryRoutes);
-router.use("/tags", tagRoutes);
+
+// Public / client routes
+router.use("/categories", clientCategoryRoutes);
+router.use("/tags", clientTagRoutes);
+
+// Admin routes
 router.use("/admin/categories", adminCategoryRoutes);
 router.use("/admin/subcategories", adminSubcategoryRoutes);
 router.use("/admin/tags", adminTagRoutes);

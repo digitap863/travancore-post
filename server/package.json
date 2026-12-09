@@ -10,6 +10,7 @@
     "start": "concurrently -n server,client -c blue,magenta \"node dist/index.js\" \"npm --prefix ../client run start\"",
     "start:server": "node dist/index.js",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "seed:categories": "tsx src/scripts/seedCategories.ts",
     "migrate:subcategories": "tsx src/scripts/migrateSubcategories.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

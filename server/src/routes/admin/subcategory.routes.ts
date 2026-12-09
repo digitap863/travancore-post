@@ -6,14 +6,14 @@ import {
   listSubcategoriesHandler,
   reorderSubcategoriesHandler,
   updateSubcategoryHandler,
-} from "../controllers/subcategory.controller.js";
-import { requireAuth, requireRole } from "../middleware/auth.js";
-import { validateBody } from "../middleware/validate.js";
+} from "../../controllers/admin/subcategory.controller.js";
+import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { validateBody } from "../../middleware/validate.js";
 import {
   createSubcategorySchema,
   reorderSubcategoriesSchema,
   updateSubcategorySchema,
-} from "../schemas/subcategory.schema.js";
+} from "../../schemas/subcategory.schema.js";
 
 const router = Router();
 

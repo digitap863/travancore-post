@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useToastStore } from "@/components/ui/Toast";
 import { Toggle } from "@/components/ui/Toggle";
-import { getApiErrorMessage, subcategoryService } from "@/services/adminApi";
+import { getApiErrorMessage } from "@/services/adminApi";
+import { useCategoryStore } from "@/stores/admin/categoryStore";
 import type { Category, Subcategory } from "@/types/api";
 
 interface SubcategoryFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSaved: (categoryId: string) => Promise<void> | void;
+  onSaved?: (categoryId: string) => void;
   editingSubcategory: Subcategory | null;
   categories: Category[];
   defaultCategoryId?: string;
@@ -46,6 +47,7 @@ export function SubcategoryFormModal({
   defaultCategoryId,
 }: SubcategoryFormModalProps) {
   const showToast = useToastStore((state) => state.showToast);
+  const { createSubcategory, updateSubcategory } = useCategoryStore();
 
   const [categoryId, setCategoryId] = useState("");
   const [nameEn, setNameEn] = useState("");
@@ -154,17 +156,17 @@ export function SubcategoryFormModal({
       };
 
       if (editingSubcategory) {
-        await subcategoryService.update(editingSubcategory.id, payload);
+        await updateSubcategory(editingSubcategory.id, payload);
         showToast("Subcategory updated successfully.", "success");
       } else {
-        await subcategoryService.create({
+        await createSubcategory({
           ...payload,
           order: nextOrder,
         });
         showToast("Subcategory created successfully.", "success");
       }
 
-      await onSaved(categoryId);
+      onSaved?.(categoryId);
       onClose();
     } catch (err) {
       const message = getApiErrorMessage(

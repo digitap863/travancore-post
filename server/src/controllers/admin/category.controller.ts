@@ -4,24 +4,8 @@ import {
   type CreateCategoryBody,
   type ReorderCategoriesBody,
   type UpdateCategoryBody,
-} from "../schemas/category.schema.js";
-import * as categoryService from "../services/category.service.js";
-
-export async function getPublicCategoriesHandler(
-  _req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
-  try {
-    const categories = await categoryService.getPublicCategoryTree();
-    res.status(200).json({
-      success: true,
-      data: { categories },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
+} from "../../schemas/category.schema.js";
+import * as adminCategoryService from "../../services/admin/category.service.js";
 
 export async function listAdminCategoriesHandler(
   req: Request,
@@ -30,7 +14,7 @@ export async function listAdminCategoriesHandler(
 ): Promise<void> {
   try {
     const parsed = listCategoriesQuerySchema.parse(req.query);
-    const result = await categoryService.listCategories({
+    const result = await adminCategoryService.listCategories({
       page: parsed.page,
       limit: parsed.limit,
       ...(parsed.isActive !== undefined ? { isActive: parsed.isActive } : {}),
@@ -52,7 +36,9 @@ export async function getAdminCategoryHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const category = await categoryService.getCategoryById(String(req.params.id));
+    const category = await adminCategoryService.getCategoryById(
+      String(req.params.id),
+    );
     res.status(200).json({
       success: true,
       data: { category },
@@ -69,7 +55,7 @@ export async function createCategoryHandler(
 ): Promise<void> {
   try {
     const body = req.body as CreateCategoryBody;
-    const category = await categoryService.createCategory(body);
+    const category = await adminCategoryService.createCategory(body);
 
     res.status(201).json({
       success: true,
@@ -87,7 +73,7 @@ export async function updateCategoryHandler(
 ): Promise<void> {
   try {
     const body = req.body as UpdateCategoryBody;
-    const category = await categoryService.updateCategory(
+    const category = await adminCategoryService.updateCategory(
       String(req.params.id),
       body,
     );
@@ -107,7 +93,7 @@ export async function deleteCategoryHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    await categoryService.deleteCategory(String(req.params.id));
+    await adminCategoryService.deleteCategory(String(req.params.id));
     res.status(200).json({
       success: true,
       data: { message: "Category deleted successfully" },
@@ -124,7 +110,7 @@ export async function reorderCategoriesHandler(
 ): Promise<void> {
   try {
     const { items } = req.body as ReorderCategoriesBody;
-    const categories = await categoryService.reorderCategories(items);
+    const categories = await adminCategoryService.reorderCategories(items);
 
     res.status(200).json({
       success: true,

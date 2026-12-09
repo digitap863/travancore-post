@@ -1,8 +1,19 @@
 import mongoose from "mongoose";
-import { Category, type IBilingualText } from "../models/Category.js";
-import { Subcategory } from "../models/Subcategory.js";
-import { AppError } from "../utils/AppError.js";
-import { toSubcategoryDTO, type SubcategoryDTO } from "./category.service.js";
+import { Category, type IBilingualText } from "../../models/Category.js";
+import { Subcategory, type ISubcategory } from "../../models/Subcategory.js";
+import { AppError } from "../../utils/AppError.js";
+
+export interface SubcategoryDTO {
+  id: string;
+  name: IBilingualText;
+  slug: string;
+  category: string;
+  showInMenu: boolean;
+  order: number;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 export interface ListSubcategoriesQuery {
   page: number;
@@ -33,6 +44,20 @@ export interface UpdateSubcategoryInput {
 export interface ReorderSubcategoryItem {
   id: string;
   order: number;
+}
+
+export function toSubcategoryDTO(sub: ISubcategory): SubcategoryDTO {
+  return {
+    id: sub._id.toString(),
+    name: { en: sub.name.en, ml: sub.name.ml },
+    slug: sub.slug,
+    category: sub.category.toString(),
+    showInMenu: sub.showInMenu,
+    order: sub.order,
+    isActive: sub.isActive,
+    createdAt: sub.createdAt,
+    updatedAt: sub.updatedAt,
+  };
 }
 
 function assertValidObjectId(id: string, label = "subcategory"): void {

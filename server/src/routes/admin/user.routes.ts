@@ -5,10 +5,10 @@ import {
   getUserHandler,
   listUsersHandler,
   updateUserHandler,
-} from "../controllers/adminUser.controller.js";
-import { requireAuth, requireRole } from "../middleware/auth.js";
-import { validateBody } from "../middleware/validate.js";
-import { createUserSchema, updateUserSchema } from "../schemas/adminUser.schema.js";
+} from "../../controllers/admin/user.controller.js";
+import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { validateBody } from "../../middleware/validate.js";
+import { createUserSchema, updateUserSchema } from "../../schemas/adminUser.schema.js";
 
 const router = Router();
 

@@ -3,9 +3,9 @@ import {
   listUsersQuerySchema,
   type CreateUserBody,
   type UpdateUserBody,
-} from "../schemas/adminUser.schema.js";
-import * as adminUserService from "../services/adminUser.service.js";
-import { AppError } from "../utils/AppError.js";
+} from "../../schemas/adminUser.schema.js";
+import * as adminUserService from "../../services/admin/user.service.js";
+import { AppError } from "../../utils/AppError.js";
 
 export async function listUsersHandler(
   req: Request,

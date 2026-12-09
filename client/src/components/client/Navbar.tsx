@@ -42,6 +42,10 @@ import {
 } from "react-icons/fi";
 import { FaXTwitter, FaSquareFacebook, FaSquareInstagram } from "react-icons/fa6";
 import { MdLiveTv } from "react-icons/md";
+import {
+  usePublicCategoryStore,
+  type PublicCategory,
+} from "@/stores/client/publicCategoryStore";
 
 const MAX_W = "max-w-[1400px]";
 const NAV_ROW_H = 44; // px — height of the main nav row (the dropdown starts right below it)
@@ -66,71 +70,7 @@ const AD_BANNER = {
   href: "/advertisement",
 };
 
-interface SubCategory {
-  label: string;
-  slug: string;
-}
-interface Category {
-  label: string;
-  slug: string;
-  subs: SubCategory[]; // empty = no dropdown, just a link
-}
-
-const sub = (label: string, slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-")): SubCategory => ({
-  label,
-  slug,
-});
-
-// All news categories shown in the main-nav swiper
-const CATEGORIES: Category[] = [
-  {
-    label: "Kerala",
-    slug: "kerala",
-    subs: [
-      "Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
-      "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod",
-    ].map((l) => sub(l)),
-  },
-  { label: "India", slug: "india", subs: [sub("Delhi"), sub("States"), sub("Elections"), sub("Defence")] },
-  { label: "World", slug: "world", subs: [] },
-  { label: "Politics", slug: "politics", subs: [] },
-  {
-    label: "Business",
-    slug: "business",
-    subs: [
-      sub("Markets"), sub("Companies"), sub("Economy"), sub("Startups"), sub("Banking & Finance", "banking-finance"),
-      sub("Real Estate", "real-estate"), sub("Agriculture"), sub("Personal Finance", "personal-finance"),
-    ],
-  },
-  {
-    label: "Film & Entertainment",
-    slug: "film",
-    subs: [
-      sub("Movie News", "movie-news"), sub("Interviews"), sub("OTT"), sub("Television"),
-      sub("Reviews"), sub("Box Office", "box-office"), sub("Music"), sub("Celebrities"),
-    ],
-  },
-  {
-    label: "Sports",
-    slug: "sports",
-    subs: [sub("Cricket"), sub("Football"), sub("Olympics"), sub("Tennis"), sub("Other Sports", "other-sports")],
-  },
-  { label: "Crime", slug: "crime", subs: [] },
-  {
-    label: "Lifestyle",
-    slug: "lifestyle",
-    subs: [sub("Fashion"), sub("Relationships"), sub("Home & Garden", "home-garden"), sub("Wellness")],
-  },
-  { label: "Health", slug: "health", subs: [sub("Fitness"), sub("Diet & Nutrition", "diet-nutrition"), sub("Mental Health", "mental-health")] },
-  { label: "Education", slug: "education", subs: [] },
-  { label: "Technology", slug: "technology", subs: [sub("Gadgets"), sub("Mobiles"), sub("AI"), sub("Apps")] },
-  { label: "Auto", slug: "auto", subs: [] },
-  { label: "Travel", slug: "travel", subs: [sub("Destinations"), sub("Tourism"), sub("Travel Tips", "travel-tips")] },
-  { label: "Food", slug: "food", subs: [] },
-  { label: "Agriculture", slug: "agriculture", subs: [] },
-  { label: "Career", slug: "career", subs: [] },
-  { label: "Opinion", slug: "opinion", subs: [] },
-];
+// Categories are managed via usePublicCategoryStore (Zustand)
 
 const MORE_ITEMS = [
   { label: "Video Production", href: "/video-production", desc: "Professional news, promo and corporate videos" },
@@ -367,10 +307,19 @@ function Masthead({ now }: { now: Date | null }) {
 /* ------------------------------------------------------------------ */
 
 /** Category dropdown: sub-categories on the left, latest news of the MAIN category on the right */
-function MegaPanel({ category, onClose }: { category: Category; onClose: () => void }) {
+function MegaPanel({
+  category,
+  lang,
+  onClose,
+}: {
+  category: PublicCategory;
+  lang: "en" | "ml";
+  onClose: () => void;
+}) {
   // Always the main category's latest news (including stories filed under any sub-category).
   // Hovering a sub-category does NOT change it.
   const { items, loading } = useLatestNews(category.slug);
+  const categoryLabel = lang === "ml" ? category.name.ml : category.name.en;
 
   return (
     <div className={`mx-auto grid h-full ${MAX_W} grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 px-4 py-5`}>
@@ -379,20 +328,24 @@ function MegaPanel({ category, onClose }: { category: Category; onClose: () => v
         <Link
           href={`/category/${category.slug}`}
           onClick={onClose}
-          className="w-fit text-[18px] font-bold uppercase tracking-wide text-[#1F2937] hover:text-[#E53935]"
+          className={`w-fit text-[18px] font-bold uppercase tracking-wide text-[#1F2937] hover:text-[#E53935] ${
+            lang === "ml" ? "font-ml" : ""
+          }`}
         >
-          {category.label}
+          {categoryLabel}
         </Link>
 
         <ul className="tp-scroll mt-3 grid min-h-0 flex-1 grid-cols-2 content-start gap-x-8 overflow-y-auto pr-1">
           {category.subs.map((s) => (
             <li key={s.slug} className="border-t border-[#E5E7EB]">
               <Link
-                href={`/category/${s.slug}`}
+                href={`/category/${category.slug}/${s.slug}`}
                 onClick={onClose}
-                className="block py-3 text-[14px] font-medium uppercase tracking-wide text-[#374151] transition-colors hover:text-[#E53935]"
+                className={`block py-3 text-[14px] font-medium uppercase tracking-wide text-[#374151] transition-colors hover:text-[#E53935] ${
+                  lang === "ml" ? "font-ml" : ""
+                }`}
               >
-                {s.label}
+                {lang === "ml" ? s.name.ml : s.name.en}
               </Link>
             </li>
           ))}
@@ -429,7 +382,7 @@ function MegaPanel({ category, onClose }: { category: Category; onClose: () => v
                 </Link>
                 <div className="mt-2.5 flex items-center justify-between">
                   <span className="truncate text-[12px] font-medium uppercase tracking-wide text-[#3949AB]">
-                    {n.categoryLabel ?? category.label}
+                    {n.categoryLabel ?? categoryLabel}
                   </span>
                   <button
                     type="button"
@@ -501,7 +454,15 @@ function SearchPanel({
 function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
   const pathname = usePathname();
   const router = useRouter();
+  const categories = usePublicCategoryStore((state) => state.categories);
+  const fetchCategories = usePublicCategoryStore(
+    (state) => state.fetchCategories,
+  );
   const links = useQuickLinks(quickLinks);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openMobileItem, setOpenMobileItem] = useState<string | null>(null);
@@ -559,7 +520,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
     updateArrows();
     window.addEventListener("resize", updateArrows);
     return () => window.removeEventListener("resize", updateArrows);
-  }, []);
+  }, [categories]);
   const swipe = (dir: "left" | "right") =>
     swiperRef.current?.scrollBy({ left: dir === "left" ? -320 : 320, behavior: "smooth" });
 
@@ -632,7 +593,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
   const heightFor = (k: string | null) =>
     k === "search" ? PANEL_H.search : k === "more" ? PANEL_H.more : k ? PANEL_H.mega : 0;
   const panelH = heightFor(panelKey);
-  const contentCategory = CATEGORIES.find((c) => c.slug === contentKey);
+  const contentCategory = categories.find((c) => c.slug === contentKey);
 
   return (
     <>
@@ -692,7 +653,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               className="flex min-w-0 flex-1 items-center gap-6 overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden"
               style={{ scrollbarWidth: "none" }}
             >
-              {CATEGORIES.map((c) => {
+              {categories.map((c) => {
                 const open = openMenu === c.slug;
                 const active = open || isActive(`/category/${c.slug}`);
                 return (
@@ -704,12 +665,14 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                     aria-haspopup={c.subs.length ? "true" : undefined}
                     aria-expanded={c.subs.length ? open : undefined}
                     className={`shrink-0 whitespace-nowrap border-b-2 py-[10px] text-[13.5px] font-medium transition-colors ${
+                      lang === "ml" ? "font-ml" : ""
+                    } ${
                       active
                         ? "border-[#E53935] text-[#E53935]"
                         : "border-transparent text-[#1F2937] hover:text-[#E53935] dark:text-[#E5E7EB]"
                     }`}
                   >
-                    {c.label}
+                    {lang === "ml" ? c.name.ml : c.name.en}
                   </Link>
                 );
               })}
@@ -808,7 +771,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               ) : contentKey === "more" ? (
                 <MorePanel onClose={closeNow} />
               ) : contentCategory ? (
-                <MegaPanel category={contentCategory} onClose={closeNow} />
+                <MegaPanel category={contentCategory} lang={lang} onClose={closeNow} />
               ) : null}
             </div>
           )}
@@ -872,7 +835,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
           }`}
         >
           <div className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#E5E7EB] px-4">
-            <Image src="/logo.png" alt="Travancore Post" width={110} height={72} className="h-auto w-[84px]" />
+            <Image src="/images/logo.png" alt="Travancore Post" width={110} height={72} className="h-10 w-auto object-contain" />
             <button
               type="button"
               aria-label="Close menu"
@@ -890,23 +853,26 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               </Link>
             </div>
 
-            {CATEGORIES.map((c) => {
+            {categories.map((c) => {
               const open = openMobileItem === c.slug;
+              const catLabel = lang === "ml" ? c.name.ml : c.name.en;
               return (
                 <div key={c.slug} className="border-b border-[#F1F2F5]">
                   <div className="flex items-center">
                     <Link
                       href={`/category/${c.slug}`}
                       className={`flex-1 px-3 py-3.5 text-[15px] font-medium ${
+                        lang === "ml" ? "font-ml" : ""
+                      } ${
                         isActive(`/category/${c.slug}`) ? "text-[#E53935]" : "text-[#1F2937]"
                       }`}
                     >
-                      {c.label}
+                      {catLabel}
                     </Link>
                     {c.subs.length > 0 && (
                       <button
                         type="button"
-                        aria-label={`Toggle ${c.label}`}
+                        aria-label={`Toggle ${catLabel}`}
                         onClick={() => setOpenMobileItem(open ? null : c.slug)}
                         className="flex h-10 w-10 cursor-pointer items-center justify-center text-[#6B7280]"
                       >
@@ -920,10 +886,12 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                       {c.subs.map((s) => (
                         <Link
                           key={s.slug}
-                          href={`/category/${s.slug}`}
-                          className="block px-3 py-2.5 text-[14px] text-[#4B5563]"
+                          href={`/category/${c.slug}/${s.slug}`}
+                          className={`block px-3 py-2.5 text-[14px] text-[#4B5563] ${
+                            lang === "ml" ? "font-ml" : ""
+                          }`}
                         >
-                          {s.label}
+                          {lang === "ml" ? s.name.ml : s.name.en}
                         </Link>
                       ))}
                     </div>

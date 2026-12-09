@@ -1,11 +1,11 @@
 import mongoose from "mongoose";
-import { Tag, type ITag, type ITagName } from "../models/Tag.js";
+import { Tag, type ITag, type ITagName } from "../../models/Tag.js";
 import {
   generateTagSlug,
   type CreateTagBody,
   type UpdateTagBody,
-} from "../schemas/tag.schema.js";
-import { AppError } from "../utils/AppError.js";
+} from "../../schemas/tag.schema.js";
+import { AppError } from "../../utils/AppError.js";
 
 export interface TagDTO {
   id: string;
@@ -14,12 +14,6 @@ export interface TagDTO {
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
-}
-
-export interface PublicTagDTO {
-  id: string;
-  name: ITagName;
-  slug: string;
 }
 
 export interface ListAdminTagsQuery {
@@ -45,17 +39,6 @@ function toTagDTO(
     isActive: tag.isActive,
     createdAt: tag.createdAt,
     updatedAt: tag.updatedAt,
-  };
-}
-
-function toPublicTagDTO(tag: Pick<ITag, "_id" | "name" | "slug">): PublicTagDTO {
-  return {
-    id: tag._id.toString(),
-    name: {
-      en: tag.name.en,
-      ...(tag.name.ml ? { ml: tag.name.ml } : {}),
-    },
-    slug: tag.slug,
   };
 }
 
@@ -273,30 +256,4 @@ export async function deleteTag(id: string): Promise<void> {
 
   // TODO: Block deletion when articles use this tag, once the Article model exists.
   await Tag.deleteOne({ _id: tag._id });
-}
-
-export async function listPublicTags(limit?: number): Promise<PublicTagDTO[]> {
-  const query = Tag.find({ isActive: true })
-    .select("name slug")
-    .sort({ "name.en": 1 });
-
-  if (limit !== undefined) {
-    query.limit(limit);
-  }
-
-  const tags = await query;
-  return tags.map(toPublicTagDTO);
-}
-
-export async function getPublicTagBySlug(slug: string): Promise<PublicTagDTO> {
-  const tag = await Tag.findOne({
-    slug: slug.trim().toLowerCase(),
-    isActive: true,
-  }).select("name slug");
-
-  if (!tag) {
-    throw new AppError("Tag not found", 404, "NOT_FOUND");
-  }
-
-  return toPublicTagDTO(tag);
 }

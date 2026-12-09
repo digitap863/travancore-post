@@ -4,11 +4,11 @@ import {
   listAdminTagsHandler,
   quickCreateTagHandler,
   updateTagHandler,
-} from "../controllers/tag.controller.js";
-import { requireAuth, requireRole } from "../middleware/auth.js";
-import { tagCreateRateLimiter } from "../middleware/rateLimit.js";
-import { validateBody } from "../middleware/validate.js";
-import { createTagSchema, updateTagSchema } from "../schemas/tag.schema.js";
+} from "../../controllers/admin/tag.controller.js";
+import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { tagCreateRateLimiter } from "../../middleware/rateLimit.js";
+import { validateBody } from "../../middleware/validate.js";
+import { createTagSchema, updateTagSchema } from "../../schemas/tag.schema.js";
 
 const router = Router();
 
