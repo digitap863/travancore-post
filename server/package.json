@@ -4,10 +4,15 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon",
+    "dev": "concurrently -n server,client -c blue,magenta \"nodemon\" \"npm --prefix ../client run dev\"",
+    "dev:server": "nodemon",
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "concurrently -n server,client -c blue,magenta \"node dist/index.js\" \"npm --prefix ../client run start\"",
+    "start:server": "node dist/index.js",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "seed:categories": "tsx src/scripts/seedCategories.ts",
+    "seed:tags": "tsx src/scripts/seedTags.ts",
+    "migrate:subcategories": "tsx src/scripts/migrateSubcategories.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
@@ -15,6 +20,7 @@
   "description": "",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
@@ -24,8 +30,10 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.2",
     "morgan": "^1.12.1",
+    "node-cron": "^4.6.0",
     "nodemailer": "^10.6.4",
     "resend": "^6.42.0",
+    "sanitize-html": "^2.17.5",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -36,7 +44,10 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.11",
+    "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^8.0.2",
+    "@types/sanitize-html": "^2.16.2",
+    "concurrently": "^10.1.0",
     "nodemon": "^3.1.14",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"

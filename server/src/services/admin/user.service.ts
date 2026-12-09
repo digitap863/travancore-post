@@ -1,8 +1,8 @@
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
-import { User, type IUser, type UserRole } from "../models/User.js";
-import { AppError } from "../utils/AppError.js";
-import { BCRYPT_SALT_ROUNDS } from "./auth.service.js";
+import { User, type IUser, type UserRole } from "../../models/User.js";
+import { AppError } from "../../utils/AppError.js";
+import { BCRYPT_SALT_ROUNDS } from "../auth.service.js";
 
 export interface AdminUserDTO {
   id: string;

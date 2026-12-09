@@ -1,11 +1,31 @@
 import { Router, type Request, type Response } from "express";
 import mongoose from "mongoose";
-import adminUserRoutes from "./adminUser.routes.js";
+import adminArticleRoutes from "./admin/article.routes.js";
+import adminCategoryRoutes from "./admin/category.routes.js";
+import adminMediaRoutes from "./admin/media.routes.js";
+import adminSubcategoryRoutes from "./admin/subcategory.routes.js";
+import adminTagRoutes from "./admin/tag.routes.js";
+import adminUserRoutes from "./admin/user.routes.js";
 import authRoutes from "./auth.routes.js";
+import clientArticleRoutes from "./client/article.routes.js";
+import clientCategoryRoutes from "./client/category.routes.js";
+import clientTagRoutes from "./client/tag.routes.js";
 
 const router = Router();
 
 router.use("/auth", authRoutes);
+
+// Public / client routes
+router.use("/articles", clientArticleRoutes);
+router.use("/categories", clientCategoryRoutes);
+router.use("/tags", clientTagRoutes);
+
+// Admin routes
+router.use("/admin/articles", adminArticleRoutes);
+router.use("/admin/categories", adminCategoryRoutes);
+router.use("/admin/media", adminMediaRoutes);
+router.use("/admin/subcategories", adminSubcategoryRoutes);
+router.use("/admin/tags", adminTagRoutes);
 router.use("/admin/users", adminUserRoutes);
 
 router.get("/health", (_req: Request, res: Response) => {
