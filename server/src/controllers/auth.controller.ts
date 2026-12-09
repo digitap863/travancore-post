@@ -1,6 +1,10 @@
 import type { CookieOptions, NextFunction, Request, Response } from "express";
-import { z } from "zod";
 import { env } from "../config/env.js";
+import type {
+  ForgotPasswordInput,
+  LoginInput,
+  ResetPasswordInput,
+} from "../schemas/auth.schema.js";
 import * as authService from "../services/auth.service.js";
 import { AppError } from "../utils/AppError.js";
 import { ACCESS_TOKEN_TTL_MS, REFRESH_TOKEN_TTL_MS } from "../utils/jwt.js";
@@ -24,33 +28,13 @@ const refreshCookieOptions: CookieOptions = {
   maxAge: REFRESH_TOKEN_TTL_MS,
 };
 
-export const loginSchema = z.object({
-  email: z.string().trim().email("Valid email is required"),
-  password: z.string().min(1, "Password is required"),
-});
-
-export const forgotPasswordSchema = z.object({
-  email: z.string().trim().email("Valid email is required"),
-});
-
-export const resetPasswordSchema = z
-  .object({
-    token: z.string().trim().min(1, "Reset token is required"),
-    newPassword: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string().min(8, "Confirm password must be at least 8 characters"),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
-
 export async function loginHandler(
   req: Request,
   res: Response,
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { email, password } = req.body as z.infer<typeof loginSchema>;
+    const { email, password } = req.body as LoginInput;
     const userAgent = req.get("user-agent");
 
     const result = await authService.login(email, password, userAgent);
@@ -155,7 +139,7 @@ export async function forgotPasswordHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { email } = req.body as z.infer<typeof forgotPasswordSchema>;
+    const { email } = req.body as ForgotPasswordInput;
     await authService.forgotPassword(email);
 
     res.status(200).json({
@@ -175,7 +159,7 @@ export async function resetPasswordHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { token, newPassword } = req.body as z.infer<typeof resetPasswordSchema>;
+    const { token, newPassword } = req.body as ResetPasswordInput;
     await authService.resetPassword(token, newPassword);
 
     res.status(200).json({

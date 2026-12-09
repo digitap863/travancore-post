@@ -16,3 +16,20 @@ export const authRateLimiter = rateLimit({
     },
   },
 });
+
+/**
+ * Light rate limiter for quick-creating tags.
+ */
+export const tagCreateRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many tag creation requests. Please slow down.",
+    },
+  },
+});

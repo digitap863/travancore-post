@@ -1,18 +1,20 @@
 import { Router } from "express";
 import {
   forgotPasswordHandler,
-  forgotPasswordSchema,
   loginHandler,
-  loginSchema,
   logoutHandler,
   meHandler,
   refreshHandler,
   resetPasswordHandler,
-  resetPasswordSchema,
 } from "../controllers/auth.controller.js";
 import { requireAuth } from "../middleware/auth.js";
 import { authRateLimiter } from "../middleware/rateLimit.js";
 import { validateBody } from "../middleware/validate.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  resetPasswordSchema,
+} from "../schemas/auth.schema.js";
 
 const router = Router();
 
