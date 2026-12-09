@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { Article } from "../../models/Article.js";
 import { Tag, type ITag, type ITagName } from "../../models/Tag.js";
 import {
   generateTagSlug,
@@ -254,6 +255,14 @@ export async function deleteTag(id: string): Promise<void> {
     throw new AppError("Tag not found", 404, "NOT_FOUND");
   }
 
-  // TODO: Block deletion when articles use this tag, once the Article model exists.
+  const articleCount = await Article.countDocuments({ tags: tag._id });
+  if (articleCount > 0) {
+    throw new AppError(
+      `Cannot delete tag: used by ${articleCount} article(s)`,
+      409,
+      "TAG_IN_USE",
+    );
+  }
+
   await Tag.deleteOne({ _id: tag._id });
 }

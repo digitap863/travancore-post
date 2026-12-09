@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { Article } from "../../models/Article.js";
 import { Category, type IBilingualText } from "../../models/Category.js";
 import { Subcategory, type ISubcategory } from "../../models/Subcategory.js";
 import { AppError } from "../../utils/AppError.js";
@@ -232,6 +233,15 @@ export async function deleteCategory(id: string): Promise<void> {
       "Cannot delete a category that has subcategories",
       400,
       "CATEGORY_HAS_SUBCATEGORIES",
+    );
+  }
+
+  const articleCount = await Article.countDocuments({ category: category._id });
+  if (articleCount > 0) {
+    throw new AppError(
+      `Cannot delete category: used by ${articleCount} article(s)`,
+      409,
+      "CATEGORY_IN_USE",
     );
   }
 

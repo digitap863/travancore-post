@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { Article } from "../../models/Article.js";
 import { Category, type IBilingualText } from "../../models/Category.js";
 import { Subcategory, type ISubcategory } from "../../models/Subcategory.js";
 import { AppError } from "../../utils/AppError.js";
@@ -247,6 +248,17 @@ export async function deleteSubcategory(id: string): Promise<void> {
   const subcategory = await Subcategory.findById(id);
   if (!subcategory) {
     throw new AppError("Subcategory not found", 404, "NOT_FOUND");
+  }
+
+  const articleCount = await Article.countDocuments({
+    subcategory: subcategory._id,
+  });
+  if (articleCount > 0) {
+    throw new AppError(
+      `Cannot delete subcategory: used by ${articleCount} article(s)`,
+      409,
+      "SUBCATEGORY_IN_USE",
+    );
   }
 
   await Subcategory.deleteOne({ _id: subcategory._id });

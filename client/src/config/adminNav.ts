@@ -1,5 +1,5 @@
 import type { IconType } from "react-icons";
-import { FiFolder, FiHome } from "react-icons/fi";
+import { FiFileText, FiFolder, FiHome } from "react-icons/fi";
 import type { UserRole } from "@/types/api";
 
 export interface AdminNavItem {
@@ -14,6 +14,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Dashboard",
     path: "/admin/dashboard",
     icon: FiHome,
+    allowedRoles: ["admin", "editor"],
+  },
+  {
+    label: "Articles",
+    path: "/admin/articles",
+    icon: FiFileText,
     allowedRoles: ["admin", "editor"],
   },
   {
