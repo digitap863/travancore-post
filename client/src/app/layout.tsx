@@ -1,32 +1,16 @@
 import type { Metadata } from "next";
-import {
-  Geist,
-  Geist_Mono,
-  Montserrat,
-  Noto_Sans_Malayalam,
-} from "next/font/google";
+import {Montserrat, Noto_Sans_Malayalam } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const notoSansMalayalam = Noto_Sans_Malayalam({
+  variable: "--font-noto-sans-malayalam",
+  subsets: ["malayalam"],
+  display: "swap",
 });
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const notoSansMalayalam = Noto_Sans_Malayalam({
-  variable: "--font-noto-sans-malayalam",
-  subsets: ["malayalam"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -40,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable} ${notoSansMalayalam.variable} h-full antialiased`}
+      className={`${notoSansMalayalam.variable} ${montserrat.variable} h-full antialiased`}
     >
       <head>
         <script

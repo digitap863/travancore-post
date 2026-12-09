@@ -14,21 +14,8 @@ html.dark {
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-montserrat), var(--font-noto-sans-malayalam), var(--font-geist-sans), sans-serif;
-  --font-mono: var(--font-geist-mono);
-  --font-ml: var(--font-noto-sans-malayalam);
-}
-
-.font-ml {
-  font-family: var(--font-noto-sans-malayalam), var(--font-montserrat), sans-serif;
-  line-height: 1.65;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-montserrat), var(--font-noto-sans-malayalam), sans-serif;
+  --font-malayalam: var(--font-noto-sans-malayalam);
 }
 
 body {
