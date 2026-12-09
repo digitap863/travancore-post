@@ -4,9 +4,11 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon",
+    "dev": "concurrently -n server,client -c blue,magenta \"nodemon\" \"npm --prefix ../client run dev\"",
+    "dev:server": "nodemon",
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "concurrently -n server,client -c blue,magenta \"node dist/index.js\" \"npm --prefix ../client run start\"",
+    "start:server": "node dist/index.js",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -37,6 +39,7 @@
     "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
+    "concurrently": "^10.1.0",
     "nodemon": "^3.1.14",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
