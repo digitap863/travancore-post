@@ -13,6 +13,8 @@ export interface ImageConversionResult {
   file: File;
   originalSize: number;
   finalSize: number;
+  width: number;
+  height: number;
   wasConverted: boolean;
   skippedReason?: "gif" | "already-webp";
 }
@@ -66,20 +68,15 @@ function canvasToWebpBlob(
  */
 export async function convertImageToWebP(
   file: File,
-  options?: { quality?: number; maxDimension?: number },
+  options?: {
+    quality?: number;
+    maxDimension?: number;
+    keepOriginalSize?: boolean;
+  },
 ): Promise<ImageConversionResult> {
   const quality = options?.quality ?? 0.8;
   const maxDimension = options?.maxDimension ?? 1920;
-
-  if (file.type === "image/gif") {
-    return {
-      file,
-      originalSize: file.size,
-      finalSize: file.size,
-      wasConverted: false,
-      skippedReason: "gif",
-    };
-  }
+  const keepOriginalSize = options?.keepOriginalSize ?? false;
 
   const objectUrl = URL.createObjectURL(file);
   try {
@@ -91,19 +88,39 @@ export async function convertImageToWebP(
       throw new Error("Invalid image dimensions.");
     }
 
-    const longestSide = Math.max(srcW, srcH);
-
-    if (file.type === "image/webp" && longestSide <= maxDimension) {
+    if (file.type === "image/gif") {
       return {
         file,
         originalSize: file.size,
         finalSize: file.size,
+        width: srcW,
+        height: srcH,
+        wasConverted: false,
+        skippedReason: "gif",
+      };
+    }
+
+    const longestSide = Math.max(srcW, srcH);
+
+    if (
+      file.type === "image/webp" &&
+      (keepOriginalSize || longestSide <= maxDimension)
+    ) {
+      return {
+        file,
+        originalSize: file.size,
+        finalSize: file.size,
+        width: srcW,
+        height: srcH,
         wasConverted: false,
         skippedReason: "already-webp",
       };
     }
 
-    const scale = longestSide > maxDimension ? maxDimension / longestSide : 1;
+    const scale =
+      !keepOriginalSize && longestSide > maxDimension
+        ? maxDimension / longestSide
+        : 1;
     const targetW = Math.max(1, Math.round(srcW * scale));
     const targetH = Math.max(1, Math.round(srcH * scale));
 
@@ -128,6 +145,8 @@ export async function convertImageToWebP(
       file: webpFile,
       originalSize: file.size,
       finalSize: webpFile.size,
+      width: targetW,
+      height: targetH,
       wasConverted: true,
     };
   } finally {

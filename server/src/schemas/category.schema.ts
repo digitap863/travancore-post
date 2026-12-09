@@ -19,6 +19,7 @@ const bilingualNameSchema = z.object({
 export const createCategorySchema = z.object({
   name: bilingualNameSchema,
   slug: slugSchema,
+  layout: z.string().trim().toLowerCase().min(1).default("category-default"),
   showInMenu: z.boolean().default(true),
   order: z.number().int().min(0).default(0),
   isActive: z.boolean().default(true),
@@ -27,6 +28,7 @@ export const createCategorySchema = z.object({
 export const updateCategorySchema = z.object({
   name: bilingualNameSchema.optional(),
   slug: slugSchema.optional(),
+  layout: z.string().trim().toLowerCase().min(1).optional(),
   showInMenu: z.boolean().optional(),
   order: z.number().int().min(0).optional(),
   isActive: z.boolean().optional(),

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { Article } from "../../models/Article.js";
 import { Category, type IBilingualText } from "../../models/Category.js";
+import { Slot } from "../../models/Slot.js";
 import { Subcategory, type ISubcategory } from "../../models/Subcategory.js";
 import { AppError } from "../../utils/AppError.js";
 import { toSubcategoryDTO, type SubcategoryDTO } from "./subcategory.service.js";
@@ -10,6 +11,7 @@ export interface CategoryDTO {
   name: IBilingualText;
   slug: string;
   subcategories: SubcategoryDTO[];
+  layout: string;
   showInMenu: boolean;
   order: number;
   isActive: boolean;
@@ -27,6 +29,7 @@ export interface ListCategoriesQuery {
 export interface CreateCategoryInput {
   name: IBilingualText;
   slug: string;
+  layout?: string | undefined;
   showInMenu: boolean;
   order: number;
   isActive: boolean;
@@ -35,6 +38,7 @@ export interface CreateCategoryInput {
 export interface UpdateCategoryInput {
   name?: IBilingualText | undefined;
   slug?: string | undefined;
+  layout?: string | undefined;
   showInMenu?: boolean | undefined;
   order?: number | undefined;
   isActive?: boolean | undefined;
@@ -51,6 +55,7 @@ function toCategoryDTO(
     | "_id"
     | "name"
     | "slug"
+    | "layout"
     | "showInMenu"
     | "order"
     | "isActive"
@@ -72,6 +77,7 @@ function toCategoryDTO(
     name: { en: cat.name.en, ml: cat.name.ml },
     slug: cat.slug,
     subcategories: subs,
+    layout: cat.layout ?? "category-default",
     showInMenu: cat.showInMenu,
     order: cat.order,
     isActive: cat.isActive,
@@ -84,6 +90,19 @@ function assertValidObjectId(id: string): void {
   if (!mongoose.isValidObjectId(id)) {
     throw new AppError("Invalid category ID", 400, "INVALID_ID");
   }
+}
+
+async function assertLayoutExists(layout: string): Promise<string> {
+  const normalized = layout.trim().toLowerCase();
+  const exists = await Slot.exists({ layout: normalized });
+  if (!exists) {
+    throw new AppError(
+      `Layout "${normalized}" does not exist in slots`,
+      400,
+      "INVALID_LAYOUT",
+    );
+  }
+  return normalized;
 }
 
 export async function listCategories(query: ListCategoriesQuery) {
@@ -155,10 +174,16 @@ export async function createCategory(
     throw new AppError("A category with this slug already exists", 409, "SLUG_EXISTS");
   }
 
+  const layout =
+    input.layout && input.layout !== "category-default"
+      ? await assertLayoutExists(input.layout)
+      : (input.layout ?? "category-default");
+
   const category = await Category.create({
     name: { en: input.name.en.trim(), ml: input.name.ml.trim() },
     slug: normalizedSlug,
     subcategories: [],
+    layout,
     showInMenu: input.showInMenu,
     order: input.order,
     isActive: input.isActive,
@@ -195,6 +220,9 @@ export async function updateCategory(
 
   if (input.name !== undefined) {
     category.name = { en: input.name.en.trim(), ml: input.name.ml.trim() };
+  }
+  if (input.layout !== undefined) {
+    category.layout = await assertLayoutExists(input.layout);
   }
   if (input.showInMenu !== undefined) {
     category.showInMenu = input.showInMenu;

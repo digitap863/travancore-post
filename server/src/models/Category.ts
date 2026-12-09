@@ -10,6 +10,7 @@ export interface ICategory extends Document {
   name: IBilingualText;
   slug: string;
   subcategories: Types.ObjectId[];
+  layout: string;
   showInMenu: boolean;
   order: number;
   isActive: boolean;
@@ -41,6 +42,12 @@ const categorySchema = new Schema<ICategory>(
     subcategories: {
       type: [{ type: Schema.Types.ObjectId, ref: "Subcategory" }],
       default: [],
+    },
+    layout: {
+      type: String,
+      default: "category-default",
+      lowercase: true,
+      trim: true,
     },
     showInMenu: {
       type: Boolean,

@@ -3,19 +3,15 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { FiAlertCircle, FiEye } from "react-icons/fi";
+import { ArticleActionBar } from "@/components/admin/articles/ArticleActionBar";
 import {
-  FiAlertCircle,
-  FiArrowLeft,
-  FiCheckSquare,
-  FiChevronDown,
-  FiEye,
-  FiGlobe,
-  FiLock,
-  FiRotateCcw,
-  FiSave,
-  FiSend,
-} from "react-icons/fi";
+  ArticleBanners,
+  MISSING_FIELD_META,
+} from "@/components/admin/articles/ArticleBanners";
 import { ArticleHistoryPanel } from "@/components/admin/articles/ArticleHistoryPanel";
+import { ArticleSeoSection } from "@/components/admin/articles/ArticleSeoSection";
+import { ArticleTranslationsPanel } from "@/components/admin/articles/ArticleTranslationsPanel";
 import {
   ArticleWorkflowDialogs,
   type WorkflowDialogType,
@@ -23,13 +19,10 @@ import {
 import { Button } from "@/components/ui/Button";
 import { CategorySelect } from "@/components/ui/CategorySelect";
 import { ImageUploader } from "@/components/ui/ImageUploader";
-import { LanguageBadge } from "@/components/ui/LanguageBadge";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TagSelect, type SelectedTag } from "@/components/ui/TagSelect";
 import { useToastStore } from "@/components/ui/Toast";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
-import { formatKolkataDate, formatKolkataDateTime } from "@/lib/dateFormat";
 import {
   articleService,
   getApiErrorCode,
@@ -75,24 +68,6 @@ function toSlug(value: string): string {
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
 }
-
-const MISSING_FIELD_META: Record<
-  string,
-  { label: string; elementId: string }
-> = {
-  title: { label: "Enter a title", elementId: "article-title" },
-  summary: { label: "Enter a summary", elementId: "article-summary" },
-  body: { label: "Write the article body", elementId: "article-body-section" },
-  category: { label: "Select a category", elementId: "article-category" },
-  coverImage: {
-    label: "Add a cover image",
-    elementId: "article-cover-section",
-  },
-  "coverImage.alt": {
-    label: "Add cover image alt text",
-    elementId: "image-uploader-alt",
-  },
-};
 
 function isEmptyBodyHtml(html: string): boolean {
   const text = html.replace(/<[^>]+>/g, "").trim();
@@ -618,249 +593,30 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   return (
     <div className="space-y-5">
-      {/* Top action bar */}
-      <div className="flex flex-col gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/admin/articles"
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#4B5563] hover:text-[#14306E]"
-          >
-            <FiArrowLeft className="h-4 w-4" />
-            Articles
-          </Link>
-          <span className="text-[#D1D5DB]">/</span>
-          <h2 className="text-[17px] font-semibold text-[#111827]">
-            {isEditMode ? "Edit article" : "New article"}
-          </h2>
-          <StatusBadge status={status} />
-          <LanguageBadge language={language} />
-          {lastSavedAt && (
-            <span className="text-[12px] text-[#6B7280]">
-              Saved at {lastSavedAt}
-            </span>
-          )}
-        </div>
+      <ArticleActionBar
+        isEditMode={isEditMode}
+        isAdmin={isAdmin}
+        isReadOnly={isReadOnly}
+        status={status}
+        language={language}
+        lastSavedAt={lastSavedAt}
+        saving={saving}
+        workflowBusy={workflowBusy}
+        onSaveDraft={() => void saveArticle(false)}
+        onOpenDialog={(dialog) => void handleOpenWorkflowDialog(dialog)}
+      />
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {!isEditMode && (
-            <Button
-              leftIcon={<FiSave className="h-4 w-4" />}
-              isLoading={saving}
-              disabled={isReadOnly || workflowBusy}
-              onClick={() => void saveArticle(false)}
-            >
-              Save draft
-            </Button>
-          )}
-
-          {isEditMode && !isAdmin && status === "draft" && (
-            <>
-              <Button
-                variant="secondary"
-                leftIcon={<FiSave className="h-4 w-4" />}
-                isLoading={saving}
-                disabled={workflowBusy}
-                onClick={() => void saveArticle(false)}
-              >
-                Save draft
-              </Button>
-              <Button
-                leftIcon={<FiSend className="h-4 w-4" />}
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("submit")}
-              >
-                Submit for review
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "draft" && (
-            <>
-              <Button
-                variant="secondary"
-                leftIcon={<FiSave className="h-4 w-4" />}
-                isLoading={saving}
-                disabled={workflowBusy}
-                onClick={() => void saveArticle(false)}
-              >
-                Save draft
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("submit")}
-              >
-                Submit for review
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("schedule")}
-              >
-                Schedule
-              </Button>
-              <Button
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("publish")}
-              >
-                Publish
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "review" && (
-            <>
-              <Button
-                variant="danger"
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("reject")}
-              >
-                Send back
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("schedule")}
-              >
-                Schedule
-              </Button>
-              <Button
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("publish")}
-              >
-                Approve and publish
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "scheduled" && (
-            <>
-              <Button
-                variant="secondary"
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("unschedule")}
-              >
-                Unschedule
-              </Button>
-              <Button
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("publish")}
-              >
-                Publish now
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "published" && (
-            <>
-              <Button
-                variant="secondary"
-                leftIcon={<FiSave className="h-4 w-4" />}
-                isLoading={saving}
-                disabled={workflowBusy}
-                onClick={() => void saveArticle(false)}
-              >
-                Save changes
-              </Button>
-              <Button
-                variant="danger"
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("archive")}
-              >
-                Archive
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "archived" && (
-            <Button
-              leftIcon={<FiRotateCcw className="h-4 w-4" />}
-              disabled={workflowBusy}
-              onClick={() => void handleOpenWorkflowDialog("restore")}
-            >
-              Restore to draft
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Rejection notice banner */}
-      {isEditMode && status === "draft" && reviewNote && (
-        <div
-          role="alert"
-          className="rounded-lg border border-[#C81E2B]/30 bg-[#FEF2F2] px-4 py-3 text-[13.5px] text-[#991B1B]"
-        >
-          <p className="font-semibold">Sent back by the admin</p>
-          <p className="mt-1 text-[#7F1D1D]">{reviewNote}</p>
-        </div>
-      )}
-
-      {/* Read-only / status info banner */}
-      {isEditMode &&
-        (permissionMessage ||
-          status === "review" ||
-          status === "scheduled" ||
-          (status === "published" && !isAdmin) ||
-          status === "archived") && (
-          <div
-            role="status"
-            className="flex items-start gap-2.5 rounded-lg border border-[#F59E0B]/40 bg-[#FFFBEB] px-4 py-3 text-[13.5px] text-[#92400E]"
-          >
-            <FiLock className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              {status === "review"
-                ? "This article is waiting for review."
-                : status === "scheduled" && scheduledAt
-                  ? `Scheduled for ${formatKolkataDateTime(scheduledAt)} (Asia/Kolkata).`
-                  : status === "published" && publishedAt
-                    ? `Published on ${formatKolkataDate(publishedAt)}.`
-                    : status === "archived"
-                      ? "This article is archived."
-                      : permissionMessage}
-            </span>
-          </div>
-        )}
-
-      {/* 422 Incomplete article checklist */}
-      {missingFields.length > 0 && (
-        <div
-          role="alert"
-          className="rounded-lg border border-[#C81E2B]/30 bg-[#FEF2F2] px-4 py-3 text-[13.5px] text-[#991B1B]"
-        >
-          <div className="flex items-center gap-2 font-semibold">
-            <FiCheckSquare className="h-4 w-4" />
-            <span>Complete these required items before submitting or publishing:</span>
-          </div>
-          <ul className="mt-2 list-disc space-y-1 pl-6">
-            {missingFields.map((field) => {
-              const meta = MISSING_FIELD_META[field];
-              return (
-                <li key={field}>
-                  {meta ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab("write");
-                        document
-                          .getElementById(meta.elementId)
-                          ?.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center",
-                          });
-                      }}
-                      className="cursor-pointer underline hover:text-[#7F1D1D]"
-                    >
-                      {meta.label}
-                    </button>
-                  ) : (
-                    field
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+      <ArticleBanners
+        isEditMode={isEditMode}
+        isAdmin={isAdmin}
+        status={status}
+        reviewNote={reviewNote}
+        permissionMessage={permissionMessage}
+        scheduledAt={scheduledAt}
+        publishedAt={publishedAt}
+        missingFields={missingFields}
+        onSwitchToWriteTab={() => setActiveTab("write")}
+      />
 
       {/* Two-column layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
@@ -1149,164 +905,38 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             </div>
           </div>
 
-          {/* Collapsible SEO */}
-          <div className="rounded-lg border border-[#E5E7EB] bg-white">
-            <button
-              type="button"
-              onClick={() => setSeoOpen((o) => !o)}
-              aria-expanded={seoOpen}
-              className="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left text-[14px] font-semibold text-[#111827]"
-            >
-              <span>SEO (optional)</span>
-              <FiChevronDown
-                className={`h-4 w-4 text-[#6B7280] transition-transform ${
-                  seoOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
+          <ArticleSeoSection
+            seoOpen={seoOpen}
+            isReadOnly={isReadOnly}
+            metaTitle={metaTitle}
+            metaDescription={metaDescription}
+            ogImage={ogImage}
+            fieldErrors={fieldErrors as Record<string, string>}
+            onToggleOpen={() => setSeoOpen((o) => !o)}
+            onMetaTitleChange={(value) => {
+              setMetaTitle(value);
+              setIsDirty(true);
+            }}
+            onMetaDescriptionChange={(value) => {
+              setMetaDescription(value);
+              setIsDirty(true);
+            }}
+            onOgImageChange={(value) => {
+              setOgImage(value);
+              setIsDirty(true);
+            }}
+          />
 
-            {seoOpen && (
-              <div className="space-y-4 border-t border-[#E5E7EB] p-5">
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label
-                      htmlFor="seo-meta-title"
-                      className="text-[12.5px] font-medium text-[#374151]"
-                    >
-                      Meta Title
-                    </label>
-                    <span className="text-[11.5px] text-[#6B7280]">
-                      {metaTitle.length}/160
-                    </span>
-                  </div>
-                  <input
-                    id="seo-meta-title"
-                    type="text"
-                    maxLength={160}
-                    disabled={isReadOnly}
-                    value={metaTitle}
-                    onChange={(e) => {
-                      setMetaTitle(e.target.value);
-                      setIsDirty(true);
-                    }}
-                    placeholder="Recommended ~60 characters"
-                    className="h-9 w-full rounded-md border border-[#D1D5DB] px-3 text-[13.5px] outline-none focus:border-[#14306E] disabled:bg-[#F3F4F6]"
-                  />
-                  {fieldErrors.metaTitle && (
-                    <p className="mt-1 text-[12px] text-[#C81E2B]">
-                      {fieldErrors.metaTitle}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label
-                      htmlFor="seo-meta-desc"
-                      className="text-[12.5px] font-medium text-[#374151]"
-                    >
-                      Meta Description
-                    </label>
-                    <span className="text-[11.5px] text-[#6B7280]">
-                      {metaDescription.length}/320
-                    </span>
-                  </div>
-                  <textarea
-                    id="seo-meta-desc"
-                    rows={3}
-                    maxLength={320}
-                    disabled={isReadOnly}
-                    value={metaDescription}
-                    onChange={(e) => {
-                      setMetaDescription(e.target.value);
-                      setIsDirty(true);
-                    }}
-                    placeholder="Recommended ~155 characters"
-                    className="w-full rounded-md border border-[#D1D5DB] px-3 py-2 text-[13.5px] outline-none focus:border-[#14306E] disabled:bg-[#F3F4F6]"
-                  />
-                  {fieldErrors.metaDescription && (
-                    <p className="mt-1 text-[12px] text-[#C81E2B]">
-                      {fieldErrors.metaDescription}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="seo-og-image"
-                    className="mb-1 block text-[12.5px] font-medium text-[#374151]"
-                  >
-                    OG Image URL
-                  </label>
-                  <input
-                    id="seo-og-image"
-                    type="url"
-                    disabled={isReadOnly}
-                    value={ogImage}
-                    onChange={(e) => {
-                      setOgImage(e.target.value);
-                      setIsDirty(true);
-                    }}
-                    placeholder="https://..."
-                    className="h-9 w-full rounded-md border border-[#D1D5DB] px-3 text-[13.5px] outline-none focus:border-[#14306E] disabled:bg-[#F3F4F6]"
-                  />
-                  {fieldErrors.ogImage && (
-                    <p className="mt-1 text-[12px] text-[#C81E2B]">
-                      {fieldErrors.ogImage}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Translations (for saved articles) */}
           {isEditMode && articleId && (
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-white p-5">
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#111827]">
-                <FiGlobe className="h-4 w-4 text-[#14306E]" />
-                <span>Translations</span>
-              </div>
-
-              {translations.length > 0 ? (
-                <div className="space-y-2">
-                  {translations.map((t) => (
-                    <Link
-                      key={t.id}
-                      href={`/admin/articles/${t.id}/edit`}
-                      className="flex items-center justify-between rounded-md border border-[#E5E7EB] px-3 py-2 text-[13px] hover:border-[#14306E] hover:bg-[#F9FAFB]"
-                    >
-                      <div className="flex items-center gap-2">
-                        <LanguageBadge language={t.language} />
-                        <span className="truncate font-mono text-[12px] text-[#374151]">
-                          {t.slug}
-                        </span>
-                      </div>
-                      <StatusBadge status={t.status} />
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[13px] text-[#6B7280]">
-                  No other language version yet.
-                </p>
-              )}
-
-              {!hasOtherTranslation && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="w-full"
-                  onClick={() =>
-                    router.push(
-                      `/admin/articles/new?translationOf=${articleId}`,
-                    )
-                  }
-                >
-                  Create {otherLanguageLabel} version
-                </Button>
-              )}
-            </div>
+            <ArticleTranslationsPanel
+              articleId={articleId}
+              translations={translations}
+              hasOtherTranslation={hasOtherTranslation}
+              otherLanguageLabel={otherLanguageLabel}
+              onCreateTranslation={() =>
+                router.push(`/admin/articles/new?translationOf=${articleId}`)
+              }
+            />
           )}
 
           {/* History panel (for saved articles) */}

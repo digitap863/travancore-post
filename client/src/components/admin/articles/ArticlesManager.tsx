@@ -8,9 +8,10 @@ import {
   FiFileText,
   FiPlus,
   FiRefreshCw,
-  FiSearch,
   FiTrash2,
 } from "react-icons/fi";
+import { ArticleFilters } from "@/components/admin/articles/ArticleFilters";
+import { ArticleStatusTabs } from "@/components/admin/articles/ArticleStatusTabs";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { LanguageBadge } from "@/components/ui/LanguageBadge";
@@ -21,52 +22,32 @@ import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { formatKolkataDate, formatKolkataDateTime } from "@/lib/dateFormat";
 import {
   adminUserService,
-  articleService,
   categoryService,
   getApiErrorMessage,
 } from "@/services/adminApi";
+import { useArticleStore } from "@/stores/admin/articleStore";
 import { useAuthStore } from "@/stores/admin/authStore";
 import type {
   AdminUser,
   Article,
   ArticleLanguage,
-  ArticleStats,
   ArticleStatus,
   Category,
-  PaginationMeta,
 } from "@/types/api";
-
-const STATUS_OPTIONS: { value: "" | ArticleStatus; label: string }[] = [
-  { value: "", label: "All statuses" },
-  { value: "draft", label: "Draft" },
-  { value: "review", label: "Review" },
-  { value: "scheduled", label: "Scheduled" },
-  { value: "published", label: "Published" },
-  { value: "archived", label: "Archived" },
-];
 
 export function ArticlesManager() {
   const showToast = useToastStore((state) => state.showToast);
   const currentUser = useAuthStore((state) => state.user);
   const isAdmin = currentUser?.role === "admin";
 
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [stats, setStats] = useState<ArticleStats>({
-    draft: 0,
-    review: 0,
-    scheduled: 0,
-    published: 0,
-    archived: 0,
-    total: 0,
-  });
-  const [pagination, setPagination] = useState<PaginationMeta>({
-    page: 1,
-    limit: 20,
-    total: 0,
-    totalPages: 1,
-  });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const articles = useArticleStore((state) => state.articles);
+  const stats = useArticleStore((state) => state.stats);
+  const pagination = useArticleStore((state) => state.pagination);
+  const loading = useArticleStore((state) => state.loading);
+  const error = useArticleStore((state) => state.error);
+  const fetchArticles = useArticleStore((state) => state.fetchArticles);
+  const fetchStats = useArticleStore((state) => state.fetchStats);
+  const deleteArticleFromStore = useArticleStore((state) => state.deleteArticle);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [authors, setAuthors] = useState<AdminUser[]>([]);
@@ -106,59 +87,44 @@ export function ArticlesManager() {
       .catch(() => {});
   }, [isAdmin]);
 
-  const loadStats = useCallback(async () => {
-    try {
-      const nextStats = await articleService.getStats();
-      setStats(nextStats);
-    } catch {
-      // Ignore stats error if list handles main error state
-    }
-  }, []);
+  const buildQuery = useCallback(
+    () => ({
+      page,
+      limit: 20,
+      sort: "-updatedAt",
+      ...(statusFilter ? { status: statusFilter } : {}),
+      ...(languageFilter ? { language: languageFilter } : {}),
+      ...(categoryFilter ? { category: categoryFilter } : {}),
+      ...(isAdmin && authorFilter ? { author: authorFilter } : {}),
+      ...(debouncedSearch ? { search: debouncedSearch } : {}),
+    }),
+    [
+      page,
+      statusFilter,
+      languageFilter,
+      categoryFilter,
+      authorFilter,
+      debouncedSearch,
+      isAdmin,
+    ],
+  );
 
-  const loadArticles = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await articleService.list({
-        page,
-        limit: 20,
-        sort: "-updatedAt",
-        ...(statusFilter ? { status: statusFilter } : {}),
-        ...(languageFilter ? { language: languageFilter } : {}),
-        ...(categoryFilter ? { category: categoryFilter } : {}),
-        ...(isAdmin && authorFilter ? { author: authorFilter } : {}),
-        ...(debouncedSearch ? { search: debouncedSearch } : {}),
-      });
-      setArticles(res.items);
-      setPagination(res.pagination);
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Failed to load articles."));
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    page,
-    statusFilter,
-    languageFilter,
-    categoryFilter,
-    authorFilter,
-    debouncedSearch,
-    isAdmin,
-  ]);
+  const loadArticles = useCallback(() => {
+    void fetchArticles(buildQuery());
+  }, [fetchArticles, buildQuery]);
 
   useEffect(() => {
     loadArticles();
-    loadStats();
-  }, [loadArticles, loadStats]);
+    void fetchStats();
+  }, [loadArticles, fetchStats]);
 
   const handleDeleteConfirm = async () => {
     if (!deletingArticle || deleting) return;
     setDeleting(true);
     try {
-      await articleService.remove(deletingArticle._id);
+      await deleteArticleFromStore(deletingArticle._id, buildQuery());
       showToast("Article deleted successfully.", "success");
       setDeletingArticle(null);
-      await Promise.all([loadArticles(), loadStats()]);
     } catch (err) {
       showToast(getApiErrorMessage(err, "Failed to delete article."), "error");
       setDeletingArticle(null);
@@ -314,140 +280,43 @@ export function ArticlesManager() {
         </Link>
       </div>
 
-      {/* Status tabs */}
-      <div
-        role="tablist"
-        aria-label="Article status tabs"
-        className="flex flex-wrap gap-2 border-b border-[#E5E7EB] pb-3"
-      >
-        {(
-          [
-            { value: "", label: "All", count: stats.total },
-            { value: "draft", label: "Draft", count: stats.draft },
-            { value: "review", label: "Review", count: stats.review },
-            { value: "scheduled", label: "Scheduled", count: stats.scheduled },
-            { value: "published", label: "Published", count: stats.published },
-            { value: "archived", label: "Archived", count: stats.archived },
-          ] as const
-        ).map((tab) => {
-          const active = statusFilter === tab.value;
-          const highlightReview =
-            tab.value === "review" && isAdmin && stats.review > 0;
-          return (
-            <button
-              key={tab.label}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setStatusFilter(tab.value);
-                setPage(1);
-              }}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
-                active
-                  ? "bg-[#14306E] text-white"
-                  : highlightReview
-                    ? "border border-[#F59E0B]/50 bg-[#FFFBEB] text-[#92400E] hover:bg-[#FEF3C7]"
-                    : "border border-[#E5E7EB] bg-white text-[#4B5563] hover:text-[#111827]"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[11.5px] font-semibold ${
-                  active
-                    ? "bg-white/20 text-white"
-                    : highlightReview
-                      ? "bg-[#F59E0B] text-white"
-                      : "bg-[#F3F4F6] text-[#374151]"
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <ArticleStatusTabs
+        stats={stats}
+        statusFilter={statusFilter}
+        isAdmin={isAdmin}
+        onSelectStatus={(nextStatus) => {
+          setStatusFilter(nextStatus);
+          setPage(1);
+        }}
+      />
 
-      {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="relative lg:col-span-2">
-          <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search articles by title…"
-            aria-label="Search articles"
-            className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white pl-9 pr-3 text-[13.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
-          />
-        </div>
-
-        <select
-          aria-label="Filter by status"
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value as "" | ArticleStatus);
-            setPage(1);
-          }}
-          className="h-10 rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none focus:border-[#14306E]"
-        >
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.label} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label="Filter by language"
-          value={languageFilter}
-          onChange={(e) => {
-            setLanguageFilter(e.target.value as "" | ArticleLanguage);
-            setPage(1);
-          }}
-          className="h-10 rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none focus:border-[#14306E]"
-        >
-          <option value="">All languages</option>
-          <option value="en">English (EN)</option>
-          <option value="ml">Malayalam (ML)</option>
-        </select>
-
-        <select
-          aria-label="Filter by category"
-          value={categoryFilter}
-          onChange={(e) => {
-            setCategoryFilter(e.target.value);
-            setPage(1);
-          }}
-          className="h-10 rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none focus:border-[#14306E]"
-        >
-          <option value="">All categories</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name.en}
-            </option>
-          ))}
-        </select>
-
-        {isAdmin && (
-          <select
-            aria-label="Filter by author"
-            value={authorFilter}
-            onChange={(e) => {
-              setAuthorFilter(e.target.value);
-              setPage(1);
-            }}
-            className="h-10 rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none focus:border-[#14306E]"
-          >
-            <option value="">All authors</option>
-            {authors.map((author) => (
-              <option key={author.id} value={author.id}>
-                {author.name}
-              </option>
-            ))}
-          </select>
-        )}
-      </div>
+      <ArticleFilters
+        search={search}
+        statusFilter={statusFilter}
+        languageFilter={languageFilter}
+        categoryFilter={categoryFilter}
+        authorFilter={authorFilter}
+        categories={categories}
+        authors={authors}
+        isAdmin={isAdmin}
+        onSearchChange={setSearch}
+        onStatusChange={(next) => {
+          setStatusFilter(next);
+          setPage(1);
+        }}
+        onLanguageChange={(next) => {
+          setLanguageFilter(next);
+          setPage(1);
+        }}
+        onCategoryChange={(next) => {
+          setCategoryFilter(next);
+          setPage(1);
+        }}
+        onAuthorChange={(next) => {
+          setAuthorFilter(next);
+          setPage(1);
+        }}
+      />
 
       {error ? (
         <div

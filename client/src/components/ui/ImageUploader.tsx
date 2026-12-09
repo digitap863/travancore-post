@@ -22,6 +22,9 @@ interface ImageUploaderProps {
   type?: string;
   label?: string;
   required?: boolean;
+  keepOriginalSize?: boolean;
+  expectedSize?: { width: number; height: number } | undefined;
+  altInputId?: string;
 }
 
 export function ImageUploader({
@@ -30,6 +33,9 @@ export function ImageUploader({
   type = "articles",
   label = "Cover Image",
   required = true,
+  keepOriginalSize = false,
+  expectedSize,
+  altInputId = "image-uploader-alt",
 }: ImageUploaderProps) {
   const showToast = useToastStore((state) => state.showToast);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -54,7 +60,10 @@ export function ImageUploader({
     };
   }, [previewUrl]);
 
-  const uploadFile = async (fileToUpload: File) => {
+  const uploadFile = async (
+    fileToUpload: File,
+    dimensions?: { width: number; height: number },
+  ) => {
     if (fileToUpload.size > MAX_UPLOAD_SIZE_BYTES) {
       const msg = `File is ${formatBytes(fileToUpload.size)} after conversion, which exceeds the 5 MB upload limit.`;
       setError(msg);
@@ -82,6 +91,9 @@ export function ImageUploader({
         url: uploaded.url,
         publicId: uploaded.publicId,
         alt: altText.trim(),
+        ...(dimensions
+          ? { width: dimensions.width, height: dimensions.height }
+          : {}),
       });
       showToast("Image uploaded successfully.", "success");
     } catch (err) {
@@ -120,7 +132,24 @@ export function ImageUploader({
       const converted = await convertImageToWebP(file, {
         quality: 0.8,
         maxDimension: 1920,
+        keepOriginalSize,
       });
+
+      if (expectedSize) {
+        const matchesExact =
+          converted.width === expectedSize.width &&
+          converted.height === expectedSize.height;
+        const matches2x =
+          converted.width === expectedSize.width * 2 &&
+          converted.height === expectedSize.height * 2;
+
+        if (!matchesExact && !matches2x) {
+          const msg = `This image is ${converted.width}x${converted.height}, but this slot needs ${expectedSize.width}x${expectedSize.height} (or ${expectedSize.width * 2}x${expectedSize.height * 2}).`;
+          setError(msg);
+          showToast(msg, "error");
+          return;
+        }
+      }
 
       if (converted.wasConverted) {
         setSizeInfo(
@@ -136,7 +165,10 @@ export function ImageUploader({
         );
       }
 
-      await uploadFile(converted.file);
+      await uploadFile(converted.file, {
+        width: converted.width,
+        height: converted.height,
+      });
     } catch (err) {
       const reason =
         err instanceof Error ? err.message : "Failed to convert image to WebP.";
@@ -291,13 +323,13 @@ export function ImageUploader({
 
       <div>
         <label
-          htmlFor="image-uploader-alt"
+          htmlFor={altInputId}
           className="mb-1 block text-[12.5px] font-medium text-[#374151]"
         >
           Alt Text {required && <span className="text-[#C81E2B]">*</span>}
         </label>
         <input
-          id="image-uploader-alt"
+          id={altInputId}
           type="text"
           value={altText}
           onChange={(e) => handleAltChange(e.target.value)}
