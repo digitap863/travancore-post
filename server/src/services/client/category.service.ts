@@ -5,7 +5,7 @@ export interface PublicSubcategoryNode {
   id: string;
   name: IBilingualText;
   slug: string;
-  showInMenu: boolean;
+  isQuickLink: boolean;
   order: number;
 }
 
@@ -39,7 +39,7 @@ export async function getPublicCategoryTree(): Promise<CategoryTreeNode[]> {
         id: sub._id.toString(),
         name: { en: sub.name.en, ml: sub.name.ml },
         slug: sub.slug,
-        showInMenu: sub.showInMenu,
+        isQuickLink: Boolean(sub.isQuickLink),
         order: sub.order,
       }));
 

@@ -20,7 +20,7 @@ export const createSubcategorySchema = z.object({
   name: bilingualNameSchema,
   slug: slugSchema,
   category: z.string().trim().min(1, "Parent category is required"),
-  showInMenu: z.boolean().default(true),
+  isQuickLink: z.boolean().default(false),
   order: z.number().int().min(0).default(0),
   isActive: z.boolean().default(true),
 });
@@ -29,7 +29,7 @@ export const updateSubcategorySchema = z.object({
   name: bilingualNameSchema.optional(),
   slug: slugSchema.optional(),
   category: z.string().trim().min(1, "Parent category is required").optional(),
-  showInMenu: z.boolean().optional(),
+  isQuickLink: z.boolean().optional(),
   order: z.number().int().min(0).optional(),
   isActive: z.boolean().optional(),
 });

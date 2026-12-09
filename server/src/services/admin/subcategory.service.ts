@@ -8,7 +8,7 @@ export interface SubcategoryDTO {
   name: IBilingualText;
   slug: string;
   category: string;
-  showInMenu: boolean;
+  isQuickLink: boolean;
   order: number;
   isActive: boolean;
   createdAt: Date;
@@ -27,7 +27,7 @@ export interface CreateSubcategoryInput {
   name: IBilingualText;
   slug: string;
   category: string;
-  showInMenu: boolean;
+  isQuickLink: boolean;
   order: number;
   isActive: boolean;
 }
@@ -36,7 +36,7 @@ export interface UpdateSubcategoryInput {
   name?: IBilingualText | undefined;
   slug?: string | undefined;
   category?: string | undefined;
-  showInMenu?: boolean | undefined;
+  isQuickLink?: boolean | undefined;
   order?: number | undefined;
   isActive?: boolean | undefined;
 }
@@ -52,7 +52,7 @@ export function toSubcategoryDTO(sub: ISubcategory): SubcategoryDTO {
     name: { en: sub.name.en, ml: sub.name.ml },
     slug: sub.slug,
     category: sub.category.toString(),
-    showInMenu: sub.showInMenu,
+    isQuickLink: sub.isQuickLink,
     order: sub.order,
     isActive: sub.isActive,
     createdAt: sub.createdAt,
@@ -153,7 +153,7 @@ export async function createSubcategory(
     name: { en: input.name.en.trim(), ml: input.name.ml.trim() },
     slug: normalizedSlug,
     category: categoryObjectId,
-    showInMenu: input.showInMenu,
+    isQuickLink: input.isQuickLink,
     order: input.order,
     isActive: input.isActive,
   });
@@ -213,8 +213,8 @@ export async function updateSubcategory(
   if (input.name !== undefined) {
     subcategory.name = { en: input.name.en.trim(), ml: input.name.ml.trim() };
   }
-  if (input.showInMenu !== undefined) {
-    subcategory.showInMenu = input.showInMenu;
+  if (input.isQuickLink !== undefined) {
+    subcategory.isQuickLink = input.isQuickLink;
   }
   if (input.order !== undefined) {
     subcategory.order = input.order;

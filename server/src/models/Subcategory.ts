@@ -6,7 +6,7 @@ export interface ISubcategory extends Document {
   name: IBilingualText;
   slug: string;
   category: Types.ObjectId;
-  showInMenu: boolean;
+  isQuickLink: boolean;
   order: number;
   isActive: boolean;
   createdAt: Date;
@@ -38,9 +38,9 @@ const subcategorySchema = new Schema<ISubcategory>(
       ref: "Category",
       required: true,
     },
-    showInMenu: {
+    isQuickLink: {
       type: Boolean,
-      default: true,
+      default: false,
     },
     order: {
       type: Number,

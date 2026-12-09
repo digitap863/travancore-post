@@ -45,7 +45,7 @@ export interface Subcategory {
   name: BilingualText;
   slug: string;
   category: string;
-  showInMenu: boolean;
+  isQuickLink: boolean;
   order: number;
   isActive: boolean;
   createdAt: string;

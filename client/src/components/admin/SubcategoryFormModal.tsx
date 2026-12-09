@@ -54,7 +54,7 @@ export function SubcategoryFormModal({
   const [nameMl, setNameMl] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
-  const [showInMenu, setShowInMenu] = useState(true);
+  const [isQuickLink, setIsQuickLink] = useState(false);
   const [isActive, setIsActive] = useState(true);
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -72,7 +72,7 @@ export function SubcategoryFormModal({
       setNameMl(editingSubcategory.name.ml);
       setSlug(editingSubcategory.slug);
       setSlugTouched(true);
-      setShowInMenu(editingSubcategory.showInMenu);
+      setIsQuickLink(Boolean(editingSubcategory.isQuickLink));
       setIsActive(editingSubcategory.isActive);
     } else {
       setCategoryId(defaultCategoryId ?? categories[0]?.id ?? "");
@@ -80,7 +80,7 @@ export function SubcategoryFormModal({
       setNameMl("");
       setSlug("");
       setSlugTouched(false);
-      setShowInMenu(true);
+      setIsQuickLink(false);
       setIsActive(true);
     }
     setFieldErrors({});
@@ -151,7 +151,7 @@ export function SubcategoryFormModal({
         name: { en: nameEn.trim(), ml: nameMl.trim() },
         slug: slug.trim().toLowerCase(),
         category: categoryId,
-        showInMenu,
+        isQuickLink,
         isActive,
       };
 
@@ -298,10 +298,10 @@ export function SubcategoryFormModal({
 
         <div className="flex flex-wrap items-center gap-6 pt-1">
           <Toggle
-            id="sub-show-in-menu"
-            checked={showInMenu}
-            onChange={setShowInMenu}
-            label="Show in menu"
+            id="sub-is-quick-link"
+            checked={isQuickLink}
+            onChange={setIsQuickLink}
+            label="Quick link"
           />
           <Toggle
             id="sub-is-active"

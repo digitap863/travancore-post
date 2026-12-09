@@ -50,7 +50,7 @@ async function migrateSubcategories(): Promise<void> {
           name: child.name,
           slug: child.slug.toLowerCase(),
           category: child.parent,
-          showInMenu: child.showInMenu ?? true,
+          isQuickLink: false,
           order: child.order ?? 0,
           isActive: child.isActive ?? true,
         });

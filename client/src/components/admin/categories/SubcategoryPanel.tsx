@@ -110,15 +110,11 @@ export function SubcategoryPanel({
               </div>
 
               <div className="flex items-center gap-2">
-                <span
-                  className={`inline-flex rounded-full px-2 py-0.5 text-[11.5px] font-medium ${
-                    sub.showInMenu
-                      ? "bg-[#14306E]/10 text-[#14306E]"
-                      : "bg-[#F3F4F6] text-[#6B7280]"
-                  }`}
-                >
-                  {sub.showInMenu ? "Menu" : "Hidden"}
-                </span>
+                {sub.isQuickLink && (
+                  <span className="inline-flex rounded-full bg-[#14306E]/10 px-2 py-0.5 text-[11.5px] font-medium text-[#14306E]">
+                    Quick link
+                  </span>
+                )}
                 <span
                   className={`inline-flex rounded-full px-2 py-0.5 text-[11.5px] font-medium ${
                     sub.isActive

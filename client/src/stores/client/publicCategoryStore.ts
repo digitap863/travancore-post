@@ -10,7 +10,7 @@ export interface PublicSubcategory {
   id: string;
   name: PublicBilingualText;
   slug: string;
-  showInMenu: boolean;
+  isQuickLink: boolean;
   order: number;
 }
 
@@ -21,6 +21,12 @@ export interface PublicCategory {
   showInMenu: boolean;
   order: number;
   subs: PublicSubcategory[];
+}
+
+export interface PublicQuickLink {
+  id: string;
+  name: PublicBilingualText;
+  href: string;
 }
 
 interface ApiCategoryNode {
@@ -42,6 +48,7 @@ interface ApiCategoriesResponse {
 
 interface PublicCategoryStoreState {
   categories: PublicCategory[];
+  quickLinks: PublicQuickLink[];
   loading: boolean;
   loaded: boolean;
   fetchCategories: () => Promise<void>;
@@ -50,6 +57,7 @@ interface PublicCategoryStoreState {
 export const usePublicCategoryStore = create<PublicCategoryStoreState>(
   (set, get) => ({
     categories: [],
+    quickLinks: [],
     loading: false,
     loaded: false,
 
@@ -64,7 +72,9 @@ export const usePublicCategoryStore = create<PublicCategoryStoreState>(
           return;
         }
 
-        const mapped: PublicCategory[] = data.data.categories
+        const allActive = data.data.categories;
+
+        const mapped: PublicCategory[] = allActive
           .filter((c) => c.showInMenu !== false)
           .map((c) => ({
             id: c.id,
@@ -72,12 +82,24 @@ export const usePublicCategoryStore = create<PublicCategoryStoreState>(
             slug: c.slug,
             showInMenu: c.showInMenu,
             order: c.order,
-            subs: (c.subcategories ?? c.children ?? []).filter(
-              (s) => s.showInMenu !== false,
-            ),
+            subs: c.subcategories ?? c.children ?? [],
           }));
 
-        set({ categories: mapped, loaded: true, loading: false });
+        const quickLinks: PublicQuickLink[] = [];
+        for (const cat of allActive) {
+          const subs = cat.subcategories ?? cat.children ?? [];
+          for (const sub of subs) {
+            if (sub.isQuickLink) {
+              quickLinks.push({
+                id: sub.id,
+                name: sub.name,
+                href: `/category/${cat.slug}/${sub.slug}`,
+              });
+            }
+          }
+        }
+
+        set({ categories: mapped, quickLinks, loaded: true, loading: false });
       } catch {
         set({ loading: false });
       }

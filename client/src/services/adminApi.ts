@@ -53,7 +53,7 @@ export interface CreateSubcategoryPayload {
   name: BilingualText;
   slug: string;
   category: string;
-  showInMenu: boolean;
+  isQuickLink: boolean;
   order?: number;
   isActive: boolean;
 }
@@ -62,7 +62,7 @@ export interface UpdateSubcategoryPayload {
   name?: BilingualText;
   slug?: string;
   category?: string;
-  showInMenu?: boolean;
+  isQuickLink?: boolean;
   order?: number;
   isActive?: boolean;
 }

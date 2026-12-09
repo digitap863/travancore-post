@@ -188,7 +188,7 @@ async function seedCategories(): Promise<void> {
             name: { en: subData.en, ml: subData.ml },
             slug: subData.slug,
             category: category._id,
-            showInMenu: true,
+            isQuickLink: false,
             order: subOrder,
             isActive: true,
           });

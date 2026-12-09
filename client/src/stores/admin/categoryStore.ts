@@ -8,6 +8,7 @@ import {
   type UpdateCategoryPayload,
   type UpdateSubcategoryPayload,
 } from "@/services/adminApi";
+import { usePublicCategoryStore } from "@/stores/client/publicCategoryStore";
 import type { Category, Subcategory } from "@/types/api";
 
 interface CategoryStoreState {
@@ -68,6 +69,7 @@ export const useCategoryStore = create<CategoryStoreState>((set, get) => ({
         subcategoriesByCategory: subMap,
         loading: false,
       });
+      usePublicCategoryStore.setState({ loaded: false });
     } catch (err) {
       set({
         error: getApiErrorMessage(err, "Failed to load categories."),

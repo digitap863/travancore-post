@@ -455,10 +455,10 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
   const pathname = usePathname();
   const router = useRouter();
   const categories = usePublicCategoryStore((state) => state.categories);
+  const storeQuickLinks = usePublicCategoryStore((state) => state.quickLinks);
   const fetchCategories = usePublicCategoryStore(
     (state) => state.fetchCategories,
   );
-  const links = useQuickLinks(quickLinks);
 
   useEffect(() => {
     fetchCategories();
@@ -778,44 +778,65 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
         </div>
 
         {/* Row 2: quick links — stays visible and moves down together with the dropdown */}
-        <div
-          className="tp-motion relative z-20 border-y border-[#EEF0F3] bg-white dark:border-[#1E293B] dark:bg-[#111827]"
-          style={{
-            transform: `translateY(${panelH}px)`,
-            transition: `transform ${ANIM_MS}ms ${EASE}`,
-          }}
-        >
-          <div className={`mx-auto flex ${MAX_W} items-center justify-center px-4`}>
-            <span className="mr-4 flex shrink-0 items-center gap-1.5 py-2 text-[12px] font-semibold uppercase tracking-wide text-[#1F2937] dark:text-[#E5E7EB]">
-              <FiZap className="h-[14px] w-[14px] text-[#E53935]" />
-              Quick Links
-            </span>
-            <span className="mr-5 h-4 w-px shrink-0 bg-[#E5E7EB] dark:bg-[#1E293B]" />
+        {(quickLinks ? quickLinks.length > 0 : storeQuickLinks.length > 0) && (
+          <div
+            className="tp-motion relative z-20 border-y border-[#EEF0F3] bg-white dark:border-[#1E293B] dark:bg-[#111827]"
+            style={{
+              transform: `translateY(${panelH}px)`,
+              transition: `transform ${ANIM_MS}ms ${EASE}`,
+            }}
+          >
+            <div className={`mx-auto flex ${MAX_W} items-center justify-center px-4`}>
+              <span className="mr-4 flex shrink-0 items-center gap-1.5 py-2 text-[12px] font-semibold uppercase tracking-wide text-[#1F2937] dark:text-[#E5E7EB]">
+                <FiZap className="h-[14px] w-[14px] text-[#E53935]" />
+                Quick Links
+              </span>
+              <span className="mr-5 h-4 w-px shrink-0 bg-[#E5E7EB] dark:bg-[#1E293B]" />
 
-            <nav
-              aria-label="Quick links"
-              className="flex min-w-0 items-center gap-6 overflow-x-auto [&::-webkit-scrollbar]:hidden"
-              style={{ scrollbarWidth: "none" }}
-            >
-              {links.map((c) => {
-                const active = isActive(c.href);
-                return (
-                  <Link
-                    key={`${c.label}-${c.href}`}
-                    href={c.href}
-                    className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-[12.5px] transition-colors ${
-                      active
-                        ? "border-[#1F2937] font-medium text-[#1F2937] dark:border-[#E5E7EB] dark:text-white"
-                        : "border-transparent text-[#6B7280] hover:text-[#1F2937] dark:text-[#9CA3AF] dark:hover:text-white"
-                    }`}
-                  >
-                    {c.label}
-                  </Link>
-                );
-              })}
-            </nav>
+              <nav
+                aria-label="Quick links"
+                className="flex min-w-0 items-center gap-6 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+                style={{ scrollbarWidth: "none" }}
+              >
+                {quickLinks
+                  ? quickLinks.map((c) => {
+                      const active = isActive(c.href);
+                      return (
+                        <Link
+                          key={`${c.label}-${c.href}`}
+                          href={c.href}
+                          className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-[12.5px] transition-colors ${
+                            active
+                              ? "border-[#1F2937] font-medium text-[#1F2937] dark:border-[#E5E7EB] dark:text-white"
+                              : "border-transparent text-[#6B7280] hover:text-[#1F2937] dark:text-[#9CA3AF] dark:hover:text-white"
+                          }`}
+                        >
+                          {c.label}
+                        </Link>
+                      );
+                    })
+                  : storeQuickLinks.map((q) => {
+                      const active = isActive(q.href);
+                      return (
+                        <Link
+                          key={q.id}
+                          href={q.href}
+                          className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-[12.5px] transition-colors ${
+                            lang === "ml" ? "font-ml" : ""
+                          } ${
+                            active
+                              ? "border-[#1F2937] font-medium text-[#1F2937] dark:border-[#E5E7EB] dark:text-white"
+                              : "border-transparent text-[#6B7280] hover:text-[#1F2937] dark:text-[#9CA3AF] dark:hover:text-white"
+                          }`}
+                        >
+                          {lang === "ml" ? q.name.ml : q.name.en}
+                        </Link>
+                      );
+                    })}
+              </nav>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Mobile drawer */}
