@@ -37,49 +37,85 @@ export function Sidebar({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileOpen, onCloseMobile]);
 
-  const isRouteActive = (path: string) =>
-    path === "/admin"
+  const isRouteActive = (path: string) => {
+    if (path === "/admin/ads") {
+      return (
+        pathname === "/admin/ads" ||
+        pathname === "/admin/ads/new" ||
+        (pathname.startsWith("/admin/ads/") &&
+          !pathname.startsWith("/admin/ads/map") &&
+          !pathname.startsWith("/admin/ads/slots"))
+      );
+    }
+    return path === "/admin"
       ? pathname === "/admin"
       : pathname === path || pathname.startsWith(`${path}/`);
+  };
 
-  const renderNavLinks = (isCollapsed: boolean, onNavigate?: () => void) => (
-    <nav aria-label="Admin navigation" className="flex-1 space-y-1 px-3 py-4">
-      {visibleItems.map((item) => {
-        const Icon = item.icon;
-        const active = isRouteActive(item.path);
+  const renderNavLinks = (isCollapsed: boolean, onNavigate?: () => void) => {
+    const groups: { title?: string; items: typeof visibleItems }[] = [];
+    for (const item of visibleItems) {
+      const last = groups[groups.length - 1];
+      if (last && last.title === item.group) {
+        last.items.push(item);
+      } else {
+        groups.push({ title: item.group, items: [item] });
+      }
+    }
 
-        return (
-          <Link
-            key={item.path}
-            href={item.path}
-            onClick={onNavigate}
-            title={isCollapsed ? item.label : undefined}
-            aria-current={active ? "page" : undefined}
-            className={`group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14306E] ${
-              active
-                ? "bg-[#14306E] text-white shadow-sm"
-                : "text-[#374151] hover:bg-[#F3F4F6] hover:text-[#111827]"
-            } ${isCollapsed ? "justify-center px-2" : ""}`}
-          >
-            {active && (
-              <span
-                aria-hidden="true"
-                className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#C81E2B]"
-              />
+    return (
+      <nav aria-label="Admin navigation" className="flex-1 space-y-4 px-3 py-4">
+        {groups.map((grp, gIdx) => (
+          <div key={grp.title ?? `group-${gIdx}`} className="space-y-1">
+            {grp.title && !isCollapsed && (
+              <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-[#9CA3AF]">
+                {grp.title}
+              </p>
             )}
-            <Icon
-              className={`h-[18px] w-[18px] shrink-0 ${
-                active
-                  ? "text-white"
-                  : "text-[#6B7280] group-hover:text-[#14306E]"
-              }`}
-            />
-            {!isCollapsed && <span className="truncate">{item.label}</span>}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+            {grp.title && isCollapsed && (
+              <div className="mx-2 my-2 border-t border-[#E5E7EB]" />
+            )}
+            {grp.items.map((item) => {
+              const Icon = item.icon;
+              const active = isRouteActive(item.path);
+
+              return (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  onClick={onNavigate}
+                  title={isCollapsed ? item.label : undefined}
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14306E] ${
+                    active
+                      ? "bg-[#14306E] text-white shadow-sm"
+                      : "text-[#374151] hover:bg-[#F3F4F6] hover:text-[#111827]"
+                  } ${isCollapsed ? "justify-center px-2" : ""}`}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#C81E2B]"
+                    />
+                  )}
+                  <Icon
+                    className={`h-[18px] w-[18px] shrink-0 ${
+                      active
+                        ? "text-white"
+                        : "text-[#6B7280] group-hover:text-[#14306E]"
+                    }`}
+                  />
+                  {!isCollapsed && (
+                    <span className="truncate">{item.label}</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+    );
+  };
 
   return (
     <>

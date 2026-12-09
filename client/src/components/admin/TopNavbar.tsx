@@ -16,6 +16,10 @@ function getPageTitle(pathname: string): string {
   const exact = ADMIN_NAV_ITEMS.find((item) => item.path === pathname);
   if (exact) return exact.label;
 
+  if (pathname.startsWith("/admin/ads/map")) return "Ad Map";
+  if (pathname.startsWith("/admin/ads/slots")) return "Ad Slots";
+  if (pathname.startsWith("/admin/ads")) return "Ads";
+
   const prefix = ADMIN_NAV_ITEMS.find(
     (item) => item.path !== "/admin" && pathname.startsWith(`${item.path}/`),
   );

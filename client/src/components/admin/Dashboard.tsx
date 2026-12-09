@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { FiArrowRight, FiClock, FiFileText, FiPlus } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 import { LanguageBadge } from "@/components/ui/LanguageBadge";
 import { formatKolkataDateTime } from "@/lib/dateFormat";
-import { articleService } from "@/services/adminApi";
+import { useArticleStore } from "@/stores/admin/articleStore";
 import { useAuthStore } from "@/stores/admin/authStore";
-import type { Article, ArticleStats } from "@/types/api";
+import type { ArticleStats } from "@/types/api";
 
 const STAT_CARDS: {
   key: keyof ArticleStats;
@@ -27,41 +27,14 @@ export function Dashboard() {
   const user = useAuthStore((state) => state.user);
   const isAdmin = user?.role === "admin";
 
-  const [stats, setStats] = useState<ArticleStats | null>(null);
-  const [waitingReview, setWaitingReview] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
+  const stats = useArticleStore((state) => state.stats);
+  const waitingReview = useArticleStore((state) => state.waitingForReview);
+  const loading = useArticleStore((state) => state.loadingDashboard);
+  const fetchDashboard = useArticleStore((state) => state.fetchDashboard);
 
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-
-    const statsPromise = articleService.getStats();
-    const reviewPromise = isAdmin
-      ? articleService.list({
-          status: "review",
-          sort: "updatedAt",
-          limit: 5,
-          page: 1,
-        })
-      : Promise.resolve(null);
-
-    Promise.all([statsPromise, reviewPromise])
-      .then(([nextStats, reviewRes]) => {
-        if (cancelled) return;
-        setStats(nextStats);
-        if (reviewRes) {
-          setWaitingReview(reviewRes.items);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isAdmin]);
+    void fetchDashboard(isAdmin);
+  }, [fetchDashboard, isAdmin]);
 
   return (
     <div className="space-y-6">
@@ -93,7 +66,7 @@ export function Dashboard() {
             <p className="text-[12.5px] font-medium text-[#6B7280]">
               {card.label}
             </p>
-            {loading || !stats ? (
+            {loading ? (
               <div className="mt-2 h-7 w-12 animate-pulse rounded bg-[#E5E7EB]" />
             ) : (
               <p className="mt-1 text-[26px] font-bold text-[#111827]">
