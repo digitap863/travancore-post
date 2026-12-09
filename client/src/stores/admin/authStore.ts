@@ -2,6 +2,7 @@ import axios from "axios";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { api, configureApiAuth } from "@/lib/api";
+import { authService } from "@/services/adminApi";
 
 export type UserRole = "admin" | "editor";
 
@@ -39,6 +40,7 @@ interface AuthState {
     confirmPassword: string,
   ) => Promise<string | null>;
   logout: () => Promise<void>;
+  fetchUser: () => Promise<AuthUser | null>;
   clearAuth: () => void;
   clearError: () => void;
 }
@@ -65,7 +67,7 @@ export const useAuthStore = create<AuthState>()(
 
       logout: async () => {
         try {
-          await api.post("/auth/logout");
+          await authService.logout();
         } finally {
           set({
             user: null,
@@ -74,6 +76,21 @@ export const useAuthStore = create<AuthState>()(
             isLoading: false,
             error: null,
           });
+        }
+      },
+
+      fetchUser: async () => {
+        try {
+          const user = await authService.getMe();
+          set({ user, isAuthenticated: true });
+          return user;
+        } catch {
+          set({
+            user: null,
+            accessToken: null,
+            isAuthenticated: false,
+          });
+          return null;
         }
       },
 

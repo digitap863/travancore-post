@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Montserrat, Noto_Sans_Malayalam } from "next/font/google";
+import {Montserrat, Noto_Sans_Malayalam } from "next/font/google";
 import "./globals.css";
 
 const notoSansMalayalam = Noto_Sans_Malayalam({

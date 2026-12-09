@@ -55,7 +55,7 @@ export default function Login() {
 
     const success = await login(trimmed, password);
     if (success) {
-      router.push("/dasboard");
+      router.push("/admin/dashboard");
     }
   };
 
