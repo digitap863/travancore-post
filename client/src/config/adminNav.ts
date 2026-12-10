@@ -6,6 +6,7 @@ import {
   FiHome,
   FiMap,
   FiMonitor,
+  FiUsers,
 } from "react-icons/fi";
 import type { UserRole } from "@/types/api";
 
@@ -34,6 +35,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Categories",
     path: "/admin/categories",
     icon: FiFolder,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Users",
+    path: "/admin/users",
+    icon: FiUsers,
     allowedRoles: ["admin"],
   },
   {

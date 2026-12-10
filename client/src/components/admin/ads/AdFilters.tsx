@@ -7,6 +7,8 @@ import type { AdFormatKey, AdSlot, ComputedAdState } from "@/types/api";
 const FORMAT_OPTIONS: AdFormatKey[] = [
   "header-box",
   "hero-banner",
+  "bottom-left",
+  "bottom-right",
   "leaderboard",
   "billboard",
   "strip",

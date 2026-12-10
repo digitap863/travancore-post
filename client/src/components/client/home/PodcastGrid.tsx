@@ -30,6 +30,7 @@ export default function PodcastGrid({ title, featured, items, viewAllHref = "#" 
   const featuredHref = `/podcasts/${featured.slug || featured.id}`;
 
   return (
+    /* TODO: needs server endpoint */
     <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-6 sm:py-8">
         {/* Heading row + divider */}

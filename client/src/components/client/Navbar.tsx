@@ -28,6 +28,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import AdSlot from "@/components/client/ads/AdSlot";
+import { detectSearchLanguage } from "@/lib/searchLanguage";
 import {
   FiMenu,
   FiX,
@@ -578,7 +579,8 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
     const q = query.trim();
     if (!q) return;
     setSearchOpen(false);
-    router.push(`/search?q=${encodeURIComponent(q)}`);
+    const detectedLang = detectSearchLanguage(q, lang);
+    router.push(`/search?q=${encodeURIComponent(q)}&lang=${detectedLang}`);
   };
 
   const isActive = (href: string) =>

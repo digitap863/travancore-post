@@ -20,7 +20,10 @@ async function HomeFeed() {
 
   return (
     <>
-      <NewsSectionOne latestItems={feed.latest} />
+      <NewsSectionOne
+        latestItems={feed.latest}
+        trendingItems={feed.trending}
+      />
       <NewsSectionTwo left={feed.topLeft} right={feed.topRight} />
       <CarouselSection title="Local News" items={feed.localCarousel} />
       <BusinessMediaBanner />

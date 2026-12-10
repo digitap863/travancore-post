@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import {
   listUsersQuerySchema,
   type CreateUserBody,
+  type ResetUserPasswordBody,
   type UpdateUserBody,
 } from "../../schemas/adminUser.schema.js";
 import * as adminUserService from "../../services/admin/user.service.js";
@@ -105,6 +106,23 @@ export async function deleteUserHandler(
     res.status(200).json({
       success: true,
       data: { message: "User deleted successfully" },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resetUserPasswordHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const body = req.body as ResetUserPasswordBody;
+    await adminUserService.resetUserPassword(String(req.params.id), body.password);
+    res.status(200).json({
+      success: true,
+      data: { message: "Password reset and active sessions revoked" },
     });
   } catch (err) {
     next(err);

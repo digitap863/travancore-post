@@ -35,6 +35,7 @@ const socials = [
 
 export default function Footer() {
   return (
+    /* TODO: needs server endpoint for footer links */
     <footer
       className="w-full bg-[#F4F5F7] text-[#222]"
       style={{ fontFamily: "var(--font-roboto), var(--font-malayalam), sans-serif" }}

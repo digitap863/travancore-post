@@ -1,13 +1,17 @@
-import { trendingNews, type NewsItem } from "@/lib/newsData";
+import { type NewsItem } from "@/lib/newsData";
 import LatestNews from "./sectionone/LatestNews";
 import AdSlot from "../ads/AdSlot";
 import TrendingNews from "./sectionone/TrendingNews";
 
 interface NewsSectionOneProps {
   latestItems: NewsItem[];
+  trendingItems: NewsItem[];
 }
 
-export default function NewsSectionOne({ latestItems }: NewsSectionOneProps) {
+export default function NewsSectionOne({
+  latestItems,
+  trendingItems,
+}: NewsSectionOneProps) {
   return (
     <section className="w-full bg-[#F3F4F6] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-4 sm:py-6">
@@ -25,8 +29,8 @@ export default function NewsSectionOne({ latestItems }: NewsSectionOneProps) {
             />
           </div>
 
-          {/* Right: Trending (TODO: needs server endpoint) */}
-          <TrendingNews items={trendingNews} />
+          {/* Right: Trending */}
+          <TrendingNews items={trendingItems} />
         </div>
       </div>
     </section>

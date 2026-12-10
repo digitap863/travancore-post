@@ -1,6 +1,8 @@
 export type AdFormatKey =
   | "header-box"
   | "hero-banner"
+  | "bottom-left"
+  | "bottom-right"
   | "leaderboard"
   | "billboard"
   | "strip"
@@ -36,6 +38,20 @@ export const AD_FORMATS: Record<AdFormatKey, AdFormatSpec> = {
     width: 1000,
     height: 184,
     mobile: { hidden: true },
+  },
+  "bottom-left": {
+    key: "bottom-left",
+    label: "Bottom Left (326×272)",
+    width: 326,
+    height: 272,
+    mobile: { hidden: false },
+  },
+  "bottom-right": {
+    key: "bottom-right",
+    label: "Bottom Right (739×272)",
+    width: 739,
+    height: 272,
+    mobile: { hidden: false },
   },
   leaderboard: {
     key: "leaderboard",

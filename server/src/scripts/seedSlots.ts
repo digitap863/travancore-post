@@ -24,8 +24,8 @@ const SLOTS_SEED: SeedSlot[] = [
   { key: "home-mid-strip", name: "Home Mid Strip", layout: "home", format: "strip", order: 5 },
   { key: "home-business-top", name: "Home Business Top", layout: "home", format: "billboard", order: 6 },
   { key: "home-podcast-top", name: "Home Podcast Top", layout: "home", format: "strip", order: 7 },
-  { key: "home-bottom-left", name: "Home Bottom Left", layout: "home", format: "square-box", order: 8 },
-  { key: "home-bottom-right", name: "Home Bottom Right", layout: "home", format: "leaderboard", order: 9 },
+  { key: "home-bottom-left", name: "Home Bottom Left", layout: "home", format: "bottom-left", order: 8 },
+  { key: "home-bottom-right", name: "Home Bottom Right", layout: "home", format: "bottom-right", order: 9 },
 
   { key: "category-sidebar-tall", name: "Category Sidebar Tall", layout: "category-default", format: "tall-box", order: 1 },
   { key: "category-sidebar-square", name: "Category Sidebar Square", layout: "category-default", format: "square-box", order: 2 },

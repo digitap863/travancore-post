@@ -13,6 +13,7 @@ import authRoutes from "./auth.routes.js";
 import clientAdRoutes from "./client/ad.routes.js";
 import clientArticleRoutes from "./client/article.routes.js";
 import clientCategoryRoutes from "./client/category.routes.js";
+import clientSearchRoutes from "./client/search.routes.js";
 import clientTagRoutes from "./client/tag.routes.js";
 
 const router = Router();
@@ -23,6 +24,7 @@ router.use("/auth", authRoutes);
 router.use("/ads", clientAdRoutes);
 router.use("/articles", clientArticleRoutes);
 router.use("/categories", clientCategoryRoutes);
+router.use("/search", clientSearchRoutes);
 router.use("/tags", clientTagRoutes);
 
 // Admin routes

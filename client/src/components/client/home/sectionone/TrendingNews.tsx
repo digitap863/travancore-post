@@ -17,7 +17,6 @@ export default function TrendingNews({
   viewAllHref = "/news",
 }: TrendingNewsProps) {
   return (
-    /* TODO: needs server endpoint */
     <div className="flex h-full flex-col">
       {/* Heading */}
       <div className="flex items-center justify-between mb-3 sm:mb-4">
@@ -33,13 +32,14 @@ export default function TrendingNews({
         </Link>
       </div>
 
+      {/* TODO: needs server endpoint for Breaking News banner */}
       {/* Top banner image only */}
       <div className="relative w-full aspect-[246/177] overflow-hidden">
         <Image src={banner} alt="Breaking News" fill className="object-cover" />
       </div>
 
       {/* List */}
-      <ul className="mt-4 flex flex-1 flex-col justify-between gap-4 px-0 sm:px-[6px]">
+      <ul className="mt-4 flex flex-col gap-4 px-0 sm:px-[6px]">
         {items.map((item) => (
           <li key={item.id}>
             <Link
@@ -47,9 +47,13 @@ export default function TrendingNews({
               className="flex items-start gap-3 group"
             >
               <div className="relative w-[92px] h-[92px] shrink-0 rounded-[4px] overflow-hidden bg-neutral-200 dark:bg-[#1E293B]">
-                <Image src={item.image} alt={item.title} fill className="object-cover" />
+                {item.image ? (
+                  <Image src={item.image} alt={item.title} fill className="object-cover" />
+                ) : (
+                  <div className="h-full w-full bg-neutral-200 dark:bg-[#1E293B]" />
+                )}
               </div>
-              <h4 className="font-malayalam font-medium text-[13.5px] leading-[1.45] text-[#111] dark:text-[#E5E7EB] underline underline-offset-2 group-hover:text-[#1E6BB8] dark:group-hover:text-[#60A5FA] transition-colors">
+              <h4 className="font-malayalam font-medium text-[13.5px] leading-[1.45] text-[#111] dark:text-[#E5E7EB] line-clamp-3 underline underline-offset-2 group-hover:text-[#1E6BB8] dark:group-hover:text-[#60A5FA] transition-colors">
                 {item.title}
               </h4>
             </Link>

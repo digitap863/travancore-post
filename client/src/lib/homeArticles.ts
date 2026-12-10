@@ -9,6 +9,7 @@ import type { NewsItem } from "@/lib/newsData";
 import { timeAgo } from "@/lib/timeAgo";
 import {
   fetchPublicArticles,
+  fetchTrendingArticles,
   type PublicArticleCard,
 } from "@/services/client/article.service";
 import type { ArticleLanguage } from "@/types/article";
@@ -16,6 +17,7 @@ import type { ArticleLanguage } from "@/types/article";
 export interface HomeFeedData {
   lang: ArticleLanguage;
   latest: NewsItem[];
+  trending: NewsItem[];
   topLeft: CategoryNews | null;
   topRight: CategoryNews | null;
   localCarousel: LocalNewsItem[];
@@ -89,15 +91,18 @@ export async function loadHomeFeed(
   );
   cacheTag("articles", ...categoryTags);
 
-  const results = await Promise.all(
-    HOME_SECTIONS.map((section) =>
-      fetchPublicArticles({
-        lang,
-        category: section.categorySlug,
-        limit: section.limit,
-      }),
+  const [results, trendingRaw] = await Promise.all([
+    Promise.all(
+      HOME_SECTIONS.map((section) =>
+        fetchPublicArticles({
+          lang,
+          category: section.categorySlug,
+          limit: section.limit,
+        }),
+      ),
     ),
-  );
+    fetchTrendingArticles({ lang, limit: 3, days: 2 }),
+  ]);
 
   const bySectionId = new Map<string, PublicArticleCard[]>();
   HOME_SECTIONS.forEach((section, index) => {
@@ -114,6 +119,15 @@ export async function loadHomeFeed(
     title: a.title,
     description: a.summary,
     image: getCoverUrl(a, 1200),
+    category: getCategoryLabel(a, lang),
+  }));
+
+  const trending: NewsItem[] = trendingRaw.map((a) => ({
+    id: a.id,
+    slug: a.slug,
+    title: a.title,
+    description: a.summary,
+    image: getCoverUrl(a, 240),
     category: getCategoryLabel(a, lang),
   }));
 
@@ -197,6 +211,7 @@ export async function loadHomeFeed(
   return {
     lang,
     latest,
+    trending,
     topLeft,
     topRight,
     localCarousel,
