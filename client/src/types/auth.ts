@@ -17,4 +17,8 @@ export interface AdminUser {
   email: string;
   role: UserRole;
   isActive: boolean;
+  articleCount: number;
+  lastLoginAt?: string;
+  createdAt: string;
+  updatedAt: string;
 }

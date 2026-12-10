@@ -111,6 +111,24 @@ export const publicArticleDetailQuerySchema = z.object({
   lang: z.enum(["en", "ml"]).default("en"),
 });
 
+export const trendingArticlesQuerySchema = z.object({
+  lang: z.enum(["en", "ml"]),
+  limit: z.coerce.number().int().min(1).max(20).default(5),
+  days: z.coerce.number().int().min(1).max(7).default(2),
+});
+
+export const searchArticlesQuerySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .min(2, "Search query must be at least 2 characters")
+    .max(100, "Search query must be 100 characters or fewer"),
+  lang: z.enum(["en", "ml"]).optional(),
+  category: z.string().trim().toLowerCase().min(1).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
 export const rejectArticleSchema = z.object({
   note: z
     .string()

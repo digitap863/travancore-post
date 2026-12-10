@@ -144,10 +144,10 @@ export function ImageUploader({
           converted.height === expectedSize.height * 2;
 
         if (!matchesExact && !matches2x) {
-          const msg = `This image is ${converted.width}x${converted.height}, but this slot needs ${expectedSize.width}x${expectedSize.height} (or ${expectedSize.width * 2}x${expectedSize.height * 2}).`;
-          setError(msg);
-          showToast(msg, "error");
-          return;
+          showToast(
+            `Note: image is ${converted.width}x${converted.height} (slot recommends ${expectedSize.width}x${expectedSize.height} or ${expectedSize.width * 2}x${expectedSize.height * 2}).`,
+            "info",
+          );
         }
       }
 

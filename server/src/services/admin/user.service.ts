@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
+import { Article } from "../../models/Article.js";
 import { User, type IUser, type UserRole } from "../../models/User.js";
 import { AppError } from "../../utils/AppError.js";
 import { BCRYPT_SALT_ROUNDS } from "../auth.service.js";
@@ -10,6 +11,7 @@ export interface AdminUserDTO {
   email: string;
   role: UserRole;
   isActive: boolean;
+  articleCount: number;
   lastLoginAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -28,6 +30,7 @@ export interface CreateUserInput {
   email: string;
   password: string;
   role: UserRole;
+  isActive?: boolean | undefined;
 }
 
 export interface UpdateUserInput {
@@ -38,17 +41,33 @@ export interface UpdateUserInput {
   isActive?: boolean | undefined;
 }
 
-function toAdminUserDTO(user: IUser): AdminUserDTO {
+function toAdminUserDTO(user: IUser, articleCount = 0): AdminUserDTO {
   return {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
     role: user.role,
     isActive: user.isActive,
+    articleCount,
     ...(user.lastLoginAt ? { lastLoginAt: user.lastLoginAt } : {}),
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
+}
+
+async function assertNotLastActiveAdmin(targetUserId: mongoose.Types.ObjectId): Promise<void> {
+  const otherActiveAdmins = await User.countDocuments({
+    role: "admin",
+    isActive: true,
+    _id: { $ne: targetUserId },
+  });
+  if (otherActiveAdmins === 0) {
+    throw new AppError(
+      "Cannot deactivate, demote, or delete the last active admin",
+      409,
+      "LAST_ACTIVE_ADMIN",
+    );
+  }
 }
 
 function assertValidObjectId(id: string): void {
@@ -82,8 +101,22 @@ export async function listUsers(query: ListUsersQuery) {
     User.countDocuments(filter),
   ]);
 
+  const userIds = users.map((u) => u._id);
+  const articleCounts =
+    userIds.length > 0
+      ? await Article.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
+          { $match: { author: { $in: userIds } } },
+          { $group: { _id: "$author", count: { $sum: 1 } } },
+        ])
+      : [];
+
+  const countMap = new Map<string, number>();
+  for (const row of articleCounts) {
+    countMap.set(row._id.toString(), row.count);
+  }
+
   return {
-    items: users.map(toAdminUserDTO),
+    items: users.map((u) => toAdminUserDTO(u, countMap.get(u._id.toString()) ?? 0)),
     pagination: {
       page: query.page,
       limit: query.limit,
@@ -118,10 +151,10 @@ export async function createUser(input: CreateUserInput): Promise<AdminUserDTO> 
     email: normalizedEmail,
     passwordHash,
     role: input.role,
-    isActive: true,
+    isActive: input.isActive ?? true,
   });
 
-  return toAdminUserDTO(user);
+  return toAdminUserDTO(user, 0);
 }
 
 export async function updateUser(
@@ -143,6 +176,13 @@ export async function updateUser(
     if (input.role && input.role !== "admin") {
       throw new AppError("You cannot change your own role", 400, "INVALID_OPERATION");
     }
+  }
+
+  const isCurrentlyActiveAdmin = user.role === "admin" && user.isActive;
+  const willLoseAdminOrActive =
+    input.isActive === false || (input.role !== undefined && input.role !== "admin");
+  if (isCurrentlyActiveAdmin && willLoseAdminOrActive) {
+    await assertNotLastActiveAdmin(user._id);
   }
 
   if (input.email !== undefined) {
@@ -177,7 +217,24 @@ export async function updateUser(
   }
 
   await user.save();
-  return toAdminUserDTO(user);
+  const articleCount = await Article.countDocuments({ author: user._id });
+  return toAdminUserDTO(user, articleCount);
+}
+
+export async function resetUserPassword(
+  id: string,
+  password: string,
+): Promise<void> {
+  assertValidObjectId(id);
+
+  const user = await User.findById(id).select("+refreshTokens");
+  if (!user) {
+    throw new AppError("User not found", 404, "NOT_FOUND");
+  }
+
+  user.passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+  user.refreshTokens = [];
+  await user.save();
 }
 
 export async function deleteUser(id: string, currentAdminId: string): Promise<void> {
@@ -187,8 +244,23 @@ export async function deleteUser(id: string, currentAdminId: string): Promise<vo
     throw new AppError("You cannot delete your own account", 400, "INVALID_OPERATION");
   }
 
-  const deleted = await User.findByIdAndDelete(id);
-  if (!deleted) {
+  const user = await User.findById(id);
+  if (!user) {
     throw new AppError("User not found", 404, "NOT_FOUND");
   }
+
+  if (user.role === "admin" && user.isActive) {
+    await assertNotLastActiveAdmin(user._id);
+  }
+
+  const hasArticles = await Article.exists({ author: user._id });
+  if (hasArticles) {
+    throw new AppError(
+      "This user has articles and cannot be deleted. Deactivate their account instead.",
+      409,
+      "USER_HAS_ARTICLES",
+    );
+  }
+
+  await user.deleteOne();
 }

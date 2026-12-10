@@ -6,6 +6,7 @@ import {
   FiHome,
   FiMap,
   FiMonitor,
+  FiUsers,
 } from "react-icons/fi";
 import type { UserRole } from "@/types/api";
 

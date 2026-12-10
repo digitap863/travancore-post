@@ -27,6 +27,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import AdSlot from "@/components/client/ads/AdSlot";
+import { detectSearchLanguage } from "@/lib/searchLanguage";
 import {
   FiMenu,
   FiX,
@@ -283,14 +285,14 @@ function Masthead({ now }: { now: Date | null }) {
             />
 
             {/* Single advertisement */}
-            <Link href={AD_BANNER.href} className="block h-full shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={AD_BANNER.src}
-                alt={AD_BANNER.alt}
-                className="h-full w-auto rounded-lg object-cover lg:w-[305px]"
-              />
-            </Link>
+            <AdSlot
+              slotKey="site-header-banner"
+              fallbackWidth={305}
+              fallbackHeight={180}
+              fallbackMobileHidden={false}
+              eager
+              className="h-full shrink-0 rounded-lg"
+            />
           </div>
         </div>
 
@@ -577,7 +579,8 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
     const q = query.trim();
     if (!q) return;
     setSearchOpen(false);
-    router.push(`/search?q=${encodeURIComponent(q)}`);
+    const detectedLang = detectSearchLanguage(q, lang);
+    router.push(`/search?q=${encodeURIComponent(q)}&lang=${detectedLang}`);
   };
 
   const isActive = (href: string) =>

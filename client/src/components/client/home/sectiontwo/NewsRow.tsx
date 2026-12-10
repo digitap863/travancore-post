@@ -1,0 +1,38 @@
+"use client";
+
+import { CategoryNews } from "@/lib/homeNewsData";
+import CategoryColumn from "./CategoryColumn";
+import AdSlot from "../../ads/AdSlot";
+
+interface NewsRowProps {
+  left: CategoryNews | null;
+  right: CategoryNews | null;
+}
+
+export default function NewsRow({ left, right }: NewsRowProps) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-18">
+      {/* Two category columns */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-x-20">
+        {left ? <CategoryColumn data={left} /> : <div />}
+        {right ? <CategoryColumn data={right} /> : <div />}
+      </div>
+
+      {/* Stacked ads */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 content-start">
+        <AdSlot
+          slotKey="home-sidebar-tall"
+          fallbackWidth={280}
+          fallbackHeight={440}
+          className="mx-auto lg:max-w-none"
+        />
+        <AdSlot
+          slotKey="home-sidebar-square"
+          fallbackWidth={280}
+          fallbackHeight={220}
+          className="mx-auto lg:max-w-none"
+        />
+      </div>
+    </div>
+  );
+}

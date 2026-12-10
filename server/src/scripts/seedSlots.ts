@@ -14,18 +14,18 @@ interface SeedSlot {
 }
 
 const SLOTS_SEED: SeedSlot[] = [
-  { key: "site-header-banner", name: "Site Header Banner", layout: "site", format: "leaderboard", order: 1 },
+  { key: "site-header-banner", name: "Site Header Banner", layout: "site", format: "header-box", order: 1 },
   { key: "site-footer-banner", name: "Site Footer Banner", layout: "site", format: "billboard", order: 2 },
 
-  { key: "home-hero-below", name: "Home Below Hero", layout: "home", format: "billboard", order: 1 },
+  { key: "home-hero-below", name: "Home Below Hero", layout: "home", format: "hero-banner", order: 1 },
   { key: "home-sidebar-tall", name: "Home Sidebar Tall", layout: "home", format: "tall-box", order: 2 },
   { key: "home-sidebar-square", name: "Home Sidebar Square", layout: "home", format: "square-box", order: 3 },
   { key: "home-mid-wide", name: "Home Mid Wide", layout: "home", format: "billboard", order: 4 },
   { key: "home-mid-strip", name: "Home Mid Strip", layout: "home", format: "strip", order: 5 },
   { key: "home-business-top", name: "Home Business Top", layout: "home", format: "billboard", order: 6 },
   { key: "home-podcast-top", name: "Home Podcast Top", layout: "home", format: "strip", order: 7 },
-  { key: "home-bottom-left", name: "Home Bottom Left", layout: "home", format: "square-box", order: 8 },
-  { key: "home-bottom-right", name: "Home Bottom Right", layout: "home", format: "leaderboard", order: 9 },
+  { key: "home-bottom-left", name: "Home Bottom Left", layout: "home", format: "bottom-left", order: 8 },
+  { key: "home-bottom-right", name: "Home Bottom Right", layout: "home", format: "bottom-right", order: 9 },
 
   { key: "category-sidebar-tall", name: "Category Sidebar Tall", layout: "category-default", format: "tall-box", order: 1 },
   { key: "category-sidebar-square", name: "Category Sidebar Square", layout: "category-default", format: "square-box", order: 2 },

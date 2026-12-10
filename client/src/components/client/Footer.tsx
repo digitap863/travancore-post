@@ -1,0 +1,112 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { FaFacebookF, FaInstagram, FaYoutube, FaWhatsapp } from "react-icons/fa";
+
+const mainLinks = [
+  { label: "Malayalam", href: "/" },
+  { label: "English", href: "/english" },
+  { label: "E-Paper", href: "/epaper" },
+  { label: "Latest News", href: "/latest" },
+  { label: "Subscription", href: "/subscription" },
+  { label: "Sports", href: "/sports" },
+];
+
+const subLinks = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms of Use", href: "/terms" },
+  { label: "Subscription", href: "/subscription" },
+  { label: "Ad Tariff", href: "/ad-tariff" },
+  { label: "Classifieds", href: "/classifieds" },
+  { label: "Archives", href: "/archives" },
+  { label: "BookMyAd", href: "/bookmyad" },
+  { label: "About Us", href: "/about" },
+  { label: "Contact Us", href: "/contact" },
+  { label: "Complaints", href: "/complaints" },
+];
+
+const socials = [
+  { label: "Facebook", href: "#", Icon: FaFacebookF },
+  { label: "Instagram", href: "#", Icon: FaInstagram },
+  { label: "YouTube", href: "#", Icon: FaYoutube },
+  { label: "WhatsApp", href: "#", Icon: FaWhatsapp },
+];
+
+export default function Footer() {
+  return (
+    /* TODO: needs server endpoint for footer links */
+    <footer
+      className="w-full bg-[#F4F5F7] text-[#222]"
+      style={{ fontFamily: "var(--font-roboto), var(--font-malayalam), sans-serif" }}
+    >
+      <div className="mx-auto max-w-[1170px] px-4 pt-10 sm:pt-[44px] flex flex-col items-center">
+        {/* Logo */}
+        <Link href="/" aria-label="Travancore Post home">
+          <Image
+            src="/images/logo.png"
+            alt="Travancore Post - News 24x7"
+            width={232}
+            height={146}
+            className="w-[170px] sm:w-[232px] h-auto"
+          />
+        </Link>
+
+        {/* Main links */}
+        <nav aria-label="Footer main" className="mt-10 sm:mt-[52px]">
+          <ul className="flex flex-wrap justify-center gap-y-2">
+            {mainLinks.map((l) => (
+              <li key={l.label} className="px-3 sm:px-[9px] border-l border-[#333] first:border-l-0 leading-[16px]">
+                <Link href={l.href} className="text-[13px] sm:text-[14px] font-light text-[#333] hover:text-[#1E6BB8] transition-colors">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* Social icons + store badges */}
+        <div className="flex flex-wrap items-center justify-center gap-[7px] mt-[22px]">
+          {socials.map(({ label, href, Icon }) => (
+            <Link
+              key={label}
+              href={href}
+              aria-label={label}
+              className="w-[25px] h-[25px] rounded-full bg-black text-white flex items-center justify-center hover:opacity-80 transition-opacity"
+            >
+              <Icon className="w-[13px] h-[13px]" />
+            </Link>
+          ))}
+        </div>
+
+        {/* Secondary links */}
+        <nav aria-label="Footer legal" className="mt-[22px]">
+          <ul className="flex flex-wrap justify-center gap-y-2">
+            {subLinks.map((l) => (
+              <li key={l.label} className="px-2 sm:px-[8px] border-l border-[#999] first:border-l-0 leading-[13px]">
+                <Link href={l.href} className="text-[11px] sm:text-[12px] text-[#777] hover:text-[#1E6BB8] transition-colors">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <p className="text-[11px] sm:text-[12px] text-[#222] mt-[14px] mb-[38px] text-center">
+          © Copyright Tapclone 2026. All rights reserved
+        </p>
+      </div>
+
+      {/* Bottom decorative banner (blue to red, palm trees) */}
+      <div className="relative w-full aspect-[1170/64] min-h-[40px]">
+        <Image
+          src="/images/footer.png"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover"
+        />
+      </div>
+    </footer>
+  );
+}
