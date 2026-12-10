@@ -14,10 +14,10 @@ interface SeedSlot {
 }
 
 const SLOTS_SEED: SeedSlot[] = [
-  { key: "site-header-banner", name: "Site Header Banner", layout: "site", format: "leaderboard", order: 1 },
+  { key: "site-header-banner", name: "Site Header Banner", layout: "site", format: "header-box", order: 1 },
   { key: "site-footer-banner", name: "Site Footer Banner", layout: "site", format: "billboard", order: 2 },
 
-  { key: "home-hero-below", name: "Home Below Hero", layout: "home", format: "billboard", order: 1 },
+  { key: "home-hero-below", name: "Home Below Hero", layout: "home", format: "hero-banner", order: 1 },
   { key: "home-sidebar-tall", name: "Home Sidebar Tall", layout: "home", format: "tall-box", order: 2 },
   { key: "home-sidebar-square", name: "Home Sidebar Square", layout: "home", format: "square-box", order: 3 },
   { key: "home-mid-wide", name: "Home Mid Wide", layout: "home", format: "billboard", order: 4 },

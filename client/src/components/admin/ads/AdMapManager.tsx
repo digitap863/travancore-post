@@ -17,6 +17,8 @@ import { useAdStore } from "@/stores/admin/adStore";
 import type { AdFormatKey } from "@/types/api";
 
 const FORMAT_OPTIONS: AdFormatKey[] = [
+  "header-box",
+  "hero-banner",
   "leaderboard",
   "billboard",
   "strip",

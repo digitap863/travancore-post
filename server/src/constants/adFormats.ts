@@ -1,4 +1,6 @@
 export type AdFormatKey =
+  | "header-box"
+  | "hero-banner"
   | "leaderboard"
   | "billboard"
   | "strip"
@@ -21,6 +23,20 @@ export interface AdFormatSpec {
 }
 
 export const AD_FORMATS: Record<AdFormatKey, AdFormatSpec> = {
+  "header-box": {
+    key: "header-box",
+    label: "Header Box (305×180)",
+    width: 305,
+    height: 180,
+    mobile: { hidden: false },
+  },
+  "hero-banner": {
+    key: "hero-banner",
+    label: "Hero Banner (1000×184)",
+    width: 1000,
+    height: 184,
+    mobile: { hidden: true },
+  },
   leaderboard: {
     key: "leaderboard",
     label: "Leaderboard (728×90)",
@@ -30,30 +46,30 @@ export const AD_FORMATS: Record<AdFormatKey, AdFormatSpec> = {
   },
   billboard: {
     key: "billboard",
-    label: "Billboard (970×90)",
-    width: 970,
-    height: 90,
+    label: "Billboard (1352×169)",
+    width: 1352,
+    height: 169,
     mobile: { hidden: true },
   },
   strip: {
     key: "strip",
-    label: "Strip Banner (468×60 / Mobile 320×50)",
-    width: 468,
-    height: 60,
+    label: "Strip Banner (1000×93 / Mobile 320×50)",
+    width: 1000,
+    height: 93,
     mobile: { hidden: false, width: 320, height: 50 },
   },
   "square-box": {
     key: "square-box",
-    label: "Square Box (300×250)",
-    width: 300,
-    height: 250,
+    label: "Square Box (280×220)",
+    width: 280,
+    height: 220,
     mobile: { hidden: false },
   },
   "tall-box": {
     key: "tall-box",
-    label: "Tall Box (300×600)",
-    width: 300,
-    height: 600,
+    label: "Tall Box (280×440)",
+    width: 280,
+    height: 440,
     mobile: { hidden: false },
   },
   skyscraper: {

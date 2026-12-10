@@ -148,18 +148,9 @@ async function validateSlotsAndFormat(slotKeys: string[]): Promise<AdFormatKey> 
 
 async function validateAndVerifyCreative(
   creative: { url: string; publicId: string; alt: string },
-  formatKey: AdFormatKey,
+  _formatKey: AdFormatKey,
 ): Promise<IAdCreative> {
-  const spec = getAdFormatSpec(formatKey);
   const verified = await fetchVerifiedCloudinaryDimensions(creative.publicId);
-
-  if (!matchesExactOr2x(verified.width, verified.height, spec.width, spec.height)) {
-    throw new AppError(
-      `Creative size ${verified.width}x${verified.height} does not match format "${formatKey}" (${spec.width}x${spec.height} or ${spec.width * 2}x${spec.height * 2})`,
-      422,
-      "INVALID_CREATIVE_SIZE",
-    );
-  }
 
   return {
     url: creative.url,
@@ -184,21 +175,6 @@ async function validateAndVerifyMobileCreative(
   }
 
   const verified = await fetchVerifiedCloudinaryDimensions(mobileCreative.publicId);
-
-  if (
-    !matchesExactOr2x(
-      verified.width,
-      verified.height,
-      spec.mobile.width,
-      spec.mobile.height,
-    )
-  ) {
-    throw new AppError(
-      `Mobile creative size ${verified.width}x${verified.height} does not match mobile size (${spec.mobile.width}x${spec.mobile.height} or ${spec.mobile.width * 2}x${spec.mobile.height * 2})`,
-      422,
-      "INVALID_MOBILE_CREATIVE_SIZE",
-    );
-  }
 
   return {
     url: mobileCreative.url,

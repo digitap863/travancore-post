@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { FiShare2 } from "react-icons/fi";
 import { ListGridItem } from "@/lib/listGridData";
-import AdBanner from "./AdBanner";
+import AdSlot from "../ads/AdSlot";
 
 interface NewsListGridProps {
   items: ListGridItem[];
 }
 
 export default function NewsListGrid({ items }: NewsListGridProps) {
+  if (items.length === 0) return null;
   return (
     <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-6 sm:py-8">
@@ -27,13 +28,17 @@ export default function NewsListGrid({ items }: NewsListGridProps) {
                   href={href}
                   className="relative shrink-0 block w-[140px] h-[105px] sm:w-[230px] sm:h-[154px] rounded-[6px] overflow-hidden bg-neutral-200 dark:bg-[#1E293B]"
                 >
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 640px) 140px, 230px"
-                    className="object-cover"
-                  />
+                  {item.image ? (
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 640px) 140px, 230px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-neutral-200 dark:bg-[#1E293B]" />
+                  )}
                 </Link>
 
                 {/* Text */}
@@ -77,12 +82,12 @@ export default function NewsListGrid({ items }: NewsListGridProps) {
         </div>
       </div>
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-        <AdBanner
-          src="/images/temp/ad1.png"
-          alt="Free horoscope advertisement"
-          href="/advertisement"
-          aspectClass="aspect-[904/113]"
-          className="mt-2"
+        <AdSlot
+          slotKey="site-footer-banner"
+          fallbackWidth={1352}
+          fallbackHeight={169}
+          fallbackMobileHidden
+          className="mt-2 mx-auto"
         />
       </div>
     </section>

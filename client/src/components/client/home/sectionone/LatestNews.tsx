@@ -56,15 +56,19 @@ export default function LatestNews({ items, autoPlayMs = 6000 }: LatestNewsProps
         {/* Slide (gray, same as page background) */}
         <div className="flex-1 min-w-0 bg-[#F3F4F6] dark:bg-[#0B1220] px-3 sm:px-[18px] pb-4 sm:pb-5">
           <Link href={href} className="block">
-            <div className="relative w-full aspect-[613/345] rounded-lg overflow-hidden bg-neutral-200">
-              <Image
-                key={item.id}
-                src={item.image}
-                alt={item.title}
-                fill
-                priority={index === 0}
-                className="object-cover"
-              />
+            <div className="relative w-full aspect-[613/345] rounded-lg overflow-hidden bg-neutral-200 dark:bg-[#1E293B]">
+              {item.image ? (
+                <Image
+                  key={item.id}
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  priority={index === 0}
+                  className="object-cover"
+                />
+              ) : (
+                <div className="h-full w-full bg-neutral-200 dark:bg-[#1E293B]" />
+              )}
               {item.category && (
                 <span className="absolute top-3 left-3 sm:top-[22px] sm:left-[22px] bg-[#D9141E] text-white text-[11px] sm:text-[12px] px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px]">
                   {item.category}

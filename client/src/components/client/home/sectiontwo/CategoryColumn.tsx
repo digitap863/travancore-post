@@ -19,13 +19,17 @@ export default function CategoryColumn({ data }: CategoryColumnProps) {
         href={`/news/${featured.slug || featured.id}`}
         className="block relative w-full aspect-[297/205] overflow-hidden bg-neutral-800"
       >
-        <Image
-          src={featured.image}
-          alt={featured.title}
-          fill
-          sizes="(max-width: 768px) 100vw, 300px"
-          className="object-cover"
-        />
+        {featured.image ? (
+          <Image
+            src={featured.image}
+            alt={featured.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 300px"
+            className="object-cover"
+          />
+        ) : (
+          <div className="h-full w-full bg-neutral-800" />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 px-4 pb-3">
@@ -59,13 +63,17 @@ export default function CategoryColumn({ data }: CategoryColumnProps) {
                 {item.title}
               </h4>
               <div className="relative w-[82px] h-[56px] shrink-0 rounded-lg overflow-hidden bg-neutral-200 dark:bg-[#1E293B]">
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  sizes="82px"
-                  className="object-cover"
-                />
+                {item.image ? (
+                  <Image
+                    src={item.image}
+                    alt=""
+                    fill
+                    sizes="82px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-neutral-200 dark:bg-[#1E293B]" />
+                )}
               </div>
             </Link>
 

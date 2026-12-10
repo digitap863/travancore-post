@@ -1,6 +1,8 @@
 import type { ArticleCategoryRef, ArticleLanguage } from "./article";
 
 export type AdFormatKey =
+  | "header-box"
+  | "hero-banner"
   | "leaderboard"
   | "billboard"
   | "strip"

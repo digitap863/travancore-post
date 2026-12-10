@@ -13,6 +13,8 @@
     "seed:categories": "tsx src/scripts/seedCategories.ts",
     "seed:tags": "tsx src/scripts/seedTags.ts",
     "seed:slots": "tsx src/scripts/seedSlots.ts",
+    "seed:test": "tsx src/scripts/seedTestData.ts",
+    "seed:test:clean": "tsx src/scripts/seedTestData.ts --clean",
     "migrate:subcategories": "tsx src/scripts/migrateSubcategories.ts",
     "migrate:ads": "tsx src/scripts/migrateAdsAndSlots.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -36,6 +38,7 @@
     "nodemailer": "^10.6.4",
     "resend": "^6.42.0",
     "sanitize-html": "^2.17.5",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

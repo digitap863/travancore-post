@@ -1,26 +1,37 @@
+import { Suspense } from "react";
+import { AdsProvider } from "@/components/client/ads/AdsProvider";
 import BusinessMediaBanner from "@/components/client/home/BusinessMediaBanner";
 import CarouselSection from "@/components/client/home/CarouselSection";
+import { HomeSkeleton } from "@/components/client/home/HomeSkeleton";
 import NewsImageGrid from "@/components/client/home/NewsImageGrid";
 import NewsListGrid from "@/components/client/home/NewsListGrid";
 import NewsSectionOne from "@/components/client/home/NewsSectionOne";
 import NewsSectionTwo from "@/components/client/home/NewsSectionTwo";
-import NewsCarousel from "@/components/client/home/sectionthree/NewsCarousel";
 import Navbar from "@/components/client/Navbar";
-import { businessItems } from "@/lib/imageGridData";
-import { listGridItems } from "@/lib/listGridData";
-import { localNews } from "@/lib/localNewsData";
-import Image from "next/image";
+import { loadHomeFeed } from "@/lib/homeArticles";
+
+async function HomeFeed() {
+  const feed = await loadHomeFeed("ml");
+
+  return (
+    <>
+      <NewsSectionOne latestItems={feed.latest} />
+      <NewsSectionTwo left={feed.topLeft} right={feed.topRight} />
+      <CarouselSection title="Local News" items={feed.localCarousel} />
+      <BusinessMediaBanner />
+      <NewsImageGrid title="Business News" items={feed.businessGrid} />
+      <NewsListGrid items={feed.mixedList} />
+    </>
+  );
+}
 
 export default function Home() {
   return (
-    <>
+    <AdsProvider layout="home" lang="ml">
       <Navbar />
-      <NewsSectionOne />
-      <NewsSectionTwo />
-      <CarouselSection />
-      <BusinessMediaBanner />
-      <NewsImageGrid title="Business News" items={businessItems} />
-      <NewsListGrid items={listGridItems} />
-    </>
+      <Suspense fallback={<HomeSkeleton />}>
+        <HomeFeed />
+      </Suspense>
+    </AdsProvider>
   );
 }

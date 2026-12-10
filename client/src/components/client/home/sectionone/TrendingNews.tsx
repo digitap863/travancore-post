@@ -17,6 +17,7 @@ export default function TrendingNews({
   viewAllHref = "/news",
 }: TrendingNewsProps) {
   return (
+    /* TODO: needs server endpoint */
     <div className="flex h-full flex-col">
       {/* Heading */}
       <div className="flex items-center justify-between mb-3 sm:mb-4">

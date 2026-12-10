@@ -8,6 +8,7 @@ interface NewsImageGridProps {
 }
 
 export default function NewsImageGrid({ title, items }: NewsImageGridProps) {
+  if (items.length === 0) return null;
   return (
     <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-6 sm:py-8">
@@ -24,13 +25,17 @@ export default function NewsImageGrid({ title, items }: NewsImageGridProps) {
               href={`/news/${item.slug || item.id}`}
               className="group relative block w-full aspect-[336/232] overflow-hidden bg-neutral-800 border border-[#D5D7DB] dark:border-[#1E293B]"
             >
-              <Image
-                src={item.image}
-                alt={item.title}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 336px"
-                className="object-cover"
-              />
+              {item.image ? (
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 336px"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="h-full w-full bg-neutral-800" />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
               <div className="absolute inset-x-0 bottom-0 px-3 pb-2.5">

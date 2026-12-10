@@ -14,6 +14,7 @@ interface NewsCarouselProps {
 }
 
 export default function NewsCarousel({ items, title }: NewsCarouselProps) {
+  if (items.length === 0) return null;
   return (
     <div className="news-carousel">
       {/* Heading + thin divider */}
@@ -39,13 +40,17 @@ export default function NewsCarousel({ items, title }: NewsCarouselProps) {
                 href={`/news/${item.slug || item.id}`}
                 className="block relative w-full aspect-[221/147] bg-neutral-200 dark:bg-[#1E293B] shrink-0"
               >
-                <Image
-                  src={item.image}
-                  alt={item.title}
-                  fill
-                  sizes="(max-width: 520px) 80vw, (max-width: 1024px) 33vw, 222px"
-                  className="object-cover"
-                />
+                {item.image ? (
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    sizes="(max-width: 520px) 80vw, (max-width: 1024px) 33vw, 222px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-neutral-200 dark:bg-[#1E293B]" />
+                )}
               </Link>
 
               {/* Text block: fixed 167px so every card is the same height */}
