@@ -38,12 +38,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     allowedRoles: ["admin"],
   },
   {
-    label: "Users",
-    path: "/admin/users",
-    icon: FiUsers,
-    allowedRoles: ["admin"],
-  },
-  {
     label: "Ad Map",
     path: "/admin/ads/map",
     icon: FiMap,
