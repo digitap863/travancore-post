@@ -18,7 +18,6 @@ import { revalidateArticle } from "../revalidate.service.js";
 
 export interface ListAdminArticlesQuery {
   status?: IArticle["status"];
-  language?: IArticle["language"];
   category?: string;
   tag?: string;
   author?: string;
@@ -117,35 +116,6 @@ export async function createArticle(
     : undefined;
   const tagIds = await validateActiveTags(input.tags);
 
-  let translationGroupId = new mongoose.Types.ObjectId();
-  if (input.translationOf) {
-    assertValidObjectId(input.translationOf, "translationOf article");
-    const sourceArticle = await Article.findById(input.translationOf).select(
-      "translationGroupId",
-    );
-    if (!sourceArticle) {
-      throw new AppError(
-        "Source article for translation not found",
-        404,
-        "TRANSLATION_SOURCE_NOT_FOUND",
-      );
-    }
-
-    const existingTranslation = await Article.exists({
-      translationGroupId: sourceArticle.translationGroupId,
-      language: input.language,
-    });
-    if (existingTranslation) {
-      throw new AppError(
-        `A translation in language "${input.language}" already exists for this story`,
-        409,
-        "TRANSLATION_EXISTS",
-      );
-    }
-
-    translationGroupId = sourceArticle.translationGroupId;
-  }
-
   const baseSlug = input.slug ?? generateArticleSlug(input.title);
   if (!baseSlug) {
     throw new AppError(
@@ -155,12 +125,10 @@ export async function createArticle(
     );
   }
 
-  const slug = await ensureUniqueArticleSlug(input.language, baseSlug);
+  const slug = await ensureUniqueArticleSlug(baseSlug);
   const cleanHtml = sanitizeArticleHtml(input.bodyHtml);
 
   const created = await Article.create({
-    translationGroupId,
-    language: input.language,
     slug,
     title: input.title,
     summary: input.summary,
@@ -193,9 +161,6 @@ export async function listArticles(
 
   if (query.status) {
     filter.status = query.status;
-  }
-  if (query.language) {
-    filter.language = query.language;
   }
   if (query.category) {
     assertValidObjectId(query.category, "category");
@@ -261,45 +226,6 @@ export async function getArticleById(
   return article;
 }
 
-export async function getArticleTranslations(
-  id: string,
-  currentUser: AuthenticatedUser,
-) {
-  assertValidObjectId(id);
-
-  const article = await Article.findById(id).select(
-    "translationGroupId author",
-  );
-  if (!article) {
-    throw new AppError("Article not found", 404, "NOT_FOUND");
-  }
-
-  if (
-    currentUser.role === "editor" &&
-    !article.author.equals(currentUser.id)
-  ) {
-    throw new AppError(
-      "You can only view translations for your own articles",
-      403,
-      "FORBIDDEN",
-    );
-  }
-
-  const others = await Article.find({
-    translationGroupId: article.translationGroupId,
-    _id: { $ne: article._id },
-  })
-    .select("language slug status")
-    .sort({ language: 1 });
-
-  return others.map((doc) => ({
-    id: doc._id.toString(),
-    language: doc.language,
-    slug: doc.slug,
-    status: doc.status,
-  }));
-}
-
 export async function updateArticle(
   id: string,
   input: UpdateArticleBody,
@@ -337,11 +263,7 @@ export async function updateArticle(
         "SLUG_LOCKED",
       );
     }
-    article.slug = await ensureUniqueArticleSlug(
-      article.language,
-      input.slug,
-      article._id,
-    );
+    article.slug = await ensureUniqueArticleSlug(input.slug, article._id);
   }
 
   let targetCategoryId = article.category;

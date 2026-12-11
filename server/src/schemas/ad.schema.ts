@@ -20,7 +20,6 @@ const creativeInputSchema = z.object({
 const targetingInputSchema = z.object({
   layouts: z.array(z.string().trim().toLowerCase().min(1)).default([]),
   categories: z.array(z.string().trim().min(1)).default([]),
-  languages: z.array(z.enum(["en", "ml"])).default([]),
 });
 
 export const listSlotsQuerySchema = z.object({
@@ -56,7 +55,6 @@ export const createAdSchema = z
     targeting: targetingInputSchema.default({
       layouts: [],
       categories: [],
-      languages: [],
     }),
     startDate: isoDateSchema,
     endDate: isoDateSchema,
@@ -106,10 +104,10 @@ export const listAdminAdsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+// Unknown query params such as legacy ?lang= are stripped silently by Zod (delete note later)
 export const publicPageAdsQuerySchema = z.object({
   layout: z.string().trim().toLowerCase().min(1, "layout query parameter is required"),
   category: z.string().trim().toLowerCase().min(1).optional(),
-  lang: z.enum(["en", "ml"]).default("en"),
 });
 
 export type UpdateSlotBody = z.infer<typeof updateSlotSchema>;

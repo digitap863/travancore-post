@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 interface RevalidateBody {
   type?: string;
   slug?: string;
-  language?: string;
   categorySlug?: string;
   tags?: string[];
 }
@@ -30,12 +29,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const tagsToRevalidate = new Set<string>(["articles"]);
+  const tagsToRevalidate = new Set<string>(
+    body.type === "podcast" ? ["podcasts"] : ["articles"],
+  );
   if (body.categorySlug) {
     tagsToRevalidate.add(`category:${body.categorySlug}`);
   }
   if (body.slug) {
-    tagsToRevalidate.add(`article:${body.slug}`);
+    tagsToRevalidate.add(
+      body.type === "podcast"
+        ? `podcast:${body.slug}`
+        : `article:${body.slug}`,
+    );
   }
   if (Array.isArray(body.tags)) {
     for (const tag of body.tags) {

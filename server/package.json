@@ -13,10 +13,12 @@
     "seed:categories": "tsx src/scripts/seedCategories.ts",
     "seed:tags": "tsx src/scripts/seedTags.ts",
     "seed:slots": "tsx src/scripts/seedSlots.ts",
+    "seed:podcasts": "tsx src/scripts/seedPodcasts.ts",
     "seed:test": "tsx src/scripts/seedTestData.ts",
     "seed:test:clean": "tsx src/scripts/seedTestData.ts --clean",
     "migrate:subcategories": "tsx src/scripts/migrateSubcategories.ts",
     "migrate:ads": "tsx src/scripts/migrateAdsAndSlots.ts",
+    "migrate:remove-bilingual": "tsx src/scripts/removeBilingual.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

@@ -21,8 +21,3 @@ export interface PaginatedResult<T> {
   items: T[];
   pagination: PaginationMeta;
 }
-
-export interface BilingualText {
-  en: string;
-  ml: string;
-}

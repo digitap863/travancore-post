@@ -1,6 +1,6 @@
 export interface Tag {
   id: string;
-  name: { en: string; ml?: string };
+  name: string;
   slug: string;
   isActive: boolean;
   createdAt: string;

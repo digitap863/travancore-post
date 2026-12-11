@@ -1,6 +1,6 @@
 "use client";
 
-import type { LocalNewsItem } from "@/lib/localNewsData";
+import type { LocalNewsItem } from "@/types/home";
 import NewsCarousel from "./sectionthree/NewsCarousel";
 import AdSlot from "../ads/AdSlot";
 

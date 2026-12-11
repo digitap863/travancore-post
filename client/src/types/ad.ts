@@ -1,6 +1,7 @@
-import type { ArticleCategoryRef, ArticleLanguage } from "./article";
+import type { ArticleCategoryRef } from "./article";
 
 export type AdFormatKey =
+  | "header-wide-box"
   | "header-box"
   | "hero-banner"
   | "bottom-left"
@@ -75,7 +76,6 @@ export interface AdCreative {
 export interface AdTargeting {
   layouts: string[];
   categories: ArticleCategoryRef[] | string[];
-  languages: ArticleLanguage[];
 }
 
 export interface Ad {

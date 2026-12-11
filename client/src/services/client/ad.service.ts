@@ -1,5 +1,4 @@
 import { api } from "@/lib/api";
-import type { ArticleLanguage } from "@/types/article";
 
 export interface PublicPageAdCreative {
   url: string;
@@ -38,13 +37,11 @@ interface PublicPageAdsApiResponse {
 
 export async function fetchPublicPageAds(params: {
   layout: string;
-  lang: ArticleLanguage;
   category?: string;
 }): Promise<PublicPageSlotsMap> {
   const { data } = await api.get<PublicPageAdsApiResponse>("/ads/page", {
     params: {
       layout: params.layout,
-      lang: params.lang,
       ...(params.category ? { category: params.category } : {}),
     },
   });

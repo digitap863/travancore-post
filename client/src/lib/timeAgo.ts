@@ -14,7 +14,7 @@ const DIVISIONS: { amount: number; unit: Intl.RelativeTimeFormatUnit }[] = [
  */
 export function timeAgo(
   dateInput: string | Date | undefined | null,
-  locale: "en" | "ml" = "en",
+  locale: "en" | "ml" = "ml",
 ): string {
   if (!dateInput) return "";
   const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;

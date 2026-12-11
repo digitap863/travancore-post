@@ -1,21 +1,27 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { HOME_SECTIONS } from "@/config/homeSections";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
-import type { CategoryArticle, CategoryNews } from "@/lib/homeNewsData";
-import type { ImageGridItem } from "@/lib/imageGridData";
-import type { ListGridItem } from "@/lib/listGridData";
-import type { LocalNewsItem } from "@/lib/localNewsData";
-import type { NewsItem } from "@/lib/newsData";
 import { timeAgo } from "@/lib/timeAgo";
 import {
   fetchPublicArticles,
   fetchTrendingArticles,
   type PublicArticleCard,
 } from "@/services/client/article.service";
-import type { ArticleLanguage } from "@/types/article";
+import {
+  fetchHomePodcasts,
+  type PublicPodcastCard,
+} from "@/services/client/podcast.service";
+import type {
+  CategoryArticle,
+  CategoryNews,
+  ImageGridItem,
+  ListGridItem,
+  LocalNewsItem,
+  NewsItem,
+  PodcastItem,
+} from "@/types/home";
 
 export interface HomeFeedData {
-  lang: ArticleLanguage;
   latest: NewsItem[];
   trending: NewsItem[];
   topLeft: CategoryNews | null;
@@ -23,24 +29,16 @@ export interface HomeFeedData {
   localCarousel: LocalNewsItem[];
   businessGrid: ImageGridItem[];
   mixedList: ListGridItem[];
+  podcastFeatured: PodcastItem | null;
+  podcastItems: PodcastItem[];
 }
 
-function getCategoryLabel(
-  article: PublicArticleCard,
-  lang: ArticleLanguage,
-): string {
-  if (!article.category?.name) return "";
-  return lang === "ml" ? article.category.name.ml : article.category.name.en;
+function getCategoryLabel(article: PublicArticleCard): string {
+  return article.category?.name ?? "";
 }
 
-function getSubcategoryLabel(
-  article: PublicArticleCard,
-  lang: ArticleLanguage,
-): string | undefined {
-  if (!article.subcategory?.name) return undefined;
-  return lang === "ml"
-    ? article.subcategory.name.ml
-    : article.subcategory.name.en;
+function getSubcategoryLabel(article: PublicArticleCard): string | undefined {
+  return article.subcategory?.name;
 }
 
 function getCoverUrl(
@@ -53,16 +51,15 @@ function getCoverUrl(
 
 function toCategoryArticle(
   article: PublicArticleCard,
-  lang: ArticleLanguage,
   imageWidth: number,
 ): CategoryArticle {
   return {
     id: article.id,
     slug: article.slug,
-    category: getCategoryLabel(article, lang),
+    category: getCategoryLabel(article),
     title: article.title,
     image: getCoverUrl(article, imageWidth),
-    time: timeAgo(article.publishedAt, lang),
+    time: timeAgo(article.publishedAt, "ml"),
   };
 }
 
@@ -81,27 +78,37 @@ function takeUnique(
   return result;
 }
 
-export async function loadHomeFeed(
-  lang: ArticleLanguage = "ml",
-): Promise<HomeFeedData> {
+function toPodcastItem(p: PublicPodcastCard): PodcastItem {
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.guestName,
+    title: p.title,
+    image: p.thumbnailUrl ? buildCloudinaryUrl(p.thumbnailUrl, { width: 720 }) : "",
+    duration: p.durationMinutes ? `${p.durationMinutes} Minutes` : "",
+    author: p.podcasterName,
+  };
+}
+
+export async function loadHomeFeed(): Promise<HomeFeedData> {
   "use cache";
   cacheLife("minutes");
   const categoryTags = HOME_SECTIONS.filter((s) => s.categorySlug !== "all").map(
     (s) => `category:${s.categorySlug}`,
   );
-  cacheTag("articles", ...categoryTags);
+  cacheTag("articles", "podcasts", ...categoryTags);
 
-  const [results, trendingRaw] = await Promise.all([
+  const [results, trendingRaw, homePodcasts] = await Promise.all([
     Promise.all(
       HOME_SECTIONS.map((section) =>
         fetchPublicArticles({
-          lang,
           category: section.categorySlug,
           limit: section.limit,
         }),
       ),
     ),
-    fetchTrendingArticles({ lang, limit: 3, days: 2 }),
+    fetchTrendingArticles({ limit: 3, days: 2 }),
+    fetchHomePodcasts(),
   ]);
 
   const bySectionId = new Map<string, PublicArticleCard[]>();
@@ -119,7 +126,7 @@ export async function loadHomeFeed(
     title: a.title,
     description: a.summary,
     image: getCoverUrl(a, 1200),
-    category: getCategoryLabel(a, lang),
+    category: getCategoryLabel(a),
   }));
 
   const trending: NewsItem[] = trendingRaw.map((a) => ({
@@ -128,7 +135,7 @@ export async function loadHomeFeed(
     title: a.title,
     description: a.summary,
     image: getCoverUrl(a, 240),
-    category: getCategoryLabel(a, lang),
+    category: getCategoryLabel(a),
   }));
 
   // 2. Top two columns (NewsSectionTwo)
@@ -140,8 +147,8 @@ export async function loadHomeFeed(
   const topLeft: CategoryNews | null =
     leftRaw.length > 0
       ? {
-          featured: toCategoryArticle(leftRaw[0]!, lang, 640),
-          list: leftRaw.slice(1).map((a) => toCategoryArticle(a, lang, 240)),
+          featured: toCategoryArticle(leftRaw[0]!, 640),
+          list: leftRaw.slice(1).map((a) => toCategoryArticle(a, 240)),
         }
       : null;
 
@@ -153,8 +160,8 @@ export async function loadHomeFeed(
   const topRight: CategoryNews | null =
     rightRaw.length > 0
       ? {
-          featured: toCategoryArticle(rightRaw[0]!, lang, 640),
-          list: rightRaw.slice(1).map((a) => toCategoryArticle(a, lang, 240)),
+          featured: toCategoryArticle(rightRaw[0]!, 640),
+          list: rightRaw.slice(1).map((a) => toCategoryArticle(a, 240)),
         }
       : null;
 
@@ -167,10 +174,10 @@ export async function loadHomeFeed(
   const localCarousel: LocalNewsItem[] = localRaw.map((a) => ({
     id: a.id,
     slug: a.slug,
-    category: getCategoryLabel(a, lang),
+    category: getCategoryLabel(a),
     title: a.title,
     image: getCoverUrl(a, 480),
-    time: timeAgo(a.publishedAt, lang),
+    time: timeAgo(a.publishedAt, "ml"),
   }));
 
   // 4. Business News (3 large cards)
@@ -182,10 +189,10 @@ export async function loadHomeFeed(
   const businessGrid: ImageGridItem[] = businessRaw.map((a) => ({
     id: a.id,
     slug: a.slug,
-    category: getCategoryLabel(a, lang),
+    category: getCategoryLabel(a),
     title: a.title,
     image: getCoverUrl(a, 720),
-    time: timeAgo(a.publishedAt, lang),
+    time: timeAgo(a.publishedAt, "ml"),
   }));
 
   // 5. Mixed rows (Health, Technology, Movies-Music, India)
@@ -200,16 +207,20 @@ export async function loadHomeFeed(
   const mixedList: ListGridItem[] = mixedRaw.map((a) => ({
     id: a.id,
     slug: a.slug,
-    category: getCategoryLabel(a, lang),
-    subCategory: getSubcategoryLabel(a, lang),
+    category: getCategoryLabel(a),
+    subCategory: getSubcategoryLabel(a),
     title: a.title,
     description: a.summary,
     image: getCoverUrl(a, 480),
-    time: timeAgo(a.publishedAt, lang),
+    time: timeAgo(a.publishedAt, "ml"),
   }));
 
+  const podcastFeatured = homePodcasts.featured
+    ? toPodcastItem(homePodcasts.featured)
+    : null;
+  const podcastItems = homePodcasts.items.map(toPodcastItem);
+
   return {
-    lang,
     latest,
     trending,
     topLeft,
@@ -217,5 +228,7 @@ export async function loadHomeFeed(
     localCarousel,
     businessGrid,
     mixedList,
+    podcastFeatured,
+    podcastItems,
   };
 }

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { Article } from "../../models/Article.js";
-import { Category, type IBilingualText } from "../../models/Category.js";
+import { Category } from "../../models/Category.js";
 import { Slot } from "../../models/Slot.js";
 import { Subcategory, type ISubcategory } from "../../models/Subcategory.js";
 import { AppError } from "../../utils/AppError.js";
@@ -8,7 +8,7 @@ import { toSubcategoryDTO, type SubcategoryDTO } from "./subcategory.service.js"
 
 export interface CategoryDTO {
   id: string;
-  name: IBilingualText;
+  name: string;
   slug: string;
   subcategories: SubcategoryDTO[];
   layout: string;
@@ -27,7 +27,7 @@ export interface ListCategoriesQuery {
 }
 
 export interface CreateCategoryInput {
-  name: IBilingualText;
+  name: string;
   slug: string;
   layout?: string | undefined;
   showInMenu: boolean;
@@ -36,7 +36,7 @@ export interface CreateCategoryInput {
 }
 
 export interface UpdateCategoryInput {
-  name?: IBilingualText | undefined;
+  name?: string | undefined;
   slug?: string | undefined;
   layout?: string | undefined;
   showInMenu?: boolean | undefined;
@@ -74,7 +74,7 @@ function toCategoryDTO(
 
   return {
     id: cat._id.toString(),
-    name: { en: cat.name.en, ml: cat.name.ml },
+    name: cat.name,
     slug: cat.slug,
     subcategories: subs,
     layout: cat.layout ?? "category-default",
@@ -115,11 +115,7 @@ export async function listCategories(query: ListCategoriesQuery) {
   if (query.search) {
     const escaped = query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(escaped, "i");
-    filter.$or = [
-      { "name.en": regex },
-      { "name.ml": regex },
-      { slug: regex },
-    ];
+    filter.$or = [{ name: regex }, { slug: regex }];
   }
 
   const skip = (query.page - 1) * query.limit;
@@ -180,7 +176,7 @@ export async function createCategory(
       : (input.layout ?? "category-default");
 
   const category = await Category.create({
-    name: { en: input.name.en.trim(), ml: input.name.ml.trim() },
+    name: input.name.trim(),
     slug: normalizedSlug,
     subcategories: [],
     layout,
@@ -219,7 +215,7 @@ export async function updateCategory(
   }
 
   if (input.name !== undefined) {
-    category.name = { en: input.name.en.trim(), ml: input.name.ml.trim() };
+    category.name = input.name.trim();
   }
   if (input.layout !== undefined) {
     category.layout = await assertLayoutExists(input.layout);

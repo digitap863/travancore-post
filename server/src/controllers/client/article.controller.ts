@@ -15,7 +15,6 @@ export async function listPublicArticlesHandler(
   try {
     const parsed = listPublicArticlesQuerySchema.parse(req.query);
     const result = await clientArticleService.listPublicArticles({
-      ...(parsed.lang ? { lang: parsed.lang } : {}),
       ...(parsed.category ? { category: parsed.category } : {}),
       ...(parsed.subcategory ? { subcategory: parsed.subcategory } : {}),
       ...(parsed.tag ? { tag: parsed.tag } : {}),
@@ -38,10 +37,9 @@ export async function getPublicArticleHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const { lang } = publicArticleDetailQuerySchema.parse(req.query);
+    publicArticleDetailQuerySchema.parse(req.query);
     const result = await clientArticleService.getPublicArticleBySlug(
       String(req.params.slug),
-      lang,
     );
 
     res.status(200).json({
@@ -103,7 +101,6 @@ export async function searchPublicArticlesHandler(
     const parsed = searchArticlesQuerySchema.parse(req.query);
     const result = await clientArticleService.searchPublicArticles({
       q: parsed.q,
-      ...(parsed.lang ? { lang: parsed.lang } : {}),
       ...(parsed.category ? { category: parsed.category } : {}),
       page: parsed.page,
       limit: parsed.limit,

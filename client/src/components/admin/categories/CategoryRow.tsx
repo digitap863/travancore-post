@@ -64,8 +64,8 @@ export function CategoryRow({
               aria-expanded={isExpanded}
               aria-label={
                 isExpanded
-                  ? `Collapse subcategories for ${category.name.en}`
-                  : `Expand subcategories for ${category.name.en}`
+                  ? `Collapse subcategories for ${category.name}`
+                  : `Expand subcategories for ${category.name}`
               }
               className="mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#14306E]"
             >
@@ -75,14 +75,7 @@ export function CategoryRow({
                 <FiChevronRight className="h-4 w-4" />
               )}
             </button>
-            <div>
-              <div className="font-medium text-[#111827]">
-                {category.name.en}
-              </div>
-              <div className="font-ml mt-0.5 text-[13.5px] text-[#4B5563]">
-                {category.name.ml}
-              </div>
-            </div>
+            <div className="font-medium text-[#111827]">{category.name}</div>
           </div>
         </td>
 
@@ -114,7 +107,7 @@ export function CategoryRow({
               type="button"
               onClick={() => onMoveCategory(index, "up")}
               disabled={reordering || index === 0}
-              aria-label={`Move ${category.name.en} up`}
+              aria-label={`Move ${category.name} up`}
               className="flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#E5E7EB] text-[#4B5563] transition-colors hover:bg-[#F3F4F6] hover:text-[#14306E] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <FiArrowUp className="h-3.5 w-3.5" />
@@ -123,7 +116,7 @@ export function CategoryRow({
               type="button"
               onClick={() => onMoveCategory(index, "down")}
               disabled={reordering || index === totalCount - 1}
-              aria-label={`Move ${category.name.en} down`}
+              aria-label={`Move ${category.name} down`}
               className="flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#E5E7EB] text-[#4B5563] transition-colors hover:bg-[#F3F4F6] hover:text-[#14306E] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <FiArrowDown className="h-3.5 w-3.5" />
@@ -160,8 +153,8 @@ export function CategoryRow({
             <button
               type="button"
               onClick={() => onAddSubcategory(category.id)}
-              title={`Add subcategory to ${category.name.en}`}
-              aria-label={`Add subcategory to ${category.name.en}`}
+              title={`Add subcategory to ${category.name}`}
+              aria-label={`Add subcategory to ${category.name}`}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#14306E] transition-colors hover:bg-[#14306E]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14306E]"
             >
               <FiPlus className="h-4 w-4" />
@@ -169,7 +162,7 @@ export function CategoryRow({
             <button
               type="button"
               onClick={() => onEditCategory(category)}
-              aria-label={`Edit ${category.name.en}`}
+              aria-label={`Edit ${category.name}`}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#4B5563] transition-colors hover:bg-[#14306E]/10 hover:text-[#14306E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14306E]"
             >
               <FiEdit2 className="h-4 w-4" />
@@ -177,7 +170,7 @@ export function CategoryRow({
             <button
               type="button"
               onClick={() => onDeleteCategory(category)}
-              aria-label={`Delete ${category.name.en}`}
+              aria-label={`Delete ${category.name}`}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#4B5563] transition-colors hover:bg-[#FEF2F2] hover:text-[#C81E2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E2B]"
             >
               <FiTrash2 className="h-4 w-4" />

@@ -13,10 +13,9 @@ import PodcastGrid from "@/components/client/home/PodcastGrid";
 import VideoProductionBanner from "@/components/client/home/VideoProductionBanner";
 import Navbar from "@/components/client/Navbar";
 import { loadHomeFeed } from "@/lib/homeArticles";
-import { podcastFeatured, podcastList } from "@/lib/podcastData";
 
 async function HomeFeed() {
-  const feed = await loadHomeFeed("ml");
+  const feed = await loadHomeFeed();
 
   return (
     <>
@@ -29,11 +28,10 @@ async function HomeFeed() {
       <BusinessMediaBanner />
       <NewsImageGrid title="Business News" items={feed.businessGrid} />
       <NewsListGrid items={feed.mixedList} />
-      {/* TODO: needs server endpoint */}
       <PodcastGrid
         title="Podcasts"
-        featured={podcastFeatured}
-        items={podcastList}
+        featured={feed.podcastFeatured}
+        items={feed.podcastItems}
         viewAllHref="/podcasts"
       />
       <AdRow />
@@ -45,7 +43,7 @@ async function HomeFeed() {
 
 export default function Home() {
   return (
-    <AdsProvider layout="home" lang="ml">
+    <AdsProvider layout="home">
       <Navbar />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeFeed />

@@ -3,7 +3,6 @@ import {
   searchPublicArticles,
   type PublicArticleCard,
 } from "@/services/client/article.service";
-import type { ArticleLanguage } from "@/types/article";
 
 interface PublicSearchStoreState {
   items: PublicArticleCard[];
@@ -14,7 +13,6 @@ interface PublicSearchStoreState {
   error: string | null;
   search: (params: {
     q: string;
-    lang?: ArticleLanguage;
     category?: string;
     page?: number;
     limit?: number;

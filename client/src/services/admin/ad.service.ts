@@ -7,7 +7,6 @@ import type {
   AdStatus,
   SlotMapByLayout,
 } from "@/types/ad";
-import type { ArticleLanguage } from "@/types/article";
 import type { ApiResponse, PaginatedResult } from "@/types/common";
 import type { MediaImage } from "@/types/media";
 
@@ -74,7 +73,6 @@ export interface CreateAdPayload {
   targeting: {
     layouts: string[];
     categories: string[];
-    languages: ArticleLanguage[];
   };
   startDate: string;
   endDate: string;
@@ -92,7 +90,6 @@ export interface UpdateAdPayload {
   targeting?: {
     layouts: string[];
     categories: string[];
-    languages: ArticleLanguage[];
   };
   startDate?: string;
   endDate?: string;

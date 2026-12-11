@@ -1,0 +1,266 @@
+[
+  {
+    "_id": "6b1913512881ab1acf3cd7a9",
+    "name": {
+      "en": "Budget",
+      "ml": "ബജറ്റ്"
+    },
+    "slug": "budget",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:37.923Z",
+    "updatedAt": "2026-12-09T08:37:37.923Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a3977890186e83c26d818",
+    "slug": "seed-budget",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.220Z",
+    "isActive": true,
+    "name": {
+      "en": "Budget",
+      "ml": "ബജറ്റ്"
+    },
+    "updatedAt": "2026-12-10T05:32:40.220Z"
+  },
+  {
+    "_id": "6b1a3977890186e83c26d819",
+    "slug": "seed-cinema",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.268Z",
+    "isActive": true,
+    "name": {
+      "en": "Cinema",
+      "ml": "സിനിമ"
+    },
+    "updatedAt": "2026-12-10T05:32:40.268Z"
+  },
+  {
+    "_id": "6b1a3977890186e83c26d81a",
+    "slug": "seed-cricket",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.317Z",
+    "isActive": true,
+    "name": {
+      "en": "Cricket",
+      "ml": "ക്രിക്കറ്റ്"
+    },
+    "updatedAt": "2026-12-10T05:32:40.317Z"
+  },
+  {
+    "_id": "6b1913522881ab1acf3cd7ac",
+    "name": {
+      "en": "Education",
+      "ml": "വിദ്യാഭ്യാസം"
+    },
+    "slug": "education",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:38.261Z",
+    "updatedAt": "2026-12-09T08:37:38.261Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a3978890186e83c26d820",
+    "slug": "seed-education",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.613Z",
+    "isActive": true,
+    "name": {
+      "en": "Education",
+      "ml": "വിദ്യാഭ്യാസം"
+    },
+    "updatedAt": "2026-12-10T05:32:40.613Z"
+  },
+  {
+    "_id": "6b1913512881ab1acf3cd7a7",
+    "name": {
+      "en": "Elections",
+      "ml": "തിരഞ്ഞെടുപ്പ്"
+    },
+    "slug": "elections",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:37.703Z",
+    "updatedAt": "2026-12-09T08:37:37.703Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a3978890186e83c26d81f",
+    "slug": "seed-elections",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.563Z",
+    "isActive": true,
+    "name": {
+      "en": "Elections",
+      "ml": "തിരഞ്ഞെടുപ്പ്"
+    },
+    "updatedAt": "2026-12-10T05:32:40.563Z"
+  },
+  {
+    "_id": "6b1a3977890186e83c26d817",
+    "slug": "seed-gold-price",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.171Z",
+    "isActive": true,
+    "name": {
+      "en": "Gold Price",
+      "ml": "സ്വർണവില"
+    },
+    "updatedAt": "2026-12-10T05:32:40.171Z"
+  },
+  {
+    "_id": "6b1a3978890186e83c26d81e",
+    "slug": "seed-health-tips",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.511Z",
+    "isActive": true,
+    "name": {
+      "en": "Health Tips",
+      "ml": "ആരോഗ്യ ടിപ്പുകൾ"
+    },
+    "updatedAt": "2026-12-10T05:32:40.511Z"
+  },
+  {
+    "_id": "6b1913522881ab1acf3cd7ad",
+    "name": {
+      "en": "Healthcare",
+      "ml": "ആരോഗ്യം"
+    },
+    "slug": "healthcare",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:38.367Z",
+    "updatedAt": "2026-12-09T08:37:38.367Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1913512881ab1acf3cd7a8",
+    "name": {
+      "en": "Infrastructure",
+      "ml": "അടിസ്ഥാന സൗകര്യങ്ങൾ"
+    },
+    "slug": "infrastructure",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:37.811Z",
+    "updatedAt": "2026-12-09T08:37:37.811Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1913512881ab1acf3cd7a6",
+    "name": {
+      "en": "Kerala Politics",
+      "ml": "കേരള രാഷ്ട്രീയം"
+    },
+    "slug": "kerala-politics",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:37.598Z",
+    "updatedAt": "2026-12-09T08:37:37.598Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a3977890186e83c26d816",
+    "slug": "seed-kochi",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.122Z",
+    "isActive": true,
+    "name": {
+      "en": "Kochi",
+      "ml": "കൊച്ചി"
+    },
+    "updatedAt": "2026-12-10T05:32:40.122Z"
+  },
+  {
+    "_id": "6b1913512881ab1acf3cd7a5",
+    "name": {
+      "en": "Kochi Metro",
+      "ml": "കൊച്ചി മെട്രോ"
+    },
+    "slug": "kochi-metro",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:37.483Z",
+    "updatedAt": "2026-12-09T08:37:37.483Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a3977890186e83c26d81b",
+    "slug": "seed-monsoon",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.366Z",
+    "isActive": true,
+    "name": {
+      "en": "Monsoon",
+      "ml": "കാലവർഷം"
+    },
+    "updatedAt": "2026-12-10T05:32:40.366Z"
+  },
+  {
+    "_id": "6b1913522881ab1acf3cd7aa",
+    "name": {
+      "en": "Startups",
+      "ml": "സ്റ്റാർട്ടപ്പുകൾ"
+    },
+    "slug": "startups",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:38.044Z",
+    "updatedAt": "2026-12-09T08:37:38.044Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a3978890186e83c26d81c",
+    "slug": "seed-stock-market",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.414Z",
+    "isActive": true,
+    "name": {
+      "en": "Stock Market",
+      "ml": "ഓഹരി വിപണി"
+    },
+    "updatedAt": "2026-12-10T05:32:40.414Z"
+  },
+  {
+    "_id": "6b1a3978890186e83c26d81d",
+    "slug": "seed-technology",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.462Z",
+    "isActive": true,
+    "name": {
+      "en": "Technology",
+      "ml": "സാങ്കേതികവിദ്യ"
+    },
+    "updatedAt": "2026-12-10T05:32:40.462Z"
+  },
+  {
+    "_id": "6b1913522881ab1acf3cd7ab",
+    "name": {
+      "en": "Tourism",
+      "ml": "ടൂറിസം"
+    },
+    "slug": "tourism",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:38.152Z",
+    "updatedAt": "2026-12-09T08:37:38.152Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a3978890186e83c26d821",
+    "slug": "seed-travel",
+    "__v": 0,
+    "createdAt": "2026-12-10T05:32:40.662Z",
+    "isActive": true,
+    "name": {
+      "en": "Travel",
+      "ml": "യാത്ര"
+    },
+    "updatedAt": "2026-12-10T05:32:40.662Z"
+  },
+  {
+    "_id": "6b1913522881ab1acf3cd7ae",
+    "name": {
+      "en": "Weather Alert",
+      "ml": "കാലാവസ്ഥാ മുന്നറിയിപ്പ്"
+    },
+    "slug": "weather-alert",
+    "isActive": true,
+    "createdAt": "2026-12-09T08:37:38.473Z",
+    "updatedAt": "2026-12-09T08:37:38.473Z",
+    "__v": 0
+  }
+]

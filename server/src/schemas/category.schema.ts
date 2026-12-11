@@ -11,13 +11,14 @@ const slugSchema = z
     "Slug must contain only lowercase letters, numbers, and hyphens",
   );
 
-const bilingualNameSchema = z.object({
-  en: z.string().trim().min(1, "English name is required").max(100),
-  ml: z.string().trim().min(1, "Malayalam name is required").max(100),
-});
+const categoryNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Category name is required")
+  .max(100, "Category name must be 100 characters or fewer");
 
 export const createCategorySchema = z.object({
-  name: bilingualNameSchema,
+  name: categoryNameSchema,
   slug: slugSchema,
   layout: z.string().trim().toLowerCase().min(1).default("category-default"),
   showInMenu: z.boolean().default(true),
@@ -26,7 +27,7 @@ export const createCategorySchema = z.object({
 });
 
 export const updateCategorySchema = z.object({
-  name: bilingualNameSchema.optional(),
+  name: categoryNameSchema.optional(),
   slug: slugSchema.optional(),
   layout: z.string().trim().toLowerCase().min(1).optional(),
   showInMenu: z.boolean().optional(),

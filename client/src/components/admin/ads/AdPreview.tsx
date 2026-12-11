@@ -6,7 +6,6 @@ import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { formatKolkataDateTime, kolkataInputToIso } from "@/lib/dateFormat";
 import type {
   AdSlot,
-  ArticleLanguage,
   Category,
   MediaImage,
 } from "@/types/api";
@@ -18,7 +17,6 @@ interface AdPreviewProps {
   targetLayouts: string[];
   targetCategories: string[];
   allCategories: Category[];
-  targetLanguages: ArticleLanguage[];
   startDateInput: string;
   endDateInput: string;
 }
@@ -30,7 +28,6 @@ export function AdPreview({
   targetLayouts,
   targetCategories,
   allCategories,
-  targetLanguages,
   startDateInput,
   endDateInput,
 }: AdPreviewProps) {
@@ -56,14 +53,9 @@ export function AdPreview({
       : targetCategories
           .map(
             (id) =>
-              allCategories.find((c) => c.id === id)?.name.en ?? id,
+              allCategories.find((c) => c.id === id)?.name ?? id,
           )
           .join(", ");
-
-  const languageNames =
-    targetLanguages.length === 0
-      ? "English & Malayalam"
-      : targetLanguages.map((l) => (l === "en" ? "English" : "Malayalam")).join(", ");
 
   return (
     <div className="space-y-4 rounded-lg border border-[#E5E7EB] bg-white p-5">
@@ -166,10 +158,6 @@ export function AdPreview({
         <div>
           <dt className="font-medium text-[#6B7280]">Categories</dt>
           <dd className="mt-0.5 text-[#111827]">{categoryNames}</dd>
-        </div>
-        <div>
-          <dt className="font-medium text-[#6B7280]">Languages</dt>
-          <dd className="mt-0.5 text-[#111827]">{languageNames}</dd>
         </div>
         <div>
           <dt className="font-medium text-[#6B7280]">Schedule (IST)</dt>

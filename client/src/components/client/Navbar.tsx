@@ -28,7 +28,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import AdSlot from "@/components/client/ads/AdSlot";
-import { detectSearchLanguage } from "@/lib/searchLanguage";
 import {
   FiMenu,
   FiX,
@@ -38,7 +37,6 @@ import {
   FiSearch,
   FiSun,
   FiMoon,
-  FiGlobe,
   FiZap,
   FiBookmark,
 } from "react-icons/fi";
@@ -61,11 +59,6 @@ const ANIM_MS = 260;
 /* ------------------------------------------------------------------ */
 /* Data (edit these)                                                   */
 /* ------------------------------------------------------------------ */
-const COMPANY_BANNER = {
-  src: "/images/temp/traad.png",
-  alt: "Travancore Post",
-};
-
 const AD_BANNER = {
   src: "/images/temp/ramad.png",
   alt: "Advertisement",
@@ -276,15 +269,17 @@ function Masthead({ now }: { now: Date | null }) {
           </Link>
 
           <div className="flex h-[96px] w-full min-w-0 items-center justify-center gap-1 sm:h-[147px] lg:h-[180px] lg:w-auto lg:justify-end">
-            {/* Company banner */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={COMPANY_BANNER.src}
-              alt={COMPANY_BANNER.alt}
-              className="h-full min-w-0 w-auto rounded-lg object-cover lg:w-[568px]"
+            {/* Left header advertisement */}
+            <AdSlot
+              slotKey="site-header-left"
+              fallbackWidth={568}
+              fallbackHeight={180}
+              fallbackMobileHidden={false}
+              eager
+              className="h-full min-w-0 rounded-lg lg:w-[568px]"
             />
 
-            {/* Single advertisement */}
+            {/* Right header advertisement */}
             <AdSlot
               slotKey="site-header-banner"
               fallbackWidth={305}
@@ -311,17 +306,15 @@ function Masthead({ now }: { now: Date | null }) {
 /** Category dropdown: sub-categories on the left, latest news of the MAIN category on the right */
 function MegaPanel({
   category,
-  lang,
   onClose,
 }: {
   category: PublicCategory;
-  lang: "en" | "ml";
   onClose: () => void;
 }) {
   // Always the main category's latest news (including stories filed under any sub-category).
   // Hovering a sub-category does NOT change it.
   const { items, loading } = useLatestNews(category.slug);
-  const categoryLabel = lang === "ml" ? category.name.ml : category.name.en;
+  const categoryLabel = category.name;
 
   return (
     <div className={`mx-auto grid h-full ${MAX_W} grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 px-4 py-5`}>
@@ -330,9 +323,7 @@ function MegaPanel({
         <Link
           href={`/category/${category.slug}`}
           onClick={onClose}
-          className={`w-fit text-[18px] font-bold uppercase tracking-wide text-[#1F2937] hover:text-[#E53935] ${
-            lang === "ml" ? "font-ml" : ""
-          }`}
+          className="w-fit text-[18px] font-bold uppercase tracking-wide text-[#1F2937] hover:text-[#E53935]"
         >
           {categoryLabel}
         </Link>
@@ -343,11 +334,9 @@ function MegaPanel({
               <Link
                 href={`/category/${category.slug}/${s.slug}`}
                 onClick={onClose}
-                className={`block py-3 text-[14px] font-medium uppercase tracking-wide text-[#374151] transition-colors hover:text-[#E53935] ${
-                  lang === "ml" ? "font-ml" : ""
-                }`}
+                className="block py-3 text-[14px] font-medium uppercase tracking-wide text-[#374151] transition-colors hover:text-[#E53935]"
               >
-                {lang === "ml" ? s.name.ml : s.name.en}
+                {s.name}
               </Link>
             </li>
           ))}
@@ -470,7 +459,6 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
   const [openMobileItem, setOpenMobileItem] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [lang, setLang] = useState<"en" | "ml">("en");
   const dark = useSyncExternalStore(
     (onStoreChange) => {
       window.addEventListener("tp-theme-change", onStoreChange);
@@ -579,8 +567,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
     const q = query.trim();
     if (!q) return;
     setSearchOpen(false);
-    const detectedLang = detectSearchLanguage(q, lang);
-    router.push(`/search?q=${encodeURIComponent(q)}&lang=${detectedLang}`);
+    router.push(`/search?q=${encodeURIComponent(q)}`);
   };
 
   const isActive = (href: string) =>
@@ -668,14 +655,12 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                     aria-haspopup={c.subs.length ? "true" : undefined}
                     aria-expanded={c.subs.length ? open : undefined}
                     className={`shrink-0 whitespace-nowrap border-b-2 py-[10px] text-[13.5px] font-medium transition-colors ${
-                      lang === "ml" ? "font-ml" : ""
-                    } ${
                       active
                         ? "border-[#E53935] text-[#E53935]"
                         : "border-transparent text-[#1F2937] hover:text-[#E53935] dark:text-[#E5E7EB]"
                     }`}
                   >
-                    {lang === "ml" ? c.name.ml : c.name.en}
+                    {c.name}
                   </Link>
                 );
               })}
@@ -740,16 +725,6 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
             >
               <FiSearch className="h-[17px] w-[17px]" />
             </button>
-            <button
-              type="button"
-              onClick={() => setLang((v) => (v === "en" ? "ml" : "en"))}
-              aria-label={lang === "en" ? "Switch language to Malayalam" : "Switch language to English"}
-              title={lang === "en" ? "Switch to Malayalam" : "Switch to English"}
-              className="flex cursor-pointer items-center gap-1 rounded border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#374151] transition-colors hover:border-[#E53935] hover:text-[#E53935] dark:border-[#334155] dark:text-[#E5E7EB] dark:hover:border-[#E53935] dark:hover:text-[#E53935]"
-            >
-              <FiGlobe className="h-[13px] w-[13px]" />
-              <span>{lang === "en" ? "മലയാളം" : "EN"}</span>
-            </button>
           </div>
         </div>
 
@@ -774,7 +749,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               ) : contentKey === "more" ? (
                 <MorePanel onClose={closeNow} />
               ) : contentCategory ? (
-                <MegaPanel category={contentCategory} lang={lang} onClose={closeNow} />
+                <MegaPanel category={contentCategory} onClose={closeNow} />
               ) : null}
             </div>
           )}
@@ -825,14 +800,12 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                           key={q.id}
                           href={q.href}
                           className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-[12.5px] transition-colors ${
-                            lang === "ml" ? "font-ml" : ""
-                          } ${
                             active
                               ? "border-[#1F2937] font-medium text-[#1F2937] dark:border-[#E5E7EB] dark:text-white"
                               : "border-transparent text-[#6B7280] hover:text-[#1F2937] dark:text-[#9CA3AF] dark:hover:text-white"
                           }`}
                         >
-                          {lang === "ml" ? q.name.ml : q.name.en}
+                          {q.name}
                         </Link>
                       );
                     })}
@@ -879,15 +852,13 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
 
             {categories.map((c) => {
               const open = openMobileItem === c.slug;
-              const catLabel = lang === "ml" ? c.name.ml : c.name.en;
+              const catLabel = c.name;
               return (
                 <div key={c.slug} className="border-b border-[#F1F2F5]">
                   <div className="flex items-center">
                     <Link
                       href={`/category/${c.slug}`}
                       className={`flex-1 px-3 py-3.5 text-[15px] font-medium ${
-                        lang === "ml" ? "font-ml" : ""
-                      } ${
                         isActive(`/category/${c.slug}`) ? "text-[#E53935]" : "text-[#1F2937]"
                       }`}
                     >
@@ -911,11 +882,9 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                         <Link
                           key={s.slug}
                           href={`/category/${c.slug}/${s.slug}`}
-                          className={`block px-3 py-2.5 text-[14px] text-[#4B5563] ${
-                            lang === "ml" ? "font-ml" : ""
-                          }`}
+                          className="block px-3 py-2.5 text-[14px] text-[#4B5563]"
                         >
-                          {lang === "ml" ? s.name.ml : s.name.en}
+                          {s.name}
                         </Link>
                       ))}
                     </div>

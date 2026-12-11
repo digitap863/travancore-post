@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { FiArrowRight, FiClock, FiFileText, FiPlus } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
-import { LanguageBadge } from "@/components/ui/LanguageBadge";
 import { formatKolkataDateTime } from "@/lib/dateFormat";
 import { useArticleStore } from "@/stores/admin/articleStore";
 import { useAuthStore } from "@/stores/admin/authStore";
@@ -118,18 +117,13 @@ export function Dashboard() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <LanguageBadge language={article.language} />
-                        <span
-                          className={`truncate font-medium text-[#111827] ${
-                            article.language === "ml" ? "font-ml" : ""
-                          }`}
-                        >
+                        <span className="font-ml truncate font-medium text-[#111827]">
                           {article.title}
                         </span>
                       </div>
                       <p className="mt-0.5 text-[12.5px] text-[#6B7280]">
                         By {article.author?.name ?? "Unknown"} ·{" "}
-                        {article.category?.name?.en ?? "Uncategorized"}
+                        {article.category?.name ?? "Uncategorized"}
                       </p>
                     </div>
                     <span className="whitespace-nowrap text-[12px] text-[#6B7280]">

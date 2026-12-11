@@ -1,0 +1,814 @@
+[
+  {
+    "_id": "6b18eb6af1311fcf0c53874d",
+    "name": {
+      "en": "Automotive",
+      "ml": "ഓട്ടോമോട്ടീവ്"
+    },
+    "slug": "automotive",
+    "category": "6b18e7b932c6bd465f61a5e2",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T05:47:22.591Z",
+    "updatedAt": "2026-12-09T07:02:34.667Z",
+    "__v": 0,
+    "isQuickLink": true
+  },
+  {
+    "_id": "6b18f4cd19cfca951a41b67e",
+    "name": {
+      "en": "Thiruvananthapuram",
+      "ml": "തിരുവനന്തപുരം"
+    },
+    "slug": "thiruvananthapuram",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:25.055Z",
+    "updatedAt": "2026-12-09T07:02:13.976Z",
+    "__v": 0,
+    "isQuickLink": true
+  },
+  {
+    "_id": "6b18f4cd19cfca951a41b67f",
+    "name": {
+      "en": "Kollam",
+      "ml": "കൊല്ലം"
+    },
+    "slug": "kollam",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:25.262Z",
+    "updatedAt": "2026-12-09T06:27:25.262Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cd19cfca951a41b680",
+    "name": {
+      "en": "Pathanamthitta",
+      "ml": "പത്തനംതിട്ട"
+    },
+    "slug": "pathanamthitta",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:25.454Z",
+    "updatedAt": "2026-12-09T06:27:25.454Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cd19cfca951a41b681",
+    "name": {
+      "en": "Alappuzha",
+      "ml": "ആലപ്പുഴ"
+    },
+    "slug": "alappuzha",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 3,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:25.615Z",
+    "updatedAt": "2026-12-09T06:27:25.615Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cd19cfca951a41b682",
+    "name": {
+      "en": "Kottayam",
+      "ml": "കോട്ടയം"
+    },
+    "slug": "kottayam",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 4,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:25.808Z",
+    "updatedAt": "2026-12-09T06:27:25.808Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cd19cfca951a41b683",
+    "name": {
+      "en": "Idukki",
+      "ml": "ഇടുക്കി"
+    },
+    "slug": "idukki",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 5,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:25.962Z",
+    "updatedAt": "2026-12-09T06:27:25.962Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4ce19cfca951a41b684",
+    "name": {
+      "en": "Ernakulam",
+      "ml": "എറണാകുളം"
+    },
+    "slug": "ernakulam",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 6,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:26.112Z",
+    "updatedAt": "2026-12-09T06:27:26.112Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4ce19cfca951a41b685",
+    "name": {
+      "en": "Thrissur",
+      "ml": "തൃശ്ശൂർ"
+    },
+    "slug": "thrissur",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 7,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:26.248Z",
+    "updatedAt": "2026-12-09T06:27:26.248Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4ce19cfca951a41b686",
+    "name": {
+      "en": "Palakkad",
+      "ml": "പാലക്കാട്"
+    },
+    "slug": "palakkad",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 8,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:26.388Z",
+    "updatedAt": "2026-12-09T06:27:26.388Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4ce19cfca951a41b687",
+    "name": {
+      "en": "Malappuram",
+      "ml": "മലപ്പുറം"
+    },
+    "slug": "malappuram",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 9,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:26.567Z",
+    "updatedAt": "2026-12-09T06:27:26.567Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4ce19cfca951a41b688",
+    "name": {
+      "en": "Kozhikode",
+      "ml": "കോഴിക്കോട്"
+    },
+    "slug": "kozhikode",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 10,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:26.742Z",
+    "updatedAt": "2026-12-09T06:27:26.742Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4ce19cfca951a41b689",
+    "name": {
+      "en": "Wayanad",
+      "ml": "വയനാട്"
+    },
+    "slug": "wayanad",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 11,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:26.891Z",
+    "updatedAt": "2026-12-09T06:27:26.891Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cf19cfca951a41b68a",
+    "name": {
+      "en": "Kannur",
+      "ml": "കണ്ണൂർ"
+    },
+    "slug": "kannur",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 12,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:27.030Z",
+    "updatedAt": "2026-12-09T06:27:27.030Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cf19cfca951a41b68b",
+    "name": {
+      "en": "Kasaragod",
+      "ml": "കാസർഗോഡ്"
+    },
+    "slug": "kasaragod",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "showInMenu": true,
+    "order": 13,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:27.170Z",
+    "updatedAt": "2026-12-09T06:27:27.170Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cf19cfca951a41b68d",
+    "name": {
+      "en": "Delhi",
+      "ml": "ഡൽഹി"
+    },
+    "slug": "delhi",
+    "category": "6b18f4cf19cfca951a41b68c",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:27.455Z",
+    "updatedAt": "2026-12-09T06:27:27.455Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cf19cfca951a41b68e",
+    "name": {
+      "en": "States",
+      "ml": "സംസ്ഥാനങ്ങൾ"
+    },
+    "slug": "states",
+    "category": "6b18f4cf19cfca951a41b68c",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:27.865Z",
+    "updatedAt": "2026-12-09T06:27:27.865Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b68f",
+    "name": {
+      "en": "Elections",
+      "ml": "തിരഞ്ഞെടുപ്പ്"
+    },
+    "slug": "elections",
+    "category": "6b18f4cf19cfca951a41b68c",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.011Z",
+    "updatedAt": "2026-12-09T06:27:28.011Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b690",
+    "name": {
+      "en": "Defence",
+      "ml": "പ്രതിരോധം"
+    },
+    "slug": "defence",
+    "category": "6b18f4cf19cfca951a41b68c",
+    "showInMenu": true,
+    "order": 3,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.161Z",
+    "updatedAt": "2026-12-09T06:27:28.161Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b694",
+    "name": {
+      "en": "Markets",
+      "ml": "വിപണി"
+    },
+    "slug": "markets",
+    "category": "6b18f4d019cfca951a41b693",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.585Z",
+    "updatedAt": "2026-12-09T06:27:28.585Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b695",
+    "name": {
+      "en": "Companies",
+      "ml": "കമ്പനികൾ"
+    },
+    "slug": "companies",
+    "category": "6b18f4d019cfca951a41b693",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.721Z",
+    "updatedAt": "2026-12-09T06:27:28.721Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b696",
+    "name": {
+      "en": "Economy",
+      "ml": "സമ്പദ്‌വ്യവസ്ഥ"
+    },
+    "slug": "economy",
+    "category": "6b18f4d019cfca951a41b693",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.857Z",
+    "updatedAt": "2026-12-09T06:27:28.857Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b697",
+    "name": {
+      "en": "Startups",
+      "ml": "സ്റ്റാർട്ടപ്പുകൾ"
+    },
+    "slug": "startups",
+    "category": "6b18f4d019cfca951a41b693",
+    "showInMenu": true,
+    "order": 3,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.995Z",
+    "updatedAt": "2026-12-09T06:27:28.995Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d119cfca951a41b698",
+    "name": {
+      "en": "Banking & Finance",
+      "ml": "ബാങ്കിംഗ് & ഫിനാൻസ്"
+    },
+    "slug": "banking-finance",
+    "category": "6b18f4d019cfca951a41b693",
+    "showInMenu": true,
+    "order": 4,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:29.137Z",
+    "updatedAt": "2026-12-09T06:27:29.137Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d119cfca951a41b699",
+    "name": {
+      "en": "Real Estate",
+      "ml": "റിയൽ എസ്റ്റേറ്റ്"
+    },
+    "slug": "real-estate",
+    "category": "6b18f4d019cfca951a41b693",
+    "showInMenu": true,
+    "order": 5,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:29.271Z",
+    "updatedAt": "2026-12-09T06:27:29.271Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d119cfca951a41b69a",
+    "name": {
+      "en": "Agriculture",
+      "ml": "കൃഷി"
+    },
+    "slug": "agriculture",
+    "category": "6b18f4d019cfca951a41b693",
+    "showInMenu": true,
+    "order": 6,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:29.408Z",
+    "updatedAt": "2026-12-09T06:27:29.408Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d119cfca951a41b69b",
+    "name": {
+      "en": "Personal Finance",
+      "ml": "വ്യക്തിഗത ധനകാര്യം"
+    },
+    "slug": "personal-finance",
+    "category": "6b18f4d019cfca951a41b693",
+    "showInMenu": true,
+    "order": 7,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:29.545Z",
+    "updatedAt": "2026-12-09T06:27:29.545Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d119cfca951a41b69d",
+    "name": {
+      "en": "Movie News",
+      "ml": "സിനിമാ വാർത്തകൾ"
+    },
+    "slug": "movie-news",
+    "category": "6b18f4d119cfca951a41b69c",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:29.773Z",
+    "updatedAt": "2026-12-09T06:27:29.773Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d119cfca951a41b69e",
+    "name": {
+      "en": "Interviews",
+      "ml": "അഭിമുഖങ്ങൾ"
+    },
+    "slug": "interviews",
+    "category": "6b18f4d119cfca951a41b69c",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:29.905Z",
+    "updatedAt": "2026-12-09T06:27:29.905Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d219cfca951a41b69f",
+    "name": {
+      "en": "OTT",
+      "ml": "ഒ.ടി.ടി"
+    },
+    "slug": "ott",
+    "category": "6b18f4d119cfca951a41b69c",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:30.042Z",
+    "updatedAt": "2026-12-09T06:27:30.042Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d219cfca951a41b6a0",
+    "name": {
+      "en": "Television",
+      "ml": "ടെലിവിഷൻ"
+    },
+    "slug": "television",
+    "category": "6b18f4d119cfca951a41b69c",
+    "showInMenu": true,
+    "order": 3,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:30.181Z",
+    "updatedAt": "2026-12-09T06:27:30.181Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d219cfca951a41b6a1",
+    "name": {
+      "en": "Reviews",
+      "ml": "നിരൂപണങ്ങൾ"
+    },
+    "slug": "reviews",
+    "category": "6b18f4d119cfca951a41b69c",
+    "showInMenu": true,
+    "order": 4,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:30.322Z",
+    "updatedAt": "2026-12-09T06:27:30.322Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d219cfca951a41b6a2",
+    "name": {
+      "en": "Box Office",
+      "ml": "ബോക്സ് ഓഫീസ്"
+    },
+    "slug": "box-office",
+    "category": "6b18f4d119cfca951a41b69c",
+    "showInMenu": true,
+    "order": 5,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:30.468Z",
+    "updatedAt": "2026-12-09T06:27:30.468Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d219cfca951a41b6a3",
+    "name": {
+      "en": "Music",
+      "ml": "സംഗീതം"
+    },
+    "slug": "music",
+    "category": "6b18f4d119cfca951a41b69c",
+    "showInMenu": true,
+    "order": 6,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:30.607Z",
+    "updatedAt": "2026-12-09T06:27:30.607Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d219cfca951a41b6a4",
+    "name": {
+      "en": "Celebrities",
+      "ml": "താരങ്ങൾ"
+    },
+    "slug": "celebrities",
+    "category": "6b18f4d119cfca951a41b69c",
+    "showInMenu": true,
+    "order": 7,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:30.741Z",
+    "updatedAt": "2026-12-09T06:27:30.741Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d219cfca951a41b6a5",
+    "name": {
+      "en": "Cricket",
+      "ml": "ക്രിക്കറ്റ്"
+    },
+    "slug": "cricket",
+    "category": "6b18e7e932c6bd465f61a5e3",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:30.923Z",
+    "updatedAt": "2026-12-09T06:27:30.923Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d319cfca951a41b6a6",
+    "name": {
+      "en": "Football",
+      "ml": "ഫുട്ബോൾ"
+    },
+    "slug": "football",
+    "category": "6b18e7e932c6bd465f61a5e3",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:31.064Z",
+    "updatedAt": "2026-12-09T06:27:31.064Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d319cfca951a41b6a7",
+    "name": {
+      "en": "Olympics",
+      "ml": "ഒളിമ്പിക്സ്"
+    },
+    "slug": "olympics",
+    "category": "6b18e7e932c6bd465f61a5e3",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:31.220Z",
+    "updatedAt": "2026-12-09T06:27:31.220Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d319cfca951a41b6a8",
+    "name": {
+      "en": "Tennis",
+      "ml": "ടെന്നീസ്"
+    },
+    "slug": "tennis",
+    "category": "6b18e7e932c6bd465f61a5e3",
+    "showInMenu": true,
+    "order": 3,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:31.371Z",
+    "updatedAt": "2026-12-09T06:27:31.371Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d319cfca951a41b6a9",
+    "name": {
+      "en": "Other Sports",
+      "ml": "മറ്റ് കായിക ഇനങ്ങൾ"
+    },
+    "slug": "other-sports",
+    "category": "6b18e7e932c6bd465f61a5e3",
+    "showInMenu": true,
+    "order": 4,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:31.538Z",
+    "updatedAt": "2026-12-09T06:27:31.538Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d319cfca951a41b6ac",
+    "name": {
+      "en": "Fashion",
+      "ml": "ഫാഷൻ"
+    },
+    "slug": "fashion",
+    "category": "6b18f4d319cfca951a41b6ab",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:31.880Z",
+    "updatedAt": "2026-12-09T06:27:31.880Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d419cfca951a41b6ad",
+    "name": {
+      "en": "Relationships",
+      "ml": "ബന്ധങ്ങൾ"
+    },
+    "slug": "relationships",
+    "category": "6b18f4d319cfca951a41b6ab",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:32.017Z",
+    "updatedAt": "2026-12-09T06:27:32.017Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d419cfca951a41b6ae",
+    "name": {
+      "en": "Home & Garden",
+      "ml": "വീടും പൂന്തോട്ടവും"
+    },
+    "slug": "home-garden",
+    "category": "6b18f4d319cfca951a41b6ab",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:32.172Z",
+    "updatedAt": "2026-12-09T06:27:32.172Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d419cfca951a41b6af",
+    "name": {
+      "en": "Wellness",
+      "ml": "ആരോഗ്യവും ക്ഷേമവും"
+    },
+    "slug": "wellness",
+    "category": "6b18f4d319cfca951a41b6ab",
+    "showInMenu": true,
+    "order": 3,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:32.323Z",
+    "updatedAt": "2026-12-09T06:27:32.323Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d519cfca951a41b6b1",
+    "name": {
+      "en": "Fitness",
+      "ml": "ഫിറ്റ്നസ്"
+    },
+    "slug": "fitness",
+    "category": "6b18f4d519cfca951a41b6b0",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:33.124Z",
+    "updatedAt": "2026-12-09T06:27:33.124Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d519cfca951a41b6b2",
+    "name": {
+      "en": "Diet & Nutrition",
+      "ml": "ഭക്ഷണവും പോഷകാഹാരവും"
+    },
+    "slug": "diet-nutrition",
+    "category": "6b18f4d519cfca951a41b6b0",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:33.273Z",
+    "updatedAt": "2026-12-09T06:27:33.273Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d519cfca951a41b6b3",
+    "name": {
+      "en": "Mental Health",
+      "ml": "മാനസികാരോഗ്യം"
+    },
+    "slug": "mental-health",
+    "category": "6b18f4d519cfca951a41b6b0",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:33.435Z",
+    "updatedAt": "2026-12-09T06:27:33.435Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d519cfca951a41b6b6",
+    "name": {
+      "en": "Gadgets",
+      "ml": "ഗാഡ്‌ജെറ്റുകൾ"
+    },
+    "slug": "gadgets",
+    "category": "6b18f4d519cfca951a41b6b5",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:33.739Z",
+    "updatedAt": "2026-12-09T06:27:33.739Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d519cfca951a41b6b7",
+    "name": {
+      "en": "Mobiles",
+      "ml": "മൊബൈലുകൾ"
+    },
+    "slug": "mobiles",
+    "category": "6b18f4d519cfca951a41b6b5",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:33.872Z",
+    "updatedAt": "2026-12-09T06:27:33.872Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6b8",
+    "name": {
+      "en": "AI",
+      "ml": "എ.ഐ"
+    },
+    "slug": "ai",
+    "category": "6b18f4d519cfca951a41b6b5",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.004Z",
+    "updatedAt": "2026-12-09T06:27:34.004Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6b9",
+    "name": {
+      "en": "Apps",
+      "ml": "ആപ്പുകൾ"
+    },
+    "slug": "apps",
+    "category": "6b18f4d519cfca951a41b6b5",
+    "showInMenu": true,
+    "order": 3,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.134Z",
+    "updatedAt": "2026-12-09T06:27:34.134Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6bc",
+    "name": {
+      "en": "Destinations",
+      "ml": "യാത്രാ കേന്ദ്രങ്ങൾ"
+    },
+    "slug": "destinations",
+    "category": "6b18f4d619cfca951a41b6bb",
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.450Z",
+    "updatedAt": "2026-12-09T06:27:34.450Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6bd",
+    "name": {
+      "en": "Tourism",
+      "ml": "ടൂറിസം"
+    },
+    "slug": "tourism",
+    "category": "6b18f4d619cfca951a41b6bb",
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.590Z",
+    "updatedAt": "2026-12-09T06:27:34.590Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6be",
+    "name": {
+      "en": "Travel Tips",
+      "ml": "യാത്രാ നിർദ്ദേശങ്ങൾ"
+    },
+    "slug": "travel-tips",
+    "category": "6b18f4d619cfca951a41b6bb",
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.722Z",
+    "updatedAt": "2026-12-09T06:27:34.722Z",
+    "__v": 0
+  }
+]

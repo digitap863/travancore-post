@@ -1,8 +1,6 @@
-import type { BilingualText } from "./common";
-
 export interface Subcategory {
   id: string;
-  name: BilingualText;
+  name: string;
   slug: string;
   category: string;
   isQuickLink: boolean;
@@ -14,7 +12,7 @@ export interface Subcategory {
 
 export interface Category {
   id: string;
-  name: BilingualText;
+  name: string;
   slug: string;
   subcategories: Subcategory[];
   showInMenu: boolean;

@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import type { PublicArticleCard } from "@/services/client/article.service";
-import type { ArticleLanguage } from "@/types/article";
 import { api } from "@/lib/api";
 
 interface PublicArticlesApiResponse {
@@ -11,28 +10,21 @@ interface PublicArticlesApiResponse {
 }
 
 interface PublicArticleStoreState {
-  lang: ArticleLanguage;
   articlesByCategory: Record<string, PublicArticleCard[]>;
   loadingByCategory: Record<string, boolean>;
-  setLang: (lang: ArticleLanguage) => void;
   fetchByCategory: (params: {
-    lang?: ArticleLanguage;
     category?: string;
     limit?: number;
   }) => Promise<PublicArticleCard[]>;
 }
 
 export const usePublicArticleStore = create<PublicArticleStoreState>(
-  (set, get) => ({
-    lang: "ml",
+  (set) => ({
     articlesByCategory: {},
     loadingByCategory: {},
 
-    setLang: (lang) => set({ lang }),
-
-    fetchByCategory: async ({ lang, category = "all", limit = 10 }) => {
-      const targetLang = lang ?? get().lang;
-      const cacheKey = `${targetLang}:${category}`;
+    fetchByCategory: async ({ category = "all", limit = 10 }) => {
+      const cacheKey = category;
 
       set((state) => ({
         loadingByCategory: { ...state.loadingByCategory, [cacheKey]: true },
@@ -41,7 +33,6 @@ export const usePublicArticleStore = create<PublicArticleStoreState>(
       try {
         const { data } = await api.get<PublicArticlesApiResponse>("/articles", {
           params: {
-            lang: targetLang,
             limit,
             ...(category !== "all" ? { category } : {}),
           },
@@ -58,7 +49,6 @@ export const usePublicArticleStore = create<PublicArticleStoreState>(
                 category: item.category,
                 subcategory: item.subcategory ?? null,
                 publishedAt: item.publishedAt,
-                language: item.language,
               }))
             : [];
 

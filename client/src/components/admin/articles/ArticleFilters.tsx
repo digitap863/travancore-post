@@ -3,7 +3,6 @@
 import { FiSearch } from "react-icons/fi";
 import type {
   AdminUser,
-  ArticleLanguage,
   ArticleStatus,
   Category,
 } from "@/types/api";
@@ -20,7 +19,6 @@ const STATUS_OPTIONS: { value: "" | ArticleStatus; label: string }[] = [
 interface ArticleFiltersProps {
   search: string;
   statusFilter: "" | ArticleStatus;
-  languageFilter: "" | ArticleLanguage;
   categoryFilter: string;
   authorFilter: string;
   categories: Category[];
@@ -28,7 +26,6 @@ interface ArticleFiltersProps {
   isAdmin: boolean;
   onSearchChange: (value: string) => void;
   onStatusChange: (value: "" | ArticleStatus) => void;
-  onLanguageChange: (value: "" | ArticleLanguage) => void;
   onCategoryChange: (value: string) => void;
   onAuthorChange: (value: string) => void;
 }
@@ -36,7 +33,6 @@ interface ArticleFiltersProps {
 export function ArticleFilters({
   search,
   statusFilter,
-  languageFilter,
   categoryFilter,
   authorFilter,
   categories,
@@ -44,12 +40,11 @@ export function ArticleFilters({
   isAdmin,
   onSearchChange,
   onStatusChange,
-  onLanguageChange,
   onCategoryChange,
   onAuthorChange,
 }: ArticleFiltersProps) {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div className="relative lg:col-span-2">
         <FiSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
         <input
@@ -76,19 +71,6 @@ export function ArticleFilters({
       </select>
 
       <select
-        aria-label="Filter by language"
-        value={languageFilter}
-        onChange={(e) =>
-          onLanguageChange(e.target.value as "" | ArticleLanguage)
-        }
-        className="h-10 rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none focus:border-[#14306E]"
-      >
-        <option value="">All languages</option>
-        <option value="en">English (EN)</option>
-        <option value="ml">Malayalam (ML)</option>
-      </select>
-
-      <select
         aria-label="Filter by category"
         value={categoryFilter}
         onChange={(e) => onCategoryChange(e.target.value)}
@@ -97,7 +79,7 @@ export function ArticleFilters({
         <option value="">All categories</option>
         {categories.map((cat) => (
           <option key={cat.id} value={cat.id}>
-            {cat.name.en}
+            {cat.name}
           </option>
         ))}
       </select>

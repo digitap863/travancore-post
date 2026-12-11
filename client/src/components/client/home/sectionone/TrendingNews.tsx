@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiTrendingUp, FiArrowRight } from "react-icons/fi";
-import { NewsItem } from "@/lib/newsData";
+import { type NewsItem } from "@/types/home";
 
 interface TrendingNewsProps {
   items: NewsItem[];

@@ -1,7 +1,6 @@
 import mongoose, { Schema, type Document, type Types } from "mongoose";
 
 export type AdStatus = "draft" | "active" | "paused" | "ended";
-export type AdLanguage = "en" | "ml";
 
 export interface IAdCreative {
   url: string;
@@ -14,7 +13,6 @@ export interface IAdCreative {
 export interface IAdTargeting {
   layouts: string[];
   categories: Types.ObjectId[];
-  languages: AdLanguage[];
 }
 
 export interface IAd extends Document {
@@ -51,10 +49,6 @@ const adTargetingSchema = new Schema<IAdTargeting>(
     layouts: { type: [String], default: [] },
     categories: {
       type: [{ type: Schema.Types.ObjectId, ref: "Category" }],
-      default: [],
-    },
-    languages: {
-      type: [{ type: String, enum: ["en", "ml"] }],
       default: [],
     },
   },
@@ -95,7 +89,7 @@ const adSchema = new Schema<IAd>(
     },
     targeting: {
       type: adTargetingSchema,
-      default: () => ({ layouts: [], categories: [], languages: [] }),
+      default: () => ({ layouts: [], categories: [] }),
     },
     startDate: {
       type: Date,

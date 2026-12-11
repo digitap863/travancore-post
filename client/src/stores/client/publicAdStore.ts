@@ -3,7 +3,6 @@ import {
   fetchPublicPageAds,
   type PublicPageSlotsMap,
 } from "@/services/client/ad.service";
-import type { ArticleLanguage } from "@/types/article";
 
 interface PublicAdStoreState {
   slots: PublicPageSlotsMap;
@@ -12,7 +11,6 @@ interface PublicAdStoreState {
   activeKey: string | null;
   fetchPageAds: (params: {
     layout: string;
-    lang: ArticleLanguage;
     category?: string;
     force?: boolean;
   }) => Promise<void>;
@@ -24,15 +22,15 @@ export const usePublicAdStore = create<PublicAdStoreState>((set, get) => ({
   failed: false,
   activeKey: null,
 
-  fetchPageAds: async ({ layout, lang, category, force = false }) => {
-    const key = `${layout}:${lang}:${category ?? ""}`;
+  fetchPageAds: async ({ layout, category, force = false }) => {
+    const key = `${layout}:${category ?? ""}`;
     if (!force && get().activeKey === key && !get().loading) {
       return;
     }
 
     set({ loading: true, failed: false, activeKey: key });
     try {
-      const nextSlots = await fetchPublicPageAds({ layout, lang, category });
+      const nextSlots = await fetchPublicPageAds({ layout, category });
       set({
         slots: nextSlots,
         loading: false,

@@ -1,6 +1,6 @@
 import type mongoose from "mongoose";
 import { getAdFormatSpec } from "../../constants/adFormats.js";
-import { Ad, type AdLanguage, type IAd } from "../../models/Ad.js";
+import { Ad, type IAd } from "../../models/Ad.js";
 import { Category } from "../../models/Category.js";
 import { Slot } from "../../models/Slot.js";
 import { AppError } from "../../utils/AppError.js";
@@ -28,7 +28,6 @@ function pickWeightedAd(ads: IAd[]): IAd | null {
 export async function getPageAds(query: {
   layout: string;
   category?: string;
-  lang: AdLanguage;
 }) {
   const layout = query.layout.trim().toLowerCase();
 
@@ -106,13 +105,6 @@ export async function getPageAds(query: {
       if (
         ad.targeting.layouts.length > 0 &&
         !ad.targeting.layouts.includes(layout)
-      ) {
-        return false;
-      }
-
-      if (
-        ad.targeting.languages.length > 0 &&
-        !ad.targeting.languages.includes(query.lang)
       ) {
         return false;
       }

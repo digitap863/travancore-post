@@ -1,16 +1,14 @@
 "use client";
 
-import type { AdLayoutSummary, ArticleLanguage, Category } from "@/types/api";
+import type { AdLayoutSummary, Category } from "@/types/api";
 
 interface AdTargetingSectionProps {
   allLayouts: AdLayoutSummary[];
   allCategories: Category[];
   targetLayouts: string[];
   targetCategories: string[];
-  targetLanguages: ArticleLanguage[];
   onToggleLayout: (layout: string) => void;
   onToggleCategory: (categoryId: string) => void;
-  onToggleLanguage: (language: ArticleLanguage) => void;
 }
 
 export function AdTargetingSection({
@@ -18,10 +16,8 @@ export function AdTargetingSection({
   allCategories,
   targetLayouts,
   targetCategories,
-  targetLanguages,
   onToggleLayout,
   onToggleCategory,
-  onToggleLanguage,
 }: AdTargetingSectionProps) {
   return (
     <section className="space-y-4 rounded-lg border border-[#E5E7EB] bg-white p-5">
@@ -79,48 +75,15 @@ export function AdTargetingSection({
                     onChange={() => onToggleCategory(cat.id)}
                     className="h-3.5 w-3.5 accent-[#14306E]"
                   />
-                  <span>{cat.name.en}</span>
+                  <span>{cat.name}</span>
                 </label>
                 {cat.subcategories?.length > 0 && (
                   <div className="pl-6 text-[11.5px] text-[#6B7280]">
                     Subcategories:{" "}
-                    {cat.subcategories.map((s) => s.name.en).join(", ")}
+                    {cat.subcategories.map((s) => s.name).join(", ")}
                   </div>
                 )}
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Languages */}
-      <div>
-        <p className="mb-2 text-[13px] font-medium text-[#374151]">Languages</p>
-        <div className="flex gap-3">
-          {(
-            [
-              { value: "en", label: "English" },
-              { value: "ml", label: "Malayalam" },
-            ] as const
-          ).map((langOpt) => {
-            const checked = targetLanguages.includes(langOpt.value);
-            return (
-              <label
-                key={langOpt.value}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-[13px] font-medium ${
-                  checked
-                    ? "border-[#14306E] bg-[#14306E]/10 text-[#14306E]"
-                    : "border-[#D1D5DB] bg-white text-[#374151]"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => onToggleLanguage(langOpt.value)}
-                  className="h-3.5 w-3.5 accent-[#14306E]"
-                />
-                {langOpt.label}
-              </label>
             );
           })}
         </div>

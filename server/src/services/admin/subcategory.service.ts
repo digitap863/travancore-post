@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
 import { Article } from "../../models/Article.js";
-import { Category, type IBilingualText } from "../../models/Category.js";
+import { Category } from "../../models/Category.js";
 import { Subcategory, type ISubcategory } from "../../models/Subcategory.js";
 import { AppError } from "../../utils/AppError.js";
 
 export interface SubcategoryDTO {
   id: string;
-  name: IBilingualText;
+  name: string;
   slug: string;
   category: string;
   isQuickLink: boolean;
@@ -25,7 +25,7 @@ export interface ListSubcategoriesQuery {
 }
 
 export interface CreateSubcategoryInput {
-  name: IBilingualText;
+  name: string;
   slug: string;
   category: string;
   isQuickLink: boolean;
@@ -34,7 +34,7 @@ export interface CreateSubcategoryInput {
 }
 
 export interface UpdateSubcategoryInput {
-  name?: IBilingualText | undefined;
+  name?: string | undefined;
   slug?: string | undefined;
   category?: string | undefined;
   isQuickLink?: boolean | undefined;
@@ -50,7 +50,7 @@ export interface ReorderSubcategoryItem {
 export function toSubcategoryDTO(sub: ISubcategory): SubcategoryDTO {
   return {
     id: sub._id.toString(),
-    name: { en: sub.name.en, ml: sub.name.ml },
+    name: sub.name,
     slug: sub.slug,
     category: sub.category.toString(),
     isQuickLink: sub.isQuickLink,
@@ -93,11 +93,7 @@ export async function listSubcategories(query: ListSubcategoriesQuery) {
   if (query.search) {
     const escaped = query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const regex = new RegExp(escaped, "i");
-    filter.$or = [
-      { "name.en": regex },
-      { "name.ml": regex },
-      { slug: regex },
-    ];
+    filter.$or = [{ name: regex }, { slug: regex }];
   }
 
   const skip = (query.page - 1) * query.limit;
@@ -151,7 +147,7 @@ export async function createSubcategory(
   }
 
   const subcategory = await Subcategory.create({
-    name: { en: input.name.en.trim(), ml: input.name.ml.trim() },
+    name: input.name.trim(),
     slug: normalizedSlug,
     category: categoryObjectId,
     isQuickLink: input.isQuickLink,
@@ -212,7 +208,7 @@ export async function updateSubcategory(
   subcategory.slug = nextSlug;
 
   if (input.name !== undefined) {
-    subcategory.name = { en: input.name.en.trim(), ml: input.name.ml.trim() };
+    subcategory.name = input.name.trim();
   }
   if (input.isQuickLink !== undefined) {
     subcategory.isQuickLink = input.isQuickLink;

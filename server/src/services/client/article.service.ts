@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { Article, type ArticleLanguage } from "../../models/Article.js";
+import { Article } from "../../models/Article.js";
 import { ArticleDailyView } from "../../models/ArticleDailyView.js";
 import { Category } from "../../models/Category.js";
 import { Subcategory } from "../../models/Subcategory.js";
@@ -8,7 +8,7 @@ import { AppError } from "../../utils/AppError.js";
 import { daysAgoIST, todayIST } from "../../utils/date.js";
 
 const CARD_SELECT_FIELDS =
-  "language slug title summary coverImage category subcategory tags author publishedAt viewCount";
+  "slug title summary coverImage category subcategory tags author publishedAt viewCount";
 
 // In-memory TTL map for single-instance view deduplication (1 view per IP + article per 30 min).
 // In a multi-instance deployment, replace with a shared store such as Redis.
@@ -29,7 +29,6 @@ function escapeRegex(value: string): string {
 }
 
 export interface ListPublicArticlesQuery {
-  lang?: ArticleLanguage;
   category?: string;
   subcategory?: string;
   tag?: string;
@@ -50,10 +49,6 @@ export async function listPublicArticles(query: ListPublicArticlesQuery) {
     status: "published",
     publishedAt: { $lte: new Date() },
   };
-
-  if (query.lang) {
-    filter.language = query.lang;
-  }
 
   const emptyResult = {
     items: [],
@@ -130,19 +125,15 @@ export async function listPublicArticles(query: ListPublicArticlesQuery) {
   };
 }
 
-export async function getPublicArticleBySlug(
-  slug: string,
-  lang: ArticleLanguage,
-) {
+export async function getPublicArticleBySlug(slug: string) {
   const now = new Date();
   const article = await Article.findOne({
     slug: slug.trim().toLowerCase(),
-    language: lang,
     status: "published",
     publishedAt: { $lte: now },
   })
     .select(
-      "translationGroupId language slug title summary body bodyHtml coverImage category subcategory tags author seo publishedAt viewCount",
+      "slug title summary body bodyHtml coverImage category subcategory tags author seo publishedAt viewCount",
     )
     .populate("category", "name slug")
     .populate("subcategory", "name slug")
@@ -153,21 +144,8 @@ export async function getPublicArticleBySlug(
     throw new AppError("Article not found", 404, "NOT_FOUND");
   }
 
-  const publishedTranslations = await Article.find({
-    translationGroupId: article.translationGroupId,
-    _id: { $ne: article._id },
-    status: "published",
-    publishedAt: { $lte: now },
-  })
-    .select("language slug")
-    .sort({ language: 1 });
-
-    return {
+  return {
     article,
-    translations: publishedTranslations.map((t) => ({
-      language: t.language,
-      slug: t.slug,
-    })),
   };
 }
 
@@ -217,7 +195,6 @@ export async function recordArticleView(
 }
 
 export async function getTrendingArticles(params: {
-  lang: ArticleLanguage;
   limit: number;
   days: number;
 }) {
@@ -245,7 +222,6 @@ export async function getTrendingArticles(params: {
     candidateIds.length > 0
       ? await Article.find({
           _id: { $in: candidateIds },
-          language: params.lang,
           status: "published",
           publishedAt: { $lte: now },
         })
@@ -276,7 +252,6 @@ export async function getTrendingArticles(params: {
     const remaining = params.limit - withViews.length;
     const backfill = await Article.find({
       _id: { $nin: existingIds },
-      language: params.lang,
       status: "published",
       publishedAt: { $lte: now },
     })
@@ -299,7 +274,6 @@ export async function getTrendingArticles(params: {
 
 export async function searchPublicArticles(query: {
   q: string;
-  lang?: ArticleLanguage;
   category?: string;
   page: number;
   limit: number;
@@ -309,10 +283,6 @@ export async function searchPublicArticles(query: {
     status: "published",
     publishedAt: { $lte: now },
   };
-
-  if (query.lang) {
-    baseFilter.language = query.lang;
-  }
 
   if (query.category) {
     const categoryDoc = await Category.findOne({

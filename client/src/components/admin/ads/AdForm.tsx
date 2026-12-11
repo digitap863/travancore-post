@@ -32,7 +32,6 @@ import type {
   Ad,
   AdLayoutSummary,
   AdSlot,
-  ArticleLanguage,
   Category,
   MediaImage,
 } from "@/types/api";
@@ -79,7 +78,6 @@ export function AdForm({ adId }: AdFormProps) {
 
   const [targetLayouts, setTargetLayouts] = useState<string[]>([]);
   const [targetCategories, setTargetCategories] = useState<string[]>([]);
-  const [targetLanguages, setTargetLanguages] = useState<ArticleLanguage[]>([]);
 
   const [startDateInput, setStartDateInput] = useState(() =>
     toKolkataDateTimeInput(new Date()),
@@ -106,7 +104,6 @@ export function AdForm({ adId }: AdFormProps) {
         typeof c === "string" ? c : c._id,
       ),
     );
-    setTargetLanguages(ad.targeting.languages ?? []);
     setWeight(ad.weight ?? 1);
 
     if (isDuplicate) {
@@ -251,7 +248,6 @@ export function AdForm({ adId }: AdFormProps) {
         targeting: {
           layouts: targetLayouts,
           categories: targetCategories,
-          languages: targetLanguages,
         },
         startDate: startIso,
         endDate: endIso,
@@ -613,15 +609,11 @@ export function AdForm({ adId }: AdFormProps) {
             allCategories={allCategories}
             targetLayouts={targetLayouts}
             targetCategories={targetCategories}
-            targetLanguages={targetLanguages}
             onToggleLayout={(layout) =>
               toggleItem(targetLayouts, layout, setTargetLayouts)
             }
             onToggleCategory={(categoryId) =>
               toggleItem(targetCategories, categoryId, setTargetCategories)
-            }
-            onToggleLanguage={(lang) =>
-              toggleItem(targetLanguages, lang, setTargetLanguages)
             }
           />
 
@@ -686,7 +678,6 @@ export function AdForm({ adId }: AdFormProps) {
             targetLayouts={targetLayouts}
             targetCategories={targetCategories}
             allCategories={allCategories}
-            targetLanguages={targetLanguages}
             startDateInput={startDateInput}
             endDateInput={endDateInput}
           />

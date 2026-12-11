@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ImageGridItem } from "@/lib/imageGridData";
+import { type ImageGridItem } from "@/types/home";
 
 interface NewsImageGridProps {
   title: string; // section heading, e.g. "Business News"

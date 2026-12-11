@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
-import { PodcastItem } from "@/lib/podcastData";
+import type { PodcastItem } from "@/types/home";
 
 interface PodcastGridProps {
   title: string;            // e.g. "Podcasts"
-  featured: PodcastItem;
+  featured: PodcastItem | null;
   items: PodcastItem[];     // 4 items fill the 2x2 grid
   viewAllHref?: string;
 }
@@ -27,10 +27,10 @@ function Meta({ duration, author, light = false }: { duration: string; author: s
 }
 
 export default function PodcastGrid({ title, featured, items, viewAllHref = "#" }: PodcastGridProps) {
-  const featuredHref = `/podcasts/${featured.slug || featured.id}`;
+  if (!featured && items.length === 0) return null;
+  const featuredHref = featured ? `/podcasts/${featured.slug || featured.id}` : viewAllHref;
 
   return (
-    /* TODO: needs server endpoint */
     <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-6 sm:py-8">
         {/* Heading row + divider */}
@@ -51,27 +51,33 @@ export default function PodcastGrid({ title, featured, items, viewAllHref = "#" 
 
         <div className="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6 lg:gap-[24px] mt-6">
           {/* Featured card */}
-          <Link
-            href={featuredHref}
-            className="relative block w-full aspect-[380/374] lg:aspect-auto lg:h-full overflow-hidden rounded-[4px] bg-neutral-800"
-          >
-            <Image
-              src={featured.image}
-              alt={featured.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 380px"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 px-[14px] pb-[24px]">
-              <h3 className="font-malayalam text-white font-medium text-[14px] leading-[20px] line-clamp-3">
-                {featured.title}
-              </h3>
-              <div className="mt-[14px]">
-                <Meta duration={featured.duration} author={featured.author} light />
+          {featured && (
+            <Link
+              href={featuredHref}
+              className="relative block w-full aspect-[380/374] lg:aspect-auto lg:h-full overflow-hidden rounded-[4px] bg-neutral-800"
+            >
+              {featured.image ? (
+                <Image
+                  src={featured.image}
+                  alt={featured.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 380px"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="h-full w-full bg-neutral-800" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 px-[14px] pb-[24px]">
+                <h3 className="font-malayalam text-white font-medium text-[14px] leading-[20px] line-clamp-3">
+                  {featured.title}
+                </h3>
+                <div className="mt-[14px]">
+                  <Meta duration={featured.duration} author={featured.author} light />
+                </div>
               </div>
-            </div>
-          </Link>
+            </Link>
+          )}
 
           {/* 2 x 2 list */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 lg:gap-x-[24px] gap-y-6 content-start">

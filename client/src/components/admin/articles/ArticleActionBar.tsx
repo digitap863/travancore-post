@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { FiArrowLeft, FiRotateCcw, FiSave, FiSend } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
-import { LanguageBadge } from "@/components/ui/LanguageBadge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import type { ArticleLanguage, ArticleStatus } from "@/types/api";
+import type { ArticleStatus } from "@/types/api";
 
 export type ArticleWorkflowDialogType =
   | "submit"
@@ -21,7 +20,6 @@ interface ArticleActionBarProps {
   isAdmin: boolean;
   isReadOnly: boolean;
   status: ArticleStatus;
-  language: ArticleLanguage;
   lastSavedAt: string | null;
   saving: boolean;
   workflowBusy: boolean;
@@ -34,7 +32,6 @@ export function ArticleActionBar({
   isAdmin,
   isReadOnly,
   status,
-  language,
   lastSavedAt,
   saving,
   workflowBusy,
@@ -56,7 +53,6 @@ export function ArticleActionBar({
           {isEditMode ? "Edit article" : "New article"}
         </h2>
         <StatusBadge status={status} />
-        <LanguageBadge language={language} />
         {lastSavedAt && (
           <span className="text-[12px] text-[#6B7280]">
             Saved at {lastSavedAt}

@@ -12,7 +12,6 @@ export async function getPublicPageAdsHandler(
     const data = await clientAdService.getPageAds({
       layout: parsed.layout,
       ...(parsed.category ? { category: parsed.category } : {}),
-      lang: parsed.lang,
     });
 
     res.setHeader("Cache-Control", "no-store");

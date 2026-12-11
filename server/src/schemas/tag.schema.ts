@@ -10,8 +10,8 @@ export function normalizeTagName(value: string): string {
 /**
  * Generates a URL-safe lowercase slug from an English tag name.
  */
-export function generateTagSlug(englishName: string): string {
-  return normalizeTagName(englishName)
+export function generateTagSlug(name: string): string {
+  return normalizeTagName(name)
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
@@ -19,24 +19,14 @@ export function generateTagSlug(englishName: string): string {
     .replace(/^-|-$/g, "");
 }
 
-const tagNameEnSchema = z
+const tagNameSchema = z
   .string()
   .transform(normalizeTagName)
   .pipe(
     z
       .string()
-      .min(1, "English name cannot be empty")
-      .max(50, "English name must be 50 characters or fewer"),
-  );
-
-const tagNameMlSchema = z
-  .string()
-  .transform(normalizeTagName)
-  .pipe(
-    z
-      .string()
-      .min(1, "Malayalam name cannot be empty")
-      .max(50, "Malayalam name must be 50 characters or fewer"),
+      .min(1, "Tag name cannot be empty")
+      .max(50, "Tag name must be 50 characters or fewer"),
   );
 
 const slugSchema = z
@@ -51,24 +41,13 @@ const slugSchema = z
   );
 
 export const createTagSchema = z.object({
-  name: z
-    .object({
-      en: tagNameEnSchema,
-      ml: tagNameMlSchema.optional(),
-    })
-    .refine((n) => generateTagSlug(n.en).length > 0, {
-      message: "English name must contain letters or numbers to generate a slug",
-      path: ["en"],
-    }),
+  name: tagNameSchema.refine((n) => generateTagSlug(n).length > 0, {
+    message: "Tag name must contain letters or numbers to generate a slug",
+  }),
 });
 
 export const updateTagSchema = z.object({
-  name: z
-    .object({
-      en: tagNameEnSchema.optional(),
-      ml: tagNameMlSchema.optional(),
-    })
-    .optional(),
+  name: tagNameSchema.optional(),
   slug: slugSchema.optional(),
   isActive: z.boolean().optional(),
 });

@@ -63,17 +63,15 @@ export function CategoriesManager() {
       if (statusFilter === "active" && !cat.isActive) return false;
       if (statusFilter === "inactive" && cat.isActive) return false;
       if (q) {
-        const matchesEn = cat.name.en.toLowerCase().includes(q);
-        const matchesMl = cat.name.ml.toLowerCase().includes(q);
+        const matchesName = cat.name.toLowerCase().includes(q);
         const matchesSlug = cat.slug.toLowerCase().includes(q);
         const subs = subcategoriesByCategory[cat.id] ?? cat.subcategories ?? [];
         const matchesSub = subs.some(
           (s) =>
-            s.name.en.toLowerCase().includes(q) ||
-            s.name.ml.toLowerCase().includes(q) ||
+            s.name.toLowerCase().includes(q) ||
             s.slug.toLowerCase().includes(q),
         );
-        if (!matchesEn && !matchesMl && !matchesSlug && !matchesSub) {
+        if (!matchesName && !matchesSlug && !matchesSub) {
           return false;
         }
       }
@@ -261,7 +259,7 @@ export function CategoriesManager() {
             No categories yet
           </p>
           <p className="mt-1 text-[13.5px] text-[#6B7280]">
-            Create your first category to organize articles in English and Malayalam.
+            Create your first category to organize articles.
           </p>
           <Button
             leftIcon={<FiPlus className="h-4 w-4" />}
@@ -366,7 +364,7 @@ export function CategoriesManager() {
         title="Delete category"
         message={
           deletingCategory
-            ? `Are you sure you want to delete "${deletingCategory.name.en}"? This action cannot be undone.`
+            ? `Are you sure you want to delete "${deletingCategory.name}"? This action cannot be undone.`
             : ""
         }
         confirmLabel="Delete"
@@ -380,7 +378,7 @@ export function CategoriesManager() {
         title="Delete subcategory"
         message={
           deletingSubcategory
-            ? `Are you sure you want to delete "${deletingSubcategory.name.en}"? This action cannot be undone.`
+            ? `Are you sure you want to delete "${deletingSubcategory.name}"? This action cannot be undone.`
             : ""
         }
         confirmLabel="Delete"

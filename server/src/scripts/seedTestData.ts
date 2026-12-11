@@ -7,7 +7,7 @@ import { connectDatabase } from "../config/db.js";
 import { env } from "../config/env.js";
 import { getAdFormatSpec } from "../constants/adFormats.js";
 import { Ad } from "../models/Ad.js";
-import { Article, type ArticleLanguage, type ArticleStatus } from "../models/Article.js";
+import { Article, type ArticleStatus } from "../models/Article.js";
 import { Category } from "../models/Category.js";
 import { Slot, type ISlot } from "../models/Slot.js";
 import { Subcategory } from "../models/Subcategory.js";
@@ -366,23 +366,14 @@ function ensureMalayalamTitleLength(title: string): string {
   return trimmed.slice(0, 110);
 }
 
-function buildArticleBody(title: string, summary: string, lang: ArticleLanguage, withList: boolean) {
-  const headingText =
-    lang === "ml" ? "പ്രധാന വിവരങ്ങൾ" : "Key Highlights";
-  const paragraphs =
-    lang === "ml"
-      ? [
-          `${summary} പ്രാദേശിക തലത്തിൽ ബന്ധപ്പെട്ട ഉദ്യോഗസ്ഥരും ജനപ്രതിനിധികളും ചേർന്നാണ് പദ്ധതിയുടെ പ്രാഥമിക രൂപരേഖ തയ്യാറാക്കിയത്.`,
-          `${title} എന്ന വിഷയത്തിൽ പൊതുജനങ്ങളിൽ നിന്നും വിവിധ സംഘടനകളിൽ നിന്നും ലഭിച്ച നിർദ്ദേശങ്ങൾ കൂടി ഉൾപ്പെടുത്തിയാണ് അന്തിമ നടപടികൾ സ്വീകരിച്ചത്.`,
-          `വരും ആഴ്ചകളിൽ ഇതിന്റെ ആദ്യഘട്ട പുരോഗതി വിലയിരുത്തുന്നതിനായി പ്രത്യേക അവലോകന യോഗം ചേരും. സമയബന്ധിതമായി പ്രവൃത്തികൾ പൂർത്തിയാക്കാനാണ് തീരുമാനം.`,
-          `സാങ്കേതിക സൗകര്യങ്ങളും പ്രാദേശിക സഹകരണവും ഒരുമിപ്പിക്കുന്നതിലൂടെ സാധാരണക്കാർക്ക് നേരിട്ട് പ്രയോജനം ലഭിക്കുന്ന മാറ്റങ്ങളാണ് പ്രതീക്ഷിക്കുന്നത്.`,
-        ]
-      : [
-          `${summary} Local officials and community representatives worked together to finalize the initial implementation roadmap.`,
-          `Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for ${title}.`,
-          `A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track.`,
-          `By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements.`,
-        ];
+function buildArticleBody(title: string, summary: string, withList: boolean) {
+  const headingText = "പ്രധാന വിവരങ്ങൾ";
+  const paragraphs = [
+    `${summary} പ്രാദേശിക തലത്തിൽ ബന്ധപ്പെട്ട ഉദ്യോഗസ്ഥരും ജനപ്രതിനിധികളും ചേർന്നാണ് പദ്ധതിയുടെ പ്രാഥമിക രൂപരേഖ തയ്യാറാക്കിയത്.`,
+    `${title} എന്ന വിഷയത്തിൽ പൊതുജനങ്ങളിൽ നിന്നും വിവിധ സംഘടനകളിൽ നിന്നും ലഭിച്ച നിർദ്ദേശങ്ങൾ കൂടി ഉൾപ്പെടുത്തിയാണ് അന്തിമ നടപടികൾ സ്വീകരിച്ചത്.`,
+    `വരും ആഴ്ചകളിൽ ഇതിന്റെ ആദ്യഘട്ട പുരോഗതി വിലയിരുത്തുന്നതിനായി പ്രത്യേക അവലോകന യോഗം ചേരും. സമയബന്ധിതമായി പ്രവൃത്തികൾ പൂർത്തിയാക്കാനാണ് തീരുമാനം.`,
+    `സാങ്കേതിക സൗകര്യങ്ങളും പ്രാദേശിക സഹകരണവും ഒരുമിപ്പിക്കുന്നതിലൂടെ സാധാരണക്കാർക്ക് നേരിട്ട് പ്രയോജനം ലഭിക്കുന്ന മാറ്റങ്ങളാണ് പ്രതീക്ഷിക്കുന്നത്.`,
+  ];
 
   const content: Record<string, unknown>[] = [
     {
@@ -402,18 +393,11 @@ function buildArticleBody(title: string, summary: string, lang: ArticleLanguage,
 
   let listHtml = "";
   if (withList) {
-    const items =
-      lang === "ml"
-        ? [
-            "സമയബന്ധിതമായ നിർവ്വഹണവും ഗുണനിലവാര പരിശോധനയും",
-            "പ്രാദേശിക സമിതികളുടെ പങ്കാളിത്തവും സുതാര്യതയും",
-            "പൊതുജനങ്ങൾക്കായി പതിവ് പുരോഗതി റിപ്പോർട്ടുകൾ",
-          ]
-        : [
-            "Time-bound execution with quality checks",
-            "Transparent local committee participation",
-            "Regular public progress updates",
-          ];
+    const items = [
+      "സമയബന്ധിതമായ നിർവ്വഹണവും ഗുണനിലവാര പരിശോധനയും",
+      "പ്രാദേശിക സമിതികളുടെ പങ്കാളിത്തവും സുതാര്യതയും",
+      "പൊതുജനങ്ങൾക്കായി പതിവ് പുരോഗതി റിപ്പോർട്ടുകൾ",
+    ];
 
     content.push({
       type: "bulletList",
@@ -571,7 +555,7 @@ async function cleanSeedData(): Promise<void> {
   const seedUser = await User.findOne({ email: SEED_EDITOR_EMAIL }).select("_id email");
 
   const articleFilter = seedUser
-    ? { author: seedUser._id, slug: { $regex: /^seed-/ } }
+    ? { $or: [{ slug: { $regex: /^seed-/ } }, { author: seedUser._id }] }
     : { slug: { $regex: /^seed-/ } };
 
   const deletedArticles = await Article.deleteMany(articleFilter);
@@ -643,7 +627,7 @@ async function runSeed(): Promise<void> {
       categoryReport.push({ slug: cat.slug, status: "existing" });
     } else {
       const created = await Category.create({
-        name: { en: cat.en, ml: cat.ml },
+        name: cat.en,
         slug: cat.slug,
         layout: "category-default",
         showInMenu: true,
@@ -677,7 +661,7 @@ async function runSeed(): Promise<void> {
       { slug: t.slug },
       {
         $set: {
-          name: { en: t.en, ml: t.ml },
+          name: t.en,
           slug: t.slug,
           isActive: true,
         },
@@ -714,9 +698,8 @@ async function runSeed(): Promise<void> {
     scheduled: 0,
     archived: 0,
   };
-  const articleCountsByLang: Record<ArticleLanguage, number> = { ml: 0, en: 0 };
 
-  // Spread 34 published ML articles across last 72h:
+  // Spread 34 published articles across last 72h:
   // first 4 within last hour (12m..52m), next 6 within 6h (1.5h..5.5h), rest 7h..70h
   const computePublishedAt = (idx: number): Date => {
     if (idx < 4) {
@@ -737,13 +720,8 @@ async function runSeed(): Promise<void> {
     const subcats = subcatByCatId.get(catId.toString()) ?? [];
     const subcategoryId = subcats.length > 0 && i % 3 === 0 ? subcats[i % subcats.length] : undefined;
 
-    const existingMl = await Article.findOne({ language: "ml", slug: spec.slug }).select(
-      "translationGroupId",
-    );
-    const translationGroupId = existingMl?.translationGroupId ?? new Types.ObjectId();
-
     const mlTitle = ensureMalayalamTitleLength(spec.mlTitle);
-    const { body, bodyHtml } = buildArticleBody(mlTitle, spec.mlSummary, "ml", i % 2 === 0);
+    const { body, bodyHtml } = buildArticleBody(mlTitle, spec.mlSummary, i % 2 === 0);
 
     const tagSlice = [
       tagIds[i % tagIds.length]!,
@@ -758,11 +736,9 @@ async function runSeed(): Promise<void> {
     const coverImage = spec.noCover ? undefined : coverPool[i % coverPool.length];
 
     await Article.findOneAndUpdate(
-      { language: "ml", slug: spec.slug },
+      { slug: spec.slug },
       {
         $set: {
-          translationGroupId,
-          language: "ml",
           slug: spec.slug,
           title: mlTitle,
           summary: spec.mlSummary.slice(0, 250),
@@ -794,51 +770,6 @@ async function runSeed(): Promise<void> {
     );
 
     articleCountsByStatus.published += 1;
-    articleCountsByLang.ml += 1;
-
-    if (spec.enSlug && spec.enTitle && spec.enSummary) {
-      const enBody = buildArticleBody(spec.enTitle, spec.enSummary, "en", i % 2 === 0);
-      const enCover = coverPool[(i + 1) % coverPool.length];
-      const enPublishedAt = new Date(publishedAt.getTime() + 2 * 60 * 1000);
-
-      await Article.findOneAndUpdate(
-        { language: "en", slug: spec.enSlug },
-        {
-          $set: {
-            translationGroupId,
-            language: "en",
-            slug: spec.enSlug,
-            title: spec.enTitle.slice(0, 200),
-            summary: spec.enSummary.slice(0, 250),
-            body: enBody.body,
-            bodyHtml: enBody.bodyHtml,
-            ...(enCover ? { coverImage: enCover } : {}),
-            category: catId,
-            ...(subcategoryId ? { subcategory: subcategoryId } : {}),
-            tags: tagSlice,
-            author: seedUser._id,
-            status: "published",
-            publishedAt: enPublishedAt,
-            statusHistory: [
-              {
-                from: "draft",
-                to: "published",
-                by: seedUser._id,
-                at: enPublishedAt,
-                note: "Seeded English translation",
-              },
-            ],
-            viewCount: 50 + Math.floor(Math.random() * 4951),
-            createdAt,
-            updatedAt,
-          },
-        },
-        { upsert: true, timestamps: false },
-      );
-
-      articleCountsByStatus.published += 1;
-      articleCountsByLang.en += 1;
-    }
   }
 
   // 5 admin-test articles (2 drafts, 1 review, 1 scheduled tomorrow, 1 archived)
@@ -846,20 +777,14 @@ async function runSeed(): Promise<void> {
     const spec = ADMIN_TEST_ARTICLES[i]!;
     const catId = categoryBySlug.get(spec.categorySlug)!;
     const mlTitle = ensureMalayalamTitleLength(spec.mlTitle);
-    const { body, bodyHtml } = buildArticleBody(mlTitle, spec.mlSummary, "ml", false);
+    const { body, bodyHtml } = buildArticleBody(mlTitle, spec.mlSummary, false);
     const coverImage = coverPool[(i + 4) % coverPool.length];
     const tomorrow = new Date(now + 24 * 60 * 60 * 1000);
 
-    const existingTest = await Article.findOne({ language: "ml", slug: spec.slug }).select(
-      "translationGroupId",
-    );
-
     await Article.findOneAndUpdate(
-      { language: "ml", slug: spec.slug },
+      { slug: spec.slug },
       {
         $set: {
-          translationGroupId: existingTest?.translationGroupId ?? new Types.ObjectId(),
-          language: "ml",
           slug: spec.slug,
           title: mlTitle,
           summary: spec.mlSummary.slice(0, 250),
@@ -891,7 +816,6 @@ async function runSeed(): Promise<void> {
     );
 
     articleCountsByStatus[spec.status] = (articleCountsByStatus[spec.status] ?? 0) + 1;
-    articleCountsByLang.ml += 1;
   }
 
   // 5. Ads (read slots from DB)
@@ -928,7 +852,6 @@ async function runSeed(): Promise<void> {
     targeting?: {
       layouts?: string[];
       categories?: Types.ObjectId[];
-      languages?: ("en" | "ml")[];
     };
     withMobile?: boolean;
     stateBucket: "live" | "paused" | "ended" | "scheduled";
@@ -1055,16 +978,15 @@ async function runSeed(): Promise<void> {
       stateBucket: "live",
     },
     {
-      title: "SEED - Malayalam Article Sidebar Square",
+      title: "SEED - Article Sidebar Square",
       advertiserName: "Sample Media",
       slotKey: "article-sidebar-square",
       bgHex: "#6D28D9",
-      labelSuffix: "ML ONLY",
+      labelSuffix: "ARTICLE",
       weight: 1,
       status: "active",
       startDate: yesterday,
       endDate: in30Days,
-      targeting: { languages: ["ml"] },
       stateBucket: "live",
     },
     // Admin list testing: paused, ended, scheduled
@@ -1190,7 +1112,6 @@ async function runSeed(): Promise<void> {
           targeting: {
             layouts: spec.targeting?.layouts ?? [],
             categories: spec.targeting?.categories ?? [],
-            languages: spec.targeting?.languages ?? [],
           },
           startDate: spec.startDate,
           endDate: spec.endDate,
@@ -1254,10 +1175,6 @@ async function runSeed(): Promise<void> {
     {
       item: "Articles (by status)",
       details: `published=${articleCountsByStatus.published}, draft=${articleCountsByStatus.draft}, review=${articleCountsByStatus.review}, scheduled=${articleCountsByStatus.scheduled}, archived=${articleCountsByStatus.archived}`,
-    },
-    {
-      item: "Articles (by lang)",
-      details: `ml=${articleCountsByLang.ml}, en=${articleCountsByLang.en}`,
     },
     {
       item: "Ads (by state)",

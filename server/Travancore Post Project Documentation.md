@@ -4,7 +4,7 @@
 
 ## 1. Overview
 
-Travancore Post is a bilingual (English and Malayalam) news website. Admins and editors publish articles through a secured admin panel, and readers browse publicly without creating accounts. Revenue comes mainly from direct sponsor ads that admins manage themselves.
+Travancore Post is a Malayalam news website (single-language; external translation support will be added in a future phase). Admins and editors publish articles through a secured admin panel, and readers browse publicly without creating accounts. Revenue comes mainly from direct sponsor ads that admins manage themselves.
 
 ### Key decisions
 
@@ -13,7 +13,7 @@ Travancore Post is a bilingual (English and Malayalam) news website. Admins and 
 | Content source | Own articles, written by admins and editors |
 | Reader access | Public, no accounts |
 | Staff roles | Admin, Editor |
-| Languages | English and Malayalam |
+| Language | Malayalam (`ml`) — external translation to be added later |
 | Article editor | Tiptap (rich text / WYSIWYG) |
 | Publishing workflow | Draft → Review → Scheduled → Published → Archived |
 | Media storage | Cloudinary |
@@ -131,14 +131,12 @@ interface User {
 
 ### articles
 
-Each language version is its own document. Versions of the same story share a `translationGroupId`, which powers the language switcher and `hreflang` tags.
+Each story is stored as a single Malayalam document with a globally unique `slug`. (Multi-language translation will be added later using an external translation service.)
 
 ```ts
 interface Article {
   _id: ObjectId;
-  translationGroupId: ObjectId;
-  language: 'en' | 'ml';
-  slug: string;                    // unique per language
+  slug: string;                    // globally unique
   title: string;
   summary: string;
   body: object;                    // Tiptap JSON (source of truth)
@@ -160,14 +158,14 @@ interface Article {
 }
 ```
 
-**Indexes:** `{ language, slug }` unique; `{ status, publishedAt: -1 }`; `{ category, status, publishedAt: -1 }`; `{ tags }`; `{ status, scheduledAt }` for the scheduler; text index on `title` and `summary`.
+**Indexes:** `{ slug }` unique; `{ status, publishedAt: -1 }`; `{ category, status, publishedAt: -1 }`; `{ tags }`; `{ status, scheduledAt }` for the scheduler; text index on `title` and `summary`.
 
 ### categories and tags
 
 ```ts
 interface Category {
   _id: ObjectId;
-  name: { en: string; ml: string };
+  name: string;
   slug: string;             // unique
   order: number;
   isActive: boolean;
@@ -192,8 +190,8 @@ interface Ad {
   title: string;                       // internal name
   creative: { url: string; publicId: string; alt: string };
   targetUrl: string;
-  slot: 'header-banner' | 'sidebar-top' | 'sidebar-bottom' | 'in-article' | 'footer-banner';
-  language: 'all' | 'en' | 'ml';
+  slots: string[];
+  targeting: { layouts: string[]; categories: ObjectId[] };
   startDate: Date;
   endDate: Date;
   status: 'draft' | 'active' | 'paused' | 'ended';
@@ -216,7 +214,6 @@ interface AdDailyStat { adId: ObjectId; date: string; impressions: number; click
 interface Subscriber {
   _id: ObjectId;
   email: string;                       // unique
-  language: 'en' | 'ml';
   status: 'pending' | 'confirmed' | 'unsubscribed';
   confirmToken: string;
   unsubscribeToken: string;
@@ -231,7 +228,6 @@ interface Subscriber {
 interface BreakingNews {
   _id: ObjectId;
   text: string;
-  language: 'en' | 'ml';
   article?: ObjectId;                  // optional link to a story
   startsAt: Date;
   expiresAt: Date;
@@ -241,7 +237,7 @@ interface BreakingNews {
 
 ### pages
 
-Static pages such as About, Contact, Privacy Policy and Terms, with bilingual title and body.
+Static pages such as About, Contact, Privacy Policy and Terms.
 
 ## 7. API Design
 
@@ -251,15 +247,15 @@ Base path: `/api/v1`. All responses are JSON. Lists are paginated with `page` an
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | `/articles` | List published articles (filter by `lang`, `category`, `tag`) |
-| GET | `/articles/:slug` | Single article (query `lang`) |
+| GET | `/articles` | List published articles (filter by `category`, `subcategory`, `tag`) |
+| GET | `/articles/:slug` | Single article |
 | POST | `/articles/:id/view` | Record a view |
-| GET | `/trending` | Most-viewed recent articles |
-| GET | `/search?q=&lang=` | Search published articles |
+| GET | `/articles/trending` | Most-viewed recent articles |
+| GET | `/search?q=` | Search published articles |
 | GET | `/categories`, `/tags` | Taxonomy |
 | GET | `/breaking` | Active breaking news |
 | GET | `/pages/:slug` | Static pages |
-| GET | `/ads?slot=&lang=` | Pick an active ad for a slot |
+| GET | `/ads/page?layout=&category=` | Pick active ads for a page layout |
 | POST | `/ads/:id/impression` | Record an impression |
 | GET | `/ads/:id/click` | Record a click, then redirect to the advertiser URL |
 | POST | `/newsletter/subscribe` | Start double opt-in |
@@ -316,12 +312,10 @@ Base path: `/api/v1`. All responses are JSON. Lists are paginated with `page` an
 - Secrets only in environment variables, never in the repository.
 - Impression and click tracking stores counts only, with no personal data.
 
-## 9. Bilingual Support (English and Malayalam)
+## 9. Malayalam Typography & Search
 
-- URL structure: `/en/...` and `/ml/...`, handled by next-intl.
-- UI strings live in translation files; article content lives in separate per-language documents.
+- The site runs in Malayalam (`ml`). Translation into other languages will be added later using an external translation service.
 - Use a Malayalam-capable font (for example Noto Sans Malayalam through `next/font`) and test line height, since Malayalam script needs more vertical space.
-- Add `hreflang` tags that link translations through `translationGroupId`.
 - Slugs: allow English (transliterated) slugs for Malayalam articles, which keeps URLs shareable and avoids encoding problems.
 - **Search:** MongoDB's built-in text index has no Malayalam language support. Start with a text index using `default_language: 'none'`, which tokenizes on whitespace, and move to Atlas Search with a custom analyzer if relevance is poor.
 
@@ -341,7 +335,7 @@ Because ads are the main revenue source, this is a first-class module rather tha
 
 ### Behavior
 
-- An ad is eligible when `status = active`, today falls between `startDate` and `endDate`, and `language` matches the page (or is `all`).
+- An ad is eligible when `status = active`, today falls between `startDate` and `endDate`, and layout/category targeting match the page.
 - If several ads are eligible for one slot, pick one using `weight`.
 - A scheduled job (or the same minute-level job) marks ads as `ended` after `endDate`.
 - **Impressions** are counted when the ad is at least half visible (IntersectionObserver), once per page view.
@@ -353,13 +347,13 @@ Because ads are the main revenue source, this is a first-class module rather tha
 ### Admin screens
 
 - Ad list with filters (status, slot, advertiser) and quick pause/resume.
-- Create/edit form: advertiser, creative upload (Cloudinary), target URL, slot, language, dates, weight.
+- Create/edit form: advertiser, creative upload (Cloudinary), target URL, slots, targeting, dates, weight.
 - Per-ad performance view: impressions, clicks, CTR by day.
 - Advertiser-facing exportable reports are planned for a later phase.
 
 ## 11. Newsletter (Resend)
 
-- Readers subscribe with an email address and a language preference.
+- Readers subscribe with an email address.
 - **Double opt-in:** a confirmation email is sent; the subscriber is only active after clicking the link.
 - Every email includes a one-click unsubscribe link using `unsubscribeToken`.
 - Admins send a newsletter manually from the panel in version 1 (pick articles, preview, send). An automated daily or weekly digest can come later.
@@ -384,7 +378,7 @@ Because ads are the main revenue source, this is a first-class module rather tha
 ## 14. Admin Analytics Dashboard
 
 - Page views over time and top articles (today, 7 days, 30 days).
-- Views by category and by language.
+- Views by category and top articles.
 - Ad performance: impressions, clicks and CTR per campaign.
 - Subscriber growth and unsubscribe counts.
 - Editor activity: articles by status and by author.
@@ -395,10 +389,9 @@ Because ads are the main revenue source, this is a first-class module rather tha
 travancore-post/
 ├── apps/
 │   ├── web/                 # Next.js (public site + /admin)
-│   │   ├── app/[locale]/    # Public routes
+│   │   ├── app/             # Public routes
 │   │   ├── app/admin/       # Admin panel
-│   │   ├── components/
-│   │   └── messages/        # en.json, ml.json
+│   │   └── components/
 │   └── api/                 # Express (TypeScript)
 │       └── src/
 │           ├── config/

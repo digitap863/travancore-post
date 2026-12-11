@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiShare2 } from "react-icons/fi";
-import { ListGridItem } from "@/lib/listGridData";
+import { type ListGridItem } from "@/types/home";
 import AdSlot from "../ads/AdSlot";
 
 interface NewsListGridProps {

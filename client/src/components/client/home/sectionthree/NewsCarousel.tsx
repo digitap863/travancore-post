@@ -6,7 +6,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { FiShare2 } from "react-icons/fi";
 
 import "swiper/css";
-import { LocalNewsItem } from "@/lib/localNewsData";
+import { type LocalNewsItem } from "@/types/home";
 
 interface NewsCarouselProps {
   items: LocalNewsItem[];

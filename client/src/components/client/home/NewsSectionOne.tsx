@@ -1,4 +1,4 @@
-import { type NewsItem } from "@/lib/newsData";
+import { type NewsItem } from "@/types/home";
 import LatestNews from "./sectionone/LatestNews";
 import AdSlot from "../ads/AdSlot";
 import TrendingNews from "./sectionone/TrendingNews";

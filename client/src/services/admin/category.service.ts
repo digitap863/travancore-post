@@ -1,9 +1,9 @@
 import { api } from "@/lib/api";
 import type { Category, Subcategory } from "@/types/category";
-import type { ApiResponse, BilingualText, PaginatedResult } from "@/types/common";
+import type { ApiResponse, PaginatedResult } from "@/types/common";
 
 export interface CreateCategoryPayload {
-  name: BilingualText;
+  name: string;
   slug: string;
   showInMenu: boolean;
   order?: number;
@@ -11,7 +11,7 @@ export interface CreateCategoryPayload {
 }
 
 export interface UpdateCategoryPayload {
-  name?: BilingualText;
+  name?: string;
   slug?: string;
   showInMenu?: boolean;
   order?: number;
@@ -19,7 +19,7 @@ export interface UpdateCategoryPayload {
 }
 
 export interface CreateSubcategoryPayload {
-  name: BilingualText;
+  name: string;
   slug: string;
   category: string;
   isQuickLink: boolean;
@@ -28,7 +28,7 @@ export interface CreateSubcategoryPayload {
 }
 
 export interface UpdateSubcategoryPayload {
-  name?: BilingualText;
+  name?: string;
   slug?: string;
   category?: string;
   isQuickLink?: boolean;

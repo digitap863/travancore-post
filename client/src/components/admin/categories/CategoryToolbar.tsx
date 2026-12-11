@@ -60,7 +60,7 @@ export function CategoryToolbar({
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search English, Malayalam, or slug…"
+            placeholder="Search name or slug…"
             aria-label="Search categories"
             className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white pl-9 pr-3 text-[13.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
           />

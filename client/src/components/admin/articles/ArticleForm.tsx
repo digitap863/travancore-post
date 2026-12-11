@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FiAlertCircle, FiEye } from "react-icons/fi";
 import { ArticleActionBar } from "@/components/admin/articles/ArticleActionBar";
@@ -11,7 +11,6 @@ import {
 } from "@/components/admin/articles/ArticleBanners";
 import { ArticleHistoryPanel } from "@/components/admin/articles/ArticleHistoryPanel";
 import { ArticleSeoSection } from "@/components/admin/articles/ArticleSeoSection";
-import { ArticleTranslationsPanel } from "@/components/admin/articles/ArticleTranslationsPanel";
 import {
   ArticleWorkflowDialogs,
   type WorkflowDialogType,
@@ -33,10 +32,8 @@ import {
 import { useAuthStore } from "@/stores/admin/authStore";
 import type {
   Article,
-  ArticleLanguage,
   ArticleStatus,
   ArticleStatusHistoryEntry,
-  ArticleTranslationRef,
   MediaImage,
 } from "@/types/api";
 
@@ -59,16 +56,6 @@ interface FieldErrors {
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function toSlug(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 function isEmptyBodyHtml(html: string): boolean {
   const text = html.replace(/<[^>]+>/g, "").trim();
   const hasMedia = /<(img|iframe)\b/i.test(html);
@@ -77,15 +64,13 @@ function isEmptyBodyHtml(html: string): boolean {
 
 export function ArticleForm({ articleId }: ArticleFormProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const translationOf = searchParams.get("translationOf") ?? undefined;
 
   const showToast = useToastStore((state) => state.showToast);
   const currentUser = useAuthStore((state) => state.user);
 
   const isEditMode = Boolean(articleId);
 
-  const [loading, setLoading] = useState(Boolean(articleId || translationOf));
+  const [loading, setLoading] = useState(Boolean(articleId));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [permissionMessage, setPermissionMessage] = useState<string | null>(
     null,
@@ -93,7 +78,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   // Article fields
   const [status, setStatus] = useState<ArticleStatus>("draft");
-  const [language, setLanguage] = useState<ArticleLanguage>("en");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [slug, setSlug] = useState("");
@@ -120,8 +104,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const [metaDescription, setMetaDescription] = useState("");
   const [ogImage, setOgImage] = useState("");
 
-  // Translations & workflow
-  const [translations, setTranslations] = useState<ArticleTranslationRef[]>([]);
+  // Workflow
   const [reviewNote, setReviewNote] = useState<string | null>(null);
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
@@ -156,7 +139,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   const populateFromArticle = useCallback((article: Article) => {
     setStatus(article.status);
-    setLanguage(article.language);
     setTitle(article.title);
     setSummary(article.summary);
     setSlug(article.slug);
@@ -192,7 +174,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     setIsDirty(false);
   }, []);
 
-  // Load existing article or translation source
+  // Load existing article
   useEffect(() => {
     let cancelled = false;
 
@@ -201,14 +183,11 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       setLoadError(null);
       setPermissionMessage(null);
 
-      Promise.all([
-        articleService.getById(articleId),
-        articleService.getTranslations(articleId).catch(() => []),
-      ])
-        .then(([article, trans]) => {
+      articleService
+        .getById(articleId)
+        .then((article) => {
           if (cancelled) return;
           populateFromArticle(article);
-          setTranslations(trans);
           if (currentUser?.role === "editor" && article.status !== "draft") {
             setPermissionMessage(
               `This article is currently "${article.status}" and is locked for editors. Only admins can edit non-draft articles.`,
@@ -228,44 +207,12 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
         .finally(() => {
           if (!cancelled) setLoading(false);
         });
-    } else if (translationOf) {
-      setLoading(true);
-      setLoadError(null);
-
-      articleService
-        .getById(translationOf)
-        .then((source) => {
-          if (cancelled) return;
-          setLanguage(source.language === "en" ? "ml" : "en");
-          setCategoryId(source.category?._id ?? "");
-          setSubcategoryId(source.subcategory?._id ?? "");
-          setTags(
-            (source.tags ?? []).map((t) => ({
-              id: t._id,
-              name: t.name,
-              slug: t.slug,
-            })),
-          );
-          if (source.coverImage) {
-            setCoverImage(source.coverImage);
-          }
-          setIsDirty(false);
-        })
-        .catch((err) => {
-          if (cancelled) return;
-          setLoadError(
-            getApiErrorMessage(err, "Failed to load source article."),
-          );
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
-        });
     }
 
     return () => {
       cancelled = true;
     };
-  }, [articleId, translationOf, currentUser?.role, populateFromArticle]);
+  }, [articleId, currentUser?.role, populateFromArticle]);
 
   // Warn before leaving with unsaved changes
   useEffect(() => {
@@ -282,9 +229,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const handleTitleChange = (val: string) => {
     setTitle(val);
     setIsDirty(true);
-    if (!isEditMode && !slugTouched && language === "en") {
-      setSlug(toSlug(val));
-    }
   };
 
   const validateForm = (): boolean => {
@@ -313,9 +257,9 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       errors.category = "Category is required.";
     }
 
-    if (language === "ml" && !trimmedSlug) {
+    if (!trimmedSlug) {
       errors.slug = "Please enter an English slug for this Malayalam article.";
-    } else if (trimmedSlug && !SLUG_REGEX.test(trimmedSlug)) {
+    } else if (!SLUG_REGEX.test(trimmedSlug)) {
       errors.slug =
         "Slug must contain only lowercase letters, numbers, and hyphens.";
     }
@@ -376,7 +320,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
         if (!articleId) {
           const created = await articleService.create({
-            language,
             title: title.trim(),
             summary: summary.trim(),
             ...(trimmedSlug ? { slug: trimmedSlug } : {}),
@@ -388,7 +331,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             category: categoryId,
             ...(subcategoryId ? { subcategory: subcategoryId } : {}),
             tags: tags.map((t) => t.id),
-            ...(translationOf ? { translationOf } : {}),
             ...(seoPayload ? { seo: seoPayload } : {}),
           });
 
@@ -457,7 +399,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       saving,
       isReadOnly,
       articleId,
-      language,
       title,
       summary,
       slug,
@@ -468,7 +409,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       categoryId,
       subcategoryId,
       tags,
-      translationOf,
       metaTitle,
       metaDescription,
       ogImage,
@@ -488,12 +428,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   const refreshCurrentArticle = useCallback(
     async (id: string) => {
-      const [article, trans] = await Promise.all([
-        articleService.getById(id),
-        articleService.getTranslations(id).catch(() => []),
-      ]);
+      const article = await articleService.getById(id);
       populateFromArticle(article);
-      setTranslations(trans);
     },
     [populateFromArticle],
   );
@@ -508,10 +444,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     try {
       const updated = await action();
       populateFromArticle(updated);
-      const trans = await articleService
-        .getTranslations(articleId)
-        .catch(() => []);
-      setTranslations(trans);
       setActiveDialog(null);
       showToast(successMessage, "success");
     } catch (err) {
@@ -553,13 +485,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     setActiveDialog(dialog);
   };
 
-  const otherLanguage: ArticleLanguage = language === "en" ? "ml" : "en";
-  const otherLanguageLabel =
-    otherLanguage === "ml" ? "Malayalam" : "English";
-  const hasOtherTranslation = translations.some(
-    (t) => t.language === otherLanguage,
-  );
-
   if (loading) {
     return (
       <div className="flex min-h-[320px] items-center justify-center rounded-lg border border-[#E5E7EB] bg-white">
@@ -598,7 +523,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
         isAdmin={isAdmin}
         isReadOnly={isReadOnly}
         status={status}
-        language={language}
         lastSavedAt={lastSavedAt}
         saving={saving}
         workflowBusy={workflowBusy}
@@ -622,7 +546,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
         {/* Left: Writing area */}
         <div className="space-y-5 rounded-lg border border-[#E5E7EB] bg-white p-5">
-          {/* Write / Preview tabs & Language selector */}
+          {/* Write / Preview tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4">
             <div
               role="tablist"
@@ -656,28 +580,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 Preview
               </button>
             </div>
-
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="article-language"
-                className="text-[13px] font-medium text-[#374151]"
-              >
-                Language:
-              </label>
-              <select
-                id="article-language"
-                value={language}
-                disabled={isEditMode || Boolean(translationOf) || isReadOnly}
-                onChange={(e) => {
-                  setLanguage(e.target.value as ArticleLanguage);
-                  setIsDirty(true);
-                }}
-                className="h-9 rounded-md border border-[#D1D5DB] bg-white px-2.5 text-[13.5px] font-medium text-[#111827] outline-none focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] disabled:text-[#6B7280]"
-              >
-                <option value="en">English (EN)</option>
-                <option value="ml">Malayalam (ML)</option>
-              </select>
-            </div>
           </div>
 
           {activeTab === "write" ? (
@@ -702,14 +604,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                   disabled={isReadOnly}
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder={
-                    language === "ml"
-                      ? "വാർത്തയുടെ തലക്കെട്ട്…"
-                      : "Enter article headline…"
-                  }
-                  className={`h-11 w-full rounded-md border bg-white px-3.5 text-[15px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
-                    language === "ml" ? "font-ml" : ""
-                  } ${
+                  placeholder="വാർത്തയുടെ തലക്കെട്ട്…"
+                  className={`font-ml h-11 w-full rounded-md border bg-white px-3.5 text-[15px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
                     fieldErrors.title ? "border-[#C81E2B]" : "border-[#D1D5DB]"
                   }`}
                 />
@@ -743,14 +639,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                     setSummary(e.target.value);
                     setIsDirty(true);
                   }}
-                  placeholder={
-                    language === "ml"
-                      ? "വാർത്തയുടെ ചുരുക്കം…"
-                      : "Brief summary shown on cards and search results…"
-                  }
-                  className={`w-full rounded-md border bg-white px-3.5 py-2.5 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
-                    language === "ml" ? "font-ml" : ""
-                  } ${
+                  placeholder="വാർത്തയുടെ ചുരുക്കം…"
+                  className={`font-ml w-full rounded-md border bg-white px-3.5 py-2.5 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
                     fieldErrors.summary ? "border-[#C81E2B]" : "border-[#D1D5DB]"
                   }`}
                 />
@@ -769,7 +659,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 <RichTextEditor
                   key={editorKey}
                   initialContent={initialBody}
-                  language={language}
                   readOnly={isReadOnly}
                   onChange={(data) => {
                     setBody(data.body);
@@ -782,9 +671,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             </div>
           ) : (
             /* Preview tab */
-            <article
-              className={`space-y-4 ${language === "ml" ? "font-ml" : ""}`}
-            >
+            <article className="font-ml space-y-4">
               {coverImage?.url && (
                 <div className="overflow-hidden rounded-lg bg-[#F3F4F6]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -871,7 +758,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 htmlFor="article-slug"
                 className="mb-1.5 block text-[13px] font-medium text-[#374151]"
               >
-                Slug {language === "ml" && <span className="text-[#C81E2B]">*</span>}
+                Slug <span className="text-[#C81E2B]">*</span>
               </label>
               <input
                 id="article-slug"
@@ -883,19 +770,13 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                   setSlug(e.target.value.toLowerCase());
                   setIsDirty(true);
                 }}
-                placeholder={
-                  language === "ml"
-                    ? "Enter English slug (e.g. kerala-budget-2026)"
-                    : "auto-generated-from-title"
-                }
+                placeholder="Enter English slug (e.g. kerala-budget-2026)"
                 className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 font-mono text-[13px] text-[#111827] outline-none focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] disabled:text-[#6B7280]"
               />
               <p className="mt-1 text-[12px] text-[#6B7280]">
                 {status === "published"
                   ? "Slug is locked after publishing."
-                  : language === "ml"
-                    ? "Use English letters, numbers, and hyphens for shareable URLs."
-                    : "Auto-generated from title; editable while draft."}
+                  : "Use English letters, numbers, and hyphens for shareable URLs."}
               </p>
               {fieldErrors.slug && (
                 <p className="mt-1 text-[12.5px] text-[#C81E2B]">
@@ -926,18 +807,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
               setIsDirty(true);
             }}
           />
-
-          {isEditMode && articleId && (
-            <ArticleTranslationsPanel
-              articleId={articleId}
-              translations={translations}
-              hasOtherTranslation={hasOtherTranslation}
-              otherLanguageLabel={otherLanguageLabel}
-              onCreateTranslation={() =>
-                router.push(`/admin/articles/new?translationOf=${articleId}`)
-              }
-            />
-          )}
 
           {/* History panel (for saved articles) */}
           {isEditMode && articleId && (

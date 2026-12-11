@@ -1,6 +1,4 @@
 import { api } from "@/lib/api";
-import type { BilingualText } from "@/types/common";
-import type { ArticleLanguage } from "@/types/article";
 import type { MediaImage } from "@/types/media";
 
 const API_BASE_URL =
@@ -14,15 +12,14 @@ export interface PublicArticleCard {
   summary: string;
   coverImage?: MediaImage | null;
   category: {
-    name: BilingualText;
+    name: string;
     slug: string;
   };
   subcategory?: {
-    name: BilingualText;
+    name: string;
     slug: string;
   } | null;
   publishedAt: string;
-  language: ArticleLanguage;
 }
 
 interface RawPublicArticle {
@@ -33,15 +30,14 @@ interface RawPublicArticle {
   summary: string;
   coverImage?: MediaImage | null;
   category: {
-    name: BilingualText;
+    name: string;
     slug: string;
   };
   subcategory?: {
-    name: BilingualText;
+    name: string;
     slug: string;
   } | null;
   publishedAt: string;
-  language: ArticleLanguage;
 }
 
 interface PublicArticlesApiResponse {
@@ -52,12 +48,10 @@ interface PublicArticlesApiResponse {
 }
 
 export async function fetchPublicArticles(params: {
-  lang: ArticleLanguage;
   category?: string;
   limit: number;
 }): Promise<PublicArticleCard[]> {
   const search = new URLSearchParams({
-    lang: params.lang,
     limit: String(params.limit),
   });
 
@@ -98,7 +92,6 @@ export async function fetchPublicArticles(params: {
       category: item.category,
       subcategory: item.subcategory ?? null,
       publishedAt: item.publishedAt,
-      language: item.language,
     }));
   } catch {
     return [];
@@ -110,12 +103,10 @@ export interface TrendingArticleCard extends PublicArticleCard {
 }
 
 export async function fetchTrendingArticles(params: {
-  lang: ArticleLanguage;
   limit?: number;
   days?: number;
-}): Promise<TrendingArticleCard[]> {
+} = {}): Promise<TrendingArticleCard[]> {
   const search = new URLSearchParams({
-    lang: params.lang,
     limit: String(params.limit ?? 5),
     days: String(params.days ?? 2),
   });
@@ -150,7 +141,6 @@ export async function fetchTrendingArticles(params: {
       category: item.category,
       subcategory: item.subcategory ?? null,
       publishedAt: item.publishedAt,
-      language: item.language,
       views: item.views ?? 0,
     }));
   } catch {
@@ -167,7 +157,6 @@ export interface SearchArticlesResult {
 
 export async function searchPublicArticles(params: {
   q: string;
-  lang?: ArticleLanguage;
   category?: string;
   page?: number;
   limit?: number;
@@ -183,7 +172,6 @@ export async function searchPublicArticles(params: {
   }>("/search", {
     params: {
       q: params.q,
-      ...(params.lang ? { lang: params.lang } : {}),
       ...(params.category ? { category: params.category } : {}),
       page: params.page ?? 1,
       limit: params.limit ?? 12,
@@ -209,7 +197,6 @@ export async function searchPublicArticles(params: {
       category: item.category,
       subcategory: item.subcategory ?? null,
       publishedAt: item.publishedAt,
-      language: item.language,
     })),
     total: data.data.total,
     page: data.data.page,

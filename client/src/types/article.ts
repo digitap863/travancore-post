@@ -1,8 +1,6 @@
 import type { UserRole } from "./auth";
-import type { BilingualText } from "./common";
 import type { MediaImage } from "./media";
 
-export type ArticleLanguage = "en" | "ml";
 export type ArticleStatus =
   | "draft"
   | "review"
@@ -18,26 +16,19 @@ export interface ArticleSeo {
 
 export interface ArticleCategoryRef {
   _id: string;
-  name: BilingualText;
+  name: string;
   slug: string;
 }
 
 export interface ArticleTagRef {
   _id: string;
-  name: { en: string; ml?: string };
+  name: string;
   slug: string;
 }
 
 export interface ArticleAuthorRef {
   _id: string;
   name: string;
-}
-
-export interface ArticleTranslationRef {
-  id: string;
-  language: ArticleLanguage;
-  slug: string;
-  status: ArticleStatus;
 }
 
 export interface ArticleStatusHistoryEntry {
@@ -59,8 +50,6 @@ export interface ArticleStats {
 
 export interface Article {
   _id: string;
-  translationGroupId: string;
-  language: ArticleLanguage;
   slug: string;
   title: string;
   summary: string;

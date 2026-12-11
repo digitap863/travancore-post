@@ -5,6 +5,7 @@ import {
   FiGrid,
   FiHome,
   FiMap,
+  FiMic,
   FiMonitor,
   FiUsers,
 } from "react-icons/fi";
@@ -35,6 +36,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Categories",
     path: "/admin/categories",
     icon: FiFolder,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Podcasts",
+    path: "/admin/podcasts",
+    icon: FiMic,
     allowedRoles: ["admin"],
   },
   {

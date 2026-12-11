@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { FiClock, FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { NewsItem } from "@/lib/newsData";
+import { type NewsItem } from "@/types/home";
 
 interface LatestNewsProps {
   items: NewsItem[];

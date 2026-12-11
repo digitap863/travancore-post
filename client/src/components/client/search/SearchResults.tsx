@@ -8,27 +8,19 @@ import { FiSearch } from "react-icons/fi";
 import AdSlot from "@/components/client/ads/AdSlot";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
-import { detectSearchLanguage } from "@/lib/searchLanguage";
 import { timeAgo } from "@/lib/timeAgo";
 import { usePublicCategoryStore } from "@/stores/client/publicCategoryStore";
 import { usePublicSearchStore } from "@/stores/client/publicSearchStore";
-import type { ArticleLanguage } from "@/types/article";
 
 export function SearchResults() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const initialQ = searchParams.get("q") ?? "";
-  const urlLang = searchParams.get("lang") as ArticleLanguage | null;
-  const initialLang =
-    urlLang === "en" || urlLang === "ml"
-      ? urlLang
-      : detectSearchLanguage(initialQ, "ml");
   const initialCategory = searchParams.get("category") ?? "";
   const initialPage = Math.max(1, Number(searchParams.get("page") ?? 1) || 1);
 
   const [queryInput, setQueryInput] = useState(initialQ);
-  const [lang, setLang] = useState<ArticleLanguage>(initialLang);
   const [category, setCategory] = useState(initialCategory);
   const [page, setPage] = useState(initialPage);
 
@@ -50,30 +42,26 @@ export function SearchResults() {
 
   useEffect(() => {
     setQueryInput(initialQ);
-    setLang(initialLang);
     setCategory(initialCategory);
     setPage(initialPage);
-  }, [initialQ, initialLang, initialCategory, initialPage]);
+  }, [initialQ, initialCategory, initialPage]);
 
   useEffect(() => {
     void runSearch({
       q: initialQ,
-      lang: initialLang,
       category: initialCategory || undefined,
       page: initialPage,
       limit: 12,
     });
-  }, [initialQ, initialLang, initialCategory, initialPage, runSearch]);
+  }, [initialQ, initialCategory, initialPage, runSearch]);
 
   const updateUrl = (next: {
     q: string;
-    lang: ArticleLanguage;
     category: string;
     page: number;
   }) => {
     const params = new URLSearchParams();
     if (next.q.trim()) params.set("q", next.q.trim());
-    params.set("lang", next.lang);
     if (next.category) params.set("category", next.category);
     if (next.page > 1) params.set("page", String(next.page));
     router.push(`/search?${params.toString()}`);
@@ -81,13 +69,13 @@ export function SearchResults() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateUrl({ q: queryInput, lang, category, page: 1 });
+    updateUrl({ q: queryInput, category, page: 1 });
   };
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <AdsProvider layout="search" lang={lang}>
+    <AdsProvider layout="search">
       <main className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-6 sm:py-8">
           {/* Top strip ad */}
@@ -112,34 +100,13 @@ export function SearchResults() {
                 type="search"
                 value={queryInput}
                 onChange={(e) => {
-                  const val = e.target.value;
-                  setQueryInput(val);
-                  setLang((prev) => detectSearchLanguage(val, prev));
+                  setQueryInput(e.target.value);
                 }}
                 placeholder="Search news articles..."
                 aria-label="Search news articles"
                 className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white pl-9 pr-3 text-[14px] text-[#111827] outline-none focus:border-[#14306E] dark:border-[#334155] dark:bg-[#0F172A] dark:text-white"
               />
             </div>
-
-            <select
-              aria-label="Filter by language"
-              value={lang}
-              onChange={(e) => {
-                const nextLang = e.target.value as ArticleLanguage;
-                setLang(nextLang);
-                updateUrl({
-                  q: queryInput,
-                  lang: nextLang,
-                  category,
-                  page: 1,
-                });
-              }}
-              className="h-10 rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none focus:border-[#14306E] dark:border-[#334155] dark:bg-[#0F172A] dark:text-white"
-            >
-              <option value="ml">മലയാളം (ML)</option>
-              <option value="en">English (EN)</option>
-            </select>
 
             <select
               aria-label="Filter by category"
@@ -149,7 +116,6 @@ export function SearchResults() {
                 setCategory(nextCat);
                 updateUrl({
                   q: queryInput,
-                  lang,
                   category: nextCat,
                   page: 1,
                 });
@@ -159,7 +125,7 @@ export function SearchResults() {
               <option value="">All categories</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.slug}>
-                  {lang === "ml" ? cat.name.ml : cat.name.en}
+                  {cat.name}
                 </option>
               ))}
             </select>
@@ -212,10 +178,7 @@ export function SearchResults() {
               <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 lg:gap-x-[24px]">
                 {items.map((item) => {
                   const href = `/news/${item.slug || item.id}`;
-                  const catName =
-                    lang === "ml"
-                      ? item.category?.name?.ml
-                      : item.category?.name?.en;
+                  const catName = item.category?.name ?? "";
                   const imageUrl = item.coverImage?.url
                     ? buildCloudinaryUrl(item.coverImage.url, { width: 480 })
                     : "";
@@ -260,7 +223,7 @@ export function SearchResults() {
                         )}
 
                         <span className="mt-auto pt-2 text-[10px] leading-[12px] text-[#888] dark:text-[#9CA3AF]">
-                          {timeAgo(item.publishedAt, lang)}
+                          {timeAgo(item.publishedAt, "ml")}
                         </span>
                       </div>
                     </article>
@@ -280,7 +243,6 @@ export function SearchResults() {
                       onClick={() =>
                         updateUrl({
                           q: queryInput,
-                          lang,
                           category,
                           page: page - 1,
                         })
@@ -295,7 +257,6 @@ export function SearchResults() {
                       onClick={() =>
                         updateUrl({
                           q: queryInput,
-                          lang,
                           category,
                           page: page + 1,
                         })

@@ -14,6 +14,7 @@ interface SeedSlot {
 }
 
 const SLOTS_SEED: SeedSlot[] = [
+  { key: "site-header-left", name: "Site Header Left Banner", layout: "site", format: "header-wide-box", order: 0 },
   { key: "site-header-banner", name: "Site Header Banner", layout: "site", format: "header-box", order: 1 },
   { key: "site-footer-banner", name: "Site Footer Banner", layout: "site", format: "billboard", order: 2 },
 

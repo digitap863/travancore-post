@@ -14,7 +14,6 @@ import { ArticleFilters } from "@/components/admin/articles/ArticleFilters";
 import { ArticleStatusTabs } from "@/components/admin/articles/ArticleStatusTabs";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { LanguageBadge } from "@/components/ui/LanguageBadge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Table, type TableColumn } from "@/components/ui/Table";
 import { useToastStore } from "@/components/ui/Toast";
@@ -30,7 +29,6 @@ import { useAuthStore } from "@/stores/admin/authStore";
 import type {
   AdminUser,
   Article,
-  ArticleLanguage,
   ArticleStatus,
   Category,
 } from "@/types/api";
@@ -56,7 +54,6 @@ export function ArticlesManager() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | ArticleStatus>("");
-  const [languageFilter, setLanguageFilter] = useState<"" | ArticleLanguage>("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [authorFilter, setAuthorFilter] = useState("");
   const [page, setPage] = useState(1);
@@ -93,7 +90,6 @@ export function ArticlesManager() {
       limit: 20,
       sort: "-updatedAt",
       ...(statusFilter ? { status: statusFilter } : {}),
-      ...(languageFilter ? { language: languageFilter } : {}),
       ...(categoryFilter ? { category: categoryFilter } : {}),
       ...(isAdmin && authorFilter ? { author: authorFilter } : {}),
       ...(debouncedSearch ? { search: debouncedSearch } : {}),
@@ -101,7 +97,6 @@ export function ArticlesManager() {
     [
       page,
       statusFilter,
-      languageFilter,
       categoryFilter,
       authorFilter,
       debouncedSearch,
@@ -158,9 +153,7 @@ export function ArticlesManager() {
         <div className="max-w-xs">
           <Link
             href={`/admin/articles/${row._id}/edit`}
-            className={`line-clamp-2 font-medium text-[#111827] hover:text-[#14306E] ${
-              row.language === "ml" ? "font-ml" : ""
-            }`}
+            className="font-ml line-clamp-2 font-medium text-[#111827] hover:text-[#14306E]"
           >
             {row.title}
           </Link>
@@ -171,19 +164,14 @@ export function ArticlesManager() {
       ),
     },
     {
-      key: "language",
-      header: "Lang",
-      render: (row) => <LanguageBadge language={row.language} />,
-    },
-    {
       key: "category",
       header: "Category",
       render: (row) => (
         <div className="text-[13.5px] text-[#374151]">
-          <div>{row.category?.name?.en ?? "—"}</div>
-          {row.subcategory?.name?.en && (
+          <div>{row.category?.name ?? "—"}</div>
+          {row.subcategory?.name && (
             <div className="text-[12px] text-[#6B7280]">
-              {row.subcategory.name.en}
+              {row.subcategory.name}
             </div>
           )}
         </div>
@@ -259,7 +247,6 @@ export function ArticlesManager() {
   const hasActiveFilters = Boolean(
     debouncedSearch ||
       statusFilter ||
-      languageFilter ||
       categoryFilter ||
       authorFilter,
   );
@@ -271,7 +258,7 @@ export function ArticlesManager() {
           <h2 className="text-[20px] font-semibold text-[#111827]">Articles</h2>
           <p className="mt-0.5 text-[13.5px] text-[#6B7280]">
             {isAdmin
-              ? "Manage all newsroom articles across English and Malayalam."
+              ? "Manage all newsroom articles."
               : "Create and manage your own draft articles."}
           </p>
         </div>
@@ -293,7 +280,6 @@ export function ArticlesManager() {
       <ArticleFilters
         search={search}
         statusFilter={statusFilter}
-        languageFilter={languageFilter}
         categoryFilter={categoryFilter}
         authorFilter={authorFilter}
         categories={categories}
@@ -302,10 +288,6 @@ export function ArticlesManager() {
         onSearchChange={setSearch}
         onStatusChange={(next) => {
           setStatusFilter(next);
-          setPage(1);
-        }}
-        onLanguageChange={(next) => {
-          setLanguageFilter(next);
           setPage(1);
         }}
         onCategoryChange={(next) => {

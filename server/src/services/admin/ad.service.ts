@@ -34,7 +34,6 @@ function toAdDTO(ad: IAd) {
     targeting: {
       layouts: ad.targeting.layouts,
       categories: ad.targeting.categories,
-      languages: ad.targeting.languages,
     },
     startDate: ad.startDate,
     endDate: ad.endDate,
@@ -188,7 +187,6 @@ async function validateAndVerifyMobileCreative(
 async function validateTargeting(targeting: {
   layouts: string[];
   categories: string[];
-  languages: ("en" | "ml")[];
 }) {
   const uniqueLayouts = Array.from(new Set(targeting.layouts));
   if (uniqueLayouts.length > 0) {
@@ -226,7 +224,6 @@ async function validateTargeting(targeting: {
   return {
     layouts: uniqueLayouts,
     categories: uniqueCatIds.map((id) => new mongoose.Types.ObjectId(id)),
-    languages: Array.from(new Set(targeting.languages)),
   };
 }
 

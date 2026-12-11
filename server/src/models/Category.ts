@@ -1,13 +1,8 @@
 import mongoose, { Schema, type Document, type Types } from "mongoose";
 
-export interface IBilingualText {
-  en: string;
-  ml: string;
-}
-
 export interface ICategory extends Document {
   _id: Types.ObjectId;
-  name: IBilingualText;
+  name: string;
   slug: string;
   subcategories: Types.ObjectId[];
   layout: string;
@@ -18,19 +13,13 @@ export interface ICategory extends Document {
   updatedAt: Date;
 }
 
-const bilingualTextSchema = new Schema<IBilingualText>(
-  {
-    en: { type: String, required: true, trim: true },
-    ml: { type: String, required: true, trim: true },
-  },
-  { _id: false },
-);
-
 const categorySchema = new Schema<ICategory>(
   {
     name: {
-      type: bilingualTextSchema,
+      type: String,
       required: true,
+      trim: true,
+      maxlength: 100,
     },
     slug: {
       type: String,

@@ -1,18 +1,15 @@
 import { api } from "@/lib/api";
 import type {
   Article,
-  ArticleLanguage,
   ArticleSeo,
   ArticleStats,
   ArticleStatus,
-  ArticleTranslationRef,
 } from "@/types/article";
 import type { ApiResponse, PaginatedResult } from "@/types/common";
 import type { MediaImage } from "@/types/media";
 
 export interface ListArticlesParams {
   status?: ArticleStatus;
-  language?: ArticleLanguage;
   category?: string;
   author?: string;
   search?: string;
@@ -22,7 +19,6 @@ export interface ListArticlesParams {
 }
 
 export interface CreateArticlePayload {
-  language: ArticleLanguage;
   title: string;
   summary: string;
   slug?: string;
@@ -32,7 +28,6 @@ export interface CreateArticlePayload {
   category: string;
   subcategory?: string | null;
   tags: string[];
-  translationOf?: string;
   seo?: ArticleSeo;
 }
 
@@ -69,16 +64,6 @@ export const articleService = {
       throw new Error(data.error?.message || "Failed to load article");
     }
     return data.data.article;
-  },
-
-  async getTranslations(id: string): Promise<ArticleTranslationRef[]> {
-    const { data } = await api.get<
-      ApiResponse<{ translations: ArticleTranslationRef[] }>
-    >(`/admin/articles/${id}/translations`);
-    if (!data.success || !data.data?.translations) {
-      throw new Error(data.error?.message || "Failed to load translations");
-    }
-    return data.data.translations;
   },
 
   async create(payload: CreateArticlePayload): Promise<Article> {

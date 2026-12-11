@@ -1,6 +1,7 @@
 import type { AdFormatKey } from "@/types/api";
 
 const FORMAT_LABELS: Record<AdFormatKey, string> = {
+  "header-wide-box": "Header wide box",
   "header-box": "Header box",
   "hero-banner": "Hero banner",
   "bottom-left": "Bottom left",

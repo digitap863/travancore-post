@@ -25,6 +25,7 @@ interface ImageUploaderProps {
   keepOriginalSize?: boolean;
   expectedSize?: { width: number; height: number } | undefined;
   altInputId?: string;
+  hideAltInput?: boolean;
 }
 
 export function ImageUploader({
@@ -36,6 +37,7 @@ export function ImageUploader({
   keepOriginalSize = false,
   expectedSize,
   altInputId = "image-uploader-alt",
+  hideAltInput = false,
 }: ImageUploaderProps) {
   const showToast = useToastStore((state) => state.showToast);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -321,27 +323,29 @@ export function ImageUploader({
         </div>
       )}
 
-      <div>
-        <label
-          htmlFor={altInputId}
-          className="mb-1 block text-[12.5px] font-medium text-[#374151]"
-        >
-          Alt Text {required && <span className="text-[#C81E2B]">*</span>}
-        </label>
-        <input
-          id={altInputId}
-          type="text"
-          value={altText}
-          onChange={(e) => handleAltChange(e.target.value)}
-          placeholder="Describe the image for accessibility and SEO…"
-          className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
-        />
-        {required && value && !altText.trim() && (
-          <p className="mt-1 text-[12px] text-[#C81E2B]">
-            Alt text is required for cover images.
-          </p>
-        )}
-      </div>
+      {!hideAltInput && (
+        <div>
+          <label
+            htmlFor={altInputId}
+            className="mb-1 block text-[12.5px] font-medium text-[#374151]"
+          >
+            Alt Text {required && <span className="text-[#C81E2B]">*</span>}
+          </label>
+          <input
+            id={altInputId}
+            type="text"
+            value={altText}
+            onChange={(e) => handleAltChange(e.target.value)}
+            placeholder="Describe the image for accessibility and SEO…"
+            className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
+          />
+          {required && value && !altText.trim() && (
+            <p className="mt-1 text-[12px] text-[#C81E2B]">
+              Alt text is required for cover images.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 export type AdFormatKey =
+  | "header-wide-box"
   | "header-box"
   | "hero-banner"
   | "bottom-left"
@@ -25,6 +26,13 @@ export interface AdFormatSpec {
 }
 
 export const AD_FORMATS: Record<AdFormatKey, AdFormatSpec> = {
+  "header-wide-box": {
+    key: "header-wide-box",
+    label: "Header Wide Box (568×180)",
+    width: 568,
+    height: 180,
+    mobile: { hidden: false },
+  },
   "header-box": {
     key: "header-box",
     label: "Header Box (305×180)",

@@ -1,19 +1,16 @@
-import { Tag, type ITag, type ITagName } from "../../models/Tag.js";
+import { Tag, type ITag } from "../../models/Tag.js";
 import { AppError } from "../../utils/AppError.js";
 
 export interface PublicTagDTO {
   id: string;
-  name: ITagName;
+  name: string;
   slug: string;
 }
 
 function toPublicTagDTO(tag: Pick<ITag, "_id" | "name" | "slug">): PublicTagDTO {
   return {
     id: tag._id.toString(),
-    name: {
-      en: tag.name.en,
-      ...(tag.name.ml ? { ml: tag.name.ml } : {}),
-    },
+    name: tag.name,
     slug: tag.slug,
   };
 }
@@ -21,7 +18,7 @@ function toPublicTagDTO(tag: Pick<ITag, "_id" | "name" | "slug">): PublicTagDTO 
 export async function listPublicTags(limit?: number): Promise<PublicTagDTO[]> {
   const query = Tag.find({ isActive: true })
     .select("name slug")
-    .sort({ "name.en": 1 });
+    .sort({ name: 1 });
 
   if (limit !== undefined) {
     query.limit(limit);

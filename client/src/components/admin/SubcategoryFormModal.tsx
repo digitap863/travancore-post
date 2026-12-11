@@ -21,8 +21,7 @@ interface SubcategoryFormModalProps {
 
 interface FieldErrors {
   category?: string;
-  nameEn?: string;
-  nameMl?: string;
+  name?: string;
   slug?: string;
 }
 
@@ -50,8 +49,7 @@ export function SubcategoryFormModal({
   const { createSubcategory, updateSubcategory } = useCategoryStore();
 
   const [categoryId, setCategoryId] = useState("");
-  const [nameEn, setNameEn] = useState("");
-  const [nameMl, setNameMl] = useState("");
+  const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [isQuickLink, setIsQuickLink] = useState(false);
@@ -68,16 +66,14 @@ export function SubcategoryFormModal({
 
     if (editingSubcategory) {
       setCategoryId(editingSubcategory.category);
-      setNameEn(editingSubcategory.name.en);
-      setNameMl(editingSubcategory.name.ml);
+      setName(editingSubcategory.name);
       setSlug(editingSubcategory.slug);
       setSlugTouched(true);
       setIsQuickLink(Boolean(editingSubcategory.isQuickLink));
       setIsActive(editingSubcategory.isActive);
     } else {
       setCategoryId(defaultCategoryId ?? categories[0]?.id ?? "");
-      setNameEn("");
-      setNameMl("");
+      setName("");
       setSlug("");
       setSlugTouched(false);
       setIsQuickLink(false);
@@ -87,8 +83,8 @@ export function SubcategoryFormModal({
     setServerError("");
   }, [isOpen, editingSubcategory, defaultCategoryId, categories]);
 
-  const handleEnglishNameChange = (value: string) => {
-    setNameEn(value);
+  const handleNameChange = (value: string) => {
+    setName(value);
     if (!slugTouched) {
       setSlug(toSlug(value));
     }
@@ -101,24 +97,17 @@ export function SubcategoryFormModal({
 
   const validate = (): boolean => {
     const errors: FieldErrors = {};
-    const trimmedEn = nameEn.trim();
-    const trimmedMl = nameMl.trim();
+    const trimmedName = name.trim();
     const trimmedSlug = slug.trim().toLowerCase();
 
     if (!categoryId) {
       errors.category = "Parent category is required.";
     }
 
-    if (!trimmedEn) {
-      errors.nameEn = "English name is required.";
-    } else if (trimmedEn.length > 100) {
-      errors.nameEn = "English name must be 100 characters or fewer.";
-    }
-
-    if (!trimmedMl) {
-      errors.nameMl = "Malayalam name is required.";
-    } else if (trimmedMl.length > 100) {
-      errors.nameMl = "Malayalam name must be 100 characters or fewer.";
+    if (!trimmedName) {
+      errors.name = "Name is required.";
+    } else if (trimmedName.length > 100) {
+      errors.name = "Name must be 100 characters or fewer.";
     }
 
     if (!trimmedSlug) {
@@ -148,7 +137,7 @@ export function SubcategoryFormModal({
     setSubmitting(true);
     try {
       const payload = {
-        name: { en: nameEn.trim(), ml: nameMl.trim() },
+        name: name.trim(),
         slug: slug.trim().toLowerCase(),
         category: categoryId,
         isQuickLink,
@@ -216,7 +205,7 @@ export function SubcategoryFormModal({
             <option value="">Select a category…</option>
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
-                {cat.name.en}
+                {cat.name}
               </option>
             ))}
           </select>
@@ -229,44 +218,22 @@ export function SubcategoryFormModal({
 
         <div>
           <label
-            htmlFor="sub-name-en"
+            htmlFor="sub-name"
             className="mb-1.5 block text-[13px] font-medium text-[#374151]"
           >
-            English Name <span className="text-[#C81E2B]">*</span>
+            Name <span className="text-[#C81E2B]">*</span>
           </label>
           <input
-            id="sub-name-en"
+            id="sub-name"
             type="text"
-            value={nameEn}
-            onChange={(e) => handleEnglishNameChange(e.target.value)}
+            value={name}
+            onChange={(e) => handleNameChange(e.target.value)}
             placeholder="e.g. Thiruvananthapuram"
             className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
           />
-          {fieldErrors.nameEn && (
+          {fieldErrors.name && (
             <p className="mt-1 text-[12.5px] text-[#C81E2B]">
-              {fieldErrors.nameEn}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="sub-name-ml"
-            className="mb-1.5 block text-[13px] font-medium text-[#374151]"
-          >
-            Malayalam Name <span className="text-[#C81E2B]">*</span>
-          </label>
-          <input
-            id="sub-name-ml"
-            type="text"
-            value={nameMl}
-            onChange={(e) => setNameMl(e.target.value)}
-            placeholder="ഉദാ. തിരുവനന്തപുരം"
-            className="font-ml h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-[14.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
-          />
-          {fieldErrors.nameMl && (
-            <p className="mt-1 text-[12.5px] text-[#C81E2B]">
-              {fieldErrors.nameMl}
+              {fieldErrors.name}
             </p>
           )}
         </div>

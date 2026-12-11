@@ -1,6 +1,6 @@
 "use client";
 
-import type { CategoryNews } from "@/lib/homeNewsData";
+import type { CategoryNews } from "@/types/home";
 import NewsRow from "./sectiontwo/NewsRow";
 import AdSlot from "../ads/AdSlot";
 

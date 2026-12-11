@@ -23,10 +23,7 @@ export const tagService = {
     return data.data;
   },
 
-  async quickCreate(name: {
-    en: string;
-    ml?: string;
-  }): Promise<{ tag: Tag; existing: boolean }> {
+  async quickCreate(name: string): Promise<{ tag: Tag; existing: boolean }> {
     const { data } = await api.post<
       ApiResponse<{ tag: Tag; existing: boolean }>
     >("/admin/tags", { name });
