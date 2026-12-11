@@ -35,10 +35,7 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer
-      className="w-full bg-[#F4F5F7] text-[#222]"
-      style={{ fontFamily: "var(--font-roboto), var(--font-malayalam), sans-serif" }}
-    >
+    <footer className="w-full bg-[#F4F5F7] text-[#222] dark:bg-[#0B1220] dark:text-[#E5E7EB]">
       <div className="mx-auto max-w-[1170px] px-4 pt-10 sm:pt-[44px] flex flex-col items-center">
         {/* Logo */}
         <Link href="/" aria-label="Travancore Post home">
@@ -55,8 +52,8 @@ export default function Footer() {
         <nav aria-label="Footer main" className="mt-10 sm:mt-[52px]">
           <ul className="flex flex-wrap justify-center gap-y-2">
             {mainLinks.map((l) => (
-              <li key={l.label} className="px-3 sm:px-[9px] border-l border-[#333] first:border-l-0 leading-[16px]">
-                <Link href={l.href} className="text-[13px] sm:text-[14px] font-light text-[#333] hover:text-[#1E6BB8] transition-colors">
+              <li key={l.label} className="px-3 sm:px-[9px] border-l border-[#333] dark:border-[#475569] first:border-l-0 leading-[16px]">
+                <Link href={l.href} className="text-[13px] sm:text-[14px] font-light text-[#333] dark:text-[#E5E7EB] hover:text-[#1E6BB8] dark:hover:text-[#60A5FA] transition-colors">
                   {l.label}
                 </Link>
               </li>
@@ -71,7 +68,7 @@ export default function Footer() {
               key={label}
               href={href}
               aria-label={label}
-              className="w-[25px] h-[25px] rounded-full bg-black text-white flex items-center justify-center hover:opacity-80 transition-opacity"
+              className="w-[25px] h-[25px] rounded-full bg-black dark:bg-[#1E293B] text-white flex items-center justify-center hover:opacity-80 transition-opacity"
             >
               <Icon className="w-[13px] h-[13px]" />
             </Link>
@@ -82,8 +79,8 @@ export default function Footer() {
         <nav aria-label="Footer legal" className="mt-[22px]">
           <ul className="flex flex-wrap justify-center gap-y-2">
             {subLinks.map((l) => (
-              <li key={l.label} className="px-2 sm:px-[8px] border-l border-[#999] first:border-l-0 leading-[13px]">
-                <Link href={l.href} className="text-[11px] sm:text-[12px] text-[#777] hover:text-[#1E6BB8] transition-colors">
+              <li key={l.label} className="px-2 sm:px-[8px] border-l border-[#999] dark:border-[#475569] first:border-l-0 leading-[13px]">
+                <Link href={l.href} className="text-[11px] sm:text-[12px] text-[#777] dark:text-[#9CA3AF] hover:text-[#1E6BB8] dark:hover:text-[#60A5FA] transition-colors">
                   {l.label}
                 </Link>
               </li>
@@ -91,7 +88,7 @@ export default function Footer() {
           </ul>
         </nav>
 
-        <p className="text-[11px] sm:text-[12px] text-[#222] mt-[14px] mb-[38px] text-center">
+        <p className="text-[11px] sm:text-[12px] text-[#222] dark:text-[#9CA3AF] mt-[14px] mb-[38px] text-center">
           © Copyright Tapclone 2026. All rights reserved
         </p>
       </div>
