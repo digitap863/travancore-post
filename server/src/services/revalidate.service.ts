@@ -100,3 +100,37 @@ export async function revalidatePodcast(podcast: {
     );
   }
 }
+
+export async function revalidateEvent(event: { slug: string }): Promise<void> {
+  const secret = env.REVALIDATE_SECRET?.trim();
+  if (!secret) {
+    return;
+  }
+
+  try {
+    const clientBaseUrl = env.CLIENT_URL.replace(/\/+$/, "");
+    const response = await fetch(`${clientBaseUrl}/api/revalidate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-revalidate-secret": secret,
+      },
+      body: JSON.stringify({
+        type: "event",
+        slug: event.slug,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      console.error(
+        `[Revalidate] Failed (${response.status}) for event ${event.slug}`,
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[Revalidate] Error revalidating event ${event.slug}:`,
+      error,
+    );
+  }
+}

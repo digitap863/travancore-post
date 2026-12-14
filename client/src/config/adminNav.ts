@@ -1,5 +1,6 @@
 import type { IconType } from "react-icons";
 import {
+  FiCalendar,
   FiFileText,
   FiFolder,
   FiGrid,
@@ -7,7 +8,6 @@ import {
   FiMap,
   FiMic,
   FiMonitor,
-  FiUsers,
 } from "react-icons/fi";
 import type { UserRole } from "@/types/api";
 
@@ -42,6 +42,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Podcasts",
     path: "/admin/podcasts",
     icon: FiMic,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Events",
+    path: "/admin/events",
+    icon: FiCalendar,
     allowedRoles: ["admin"],
   },
   {
