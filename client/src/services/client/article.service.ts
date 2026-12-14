@@ -143,6 +143,24 @@ export async function fetchPublicArticles(params: {
   return result.items;
 }
 
+export async function fetchLatestCategoryArticlesClient(params: {
+  category: string;
+  limit?: number;
+}): Promise<PublicArticleCard[]> {
+  const { data } = await api.get<PublicArticlesApiResponse>("/articles", {
+    params: {
+      category: params.category,
+      limit: params.limit ?? 3,
+    },
+  });
+
+  if (!data?.success || !Array.isArray(data.data?.items)) {
+    return [];
+  }
+
+  return data.data.items.map(mapPublicArticle);
+}
+
 export interface TrendingArticleCard extends PublicArticleCard {
   views: number;
 }
@@ -255,5 +273,115 @@ export async function recordArticleView(articleId: string): Promise<void> {
     await api.post(`/articles/${articleId}/view`);
   } catch {
     // Ignore view tracking errors so reading experience is never disrupted
+  }
+}
+
+export interface PublicArticleDetail {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  bodyHtml: string;
+  coverImage?: MediaImage | null;
+  category: {
+    name: string;
+    slug: string;
+  };
+  subcategory?: {
+    name: string;
+    slug: string;
+  } | null;
+  tags: {
+    name: string;
+    slug: string;
+  }[];
+  author: {
+    name: string;
+  } | null;
+  seo?: {
+    metaTitle?: string;
+    metaDescription?: string;
+    ogImage?: string;
+  };
+  publishedAt: string;
+  viewCount: number;
+}
+
+interface RawPublicArticleDetail extends RawPublicArticle {
+  bodyHtml?: string;
+  tags?: { name: string; slug: string }[];
+  author?: { name: string } | null;
+  seo?: {
+    metaTitle?: string;
+    metaDescription?: string;
+    ogImage?: string;
+  };
+  viewCount?: number;
+}
+
+export interface FetchPublicArticleDetailResult {
+  ok: boolean;
+  notFound: boolean;
+  article: PublicArticleDetail | null;
+}
+
+export async function fetchPublicArticleBySlug(
+  rawSlug: string,
+): Promise<FetchPublicArticleDetailResult> {
+  const slug = rawSlug.trim().toLowerCase();
+  if (!slug) {
+    return { ok: true, notFound: true, article: null };
+  }
+
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/articles/${encodeURIComponent(slug)}`,
+      {
+        next: {
+          revalidate: 60,
+          tags: ["articles", `article:${slug}`],
+        },
+      },
+    );
+
+    if (res.status === 404) {
+      return { ok: true, notFound: true, article: null };
+    }
+
+    if (!res.ok) {
+      return { ok: false, notFound: false, article: null };
+    }
+
+    const json = (await res.json()) as {
+      success: boolean;
+      data?: { article?: RawPublicArticleDetail };
+    };
+
+    const raw = json.data?.article;
+    if (!json.success || !raw) {
+      return { ok: false, notFound: false, article: null };
+    }
+
+    return {
+      ok: true,
+      notFound: false,
+      article: {
+        id: raw.id ?? raw._id ?? raw.slug,
+        slug: raw.slug,
+        title: raw.title,
+        summary: raw.summary,
+        bodyHtml: raw.bodyHtml ?? "",
+        coverImage: raw.coverImage ?? null,
+        category: raw.category,
+        subcategory: raw.subcategory ?? null,
+        tags: Array.isArray(raw.tags) ? raw.tags : [],
+        author: raw.author ?? null,
+        seo: raw.seo,
+        publishedAt: raw.publishedAt,
+        viewCount: raw.viewCount ?? 0,
+      },
+    };
+  } catch {
+    return { ok: false, notFound: false, article: null };
   }
 }

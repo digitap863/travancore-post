@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import AdSlot from "@/components/client/ads/AdSlot";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
-import Footer from "@/components/client/Footer";
-import Navbar from "@/components/client/Navbar";
 import { fetchPublicPodcastBySlug } from "@/services/client/podcast.service";
 
 async function PodcastDetailContent({
@@ -100,9 +98,6 @@ export default function PodcastDetailPage(props: {
 }) {
   return (
     <AdsProvider layout="podcast">
-      <Suspense fallback={null}>
-        <Navbar />
-      </Suspense>
       <Suspense
         fallback={
           <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8">
@@ -118,7 +113,6 @@ export default function PodcastDetailPage(props: {
       >
         <PodcastDetailContent {...props} />
       </Suspense>
-      <Footer />
     </AdsProvider>
   );
 }

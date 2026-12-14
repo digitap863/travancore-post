@@ -4,8 +4,6 @@ import { Suspense } from "react";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
 import CategoryPageContent from "@/components/client/category/CategoryPageContent";
 import { CategorySkeleton } from "@/components/client/category/CategorySkeleton";
-import Footer from "@/components/client/Footer";
-import Navbar from "@/components/client/Navbar";
 import { loadCategoryPageData } from "@/lib/category/categoryData";
 
 interface CategoryRouteProps {
@@ -119,9 +117,7 @@ async function CategoryPageLoader({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <Navbar />
       <CategoryPageContent data={data} />
-      <Footer />
     </AdsProvider>
   );
 }
