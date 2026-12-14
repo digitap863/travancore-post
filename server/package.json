@@ -14,6 +14,7 @@
     "seed:tags": "tsx src/scripts/seedTags.ts",
     "seed:slots": "tsx src/scripts/seedSlots.ts",
     "seed:podcasts": "tsx src/scripts/seedPodcasts.ts",
+    "seed:events": "tsx src/scripts/seedEvents.ts",
     "seed:test": "tsx src/scripts/seedTestData.ts",
     "seed:test:clean": "tsx src/scripts/seedTestData.ts --clean",
     "migrate:subcategories": "tsx src/scripts/migrateSubcategories.ts",

@@ -6,3 +6,4 @@ export * from "./tag";
 export * from "./article";
 export * from "./ad";
 export * from "./podcast";
+export * from "./event";

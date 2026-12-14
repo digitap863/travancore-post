@@ -13,6 +13,7 @@ export interface CategoryTreeNode {
   id: string;
   name: string;
   slug: string;
+  layout: string;
   showInMenu: boolean;
   order: number;
   subcategories: PublicSubcategoryNode[];
@@ -47,6 +48,7 @@ export async function getPublicCategoryTree(): Promise<CategoryTreeNode[]> {
       id: cat._id.toString(),
       name: cat.name,
       slug: cat.slug,
+      layout: cat.layout ?? "category-default",
       showInMenu: cat.showInMenu,
       order: cat.order,
       subcategories: activeSubs,

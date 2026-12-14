@@ -9,6 +9,7 @@ import { getAdFormatSpec } from "../constants/adFormats.js";
 import { Ad } from "../models/Ad.js";
 import { Article, type ArticleStatus } from "../models/Article.js";
 import { Category } from "../models/Category.js";
+import { Event } from "../models/Event.js";
 import { Slot, type ISlot } from "../models/Slot.js";
 import { Subcategory } from "../models/Subcategory.js";
 import { Tag } from "../models/Tag.js";
@@ -549,6 +550,191 @@ async function fetchOrGenerateArticleImage(index: number): Promise<Buffer> {
   ]);
 }
 
+async function fetchOrGenerateEventImage(index: number): Promise<Buffer> {
+  const url = `https://picsum.photos/seed/travancore-event-${index}/1200/625`;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (res.ok) {
+      const arr = await res.arrayBuffer();
+      if (arr.byteLength > 1000) {
+        return sharp(Buffer.from(arr)).resize(1200, 625, { fit: "cover" }).png().toBuffer();
+      }
+    }
+  } catch {
+    // Fall back to sharp-generated image
+  }
+
+  const palette = ["#14306E", "#991B1B", "#0F766E", "#4338CA", "#7C2D12", "#0369A1"];
+  const color = palette[index % palette.length] ?? "#14306E";
+  return generatePlaceholderPng(1200, 625, color, [
+    `TRAVANCORE POST EVENT #${index}`,
+    "1200x625 Event Banner",
+  ]);
+}
+
+function getCurrentISTYearMonth(): { year: number; monthIndex: number } {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+  }).format(new Date());
+  const [y, m] = parts.split("-").map(Number);
+  return { year: y!, monthIndex: (m ?? 1) - 1 };
+}
+
+function makeISTEventDate(
+  monthsAgo: number,
+  dayType: "first" | "last" | "mid",
+): Date {
+  const { year, monthIndex } = getCurrentISTYearMonth();
+  const targetUtc = new Date(Date.UTC(year, monthIndex - monthsAgo, 1));
+  const y = targetUtc.getUTCFullYear();
+  const m = targetUtc.getUTCMonth(); // 0..11
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  if (dayType === "first") {
+    return new Date(`${y}-${pad(m + 1)}-01T00:30:00+05:30`);
+  }
+  if (dayType === "last") {
+    const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return new Date(`${y}-${pad(m + 1)}-${pad(lastDay)}T23:30:00+05:30`);
+  }
+  return new Date(`${y}-${pad(m + 1)}-15T10:00:00+05:30`);
+}
+
+interface SeedEventSpec {
+  slug: string;
+  title: string;
+  monthsAgo: number;
+  dayType: "first" | "last" | "mid";
+  endDaysOffset?: number;
+  dateLabel?: string;
+  description: string;
+  linkUrl?: string;
+  status: "published" | "draft";
+}
+
+const SEED_EVENTS: SeedEventSpec[] = [
+  {
+    slug: "seed-event-01-kochi-maritime-summit",
+    title: "കൊച്ചി മാരിടൈം ആൻഡ് ലോജിസ്റ്റിക്സ് ഉച്ചകോടി 2026",
+    monthsAgo: 0,
+    dayType: "first",
+    endDaysOffset: 2,
+    dateLabel: "01-03 Current Month",
+    description:
+      "കേരളത്തിലെ തുറമുഖ വികസനവും സമുദ്രവ്യാപാര സാധ്യതകളും ചർച്ച ചെയ്യുന്ന ദ്വിദിന അന്താരാഷ്ട്ര ഉച്ചകോടി.\nവ്യവസായ പ്രമുഖരും നയരൂപീകരണ വിദഗ്ധരും പങ്കെടുക്കും.",
+    linkUrl: "https://example.com/events/kochi-maritime-summit",
+    status: "published",
+  },
+  {
+    slug: "seed-event-02-thiruvananthapuram-book-fest",
+    title: "തിരുവനന്തപുരം അന്താരാഷ്ട്ര പുസ്തകോത്സവം",
+    monthsAgo: 1,
+    dayType: "last",
+    description:
+      "പ്രമുഖ പ്രസാധകരുടെ പുസ്തക പ്രദർശനവും എഴുത്തുകാരുമായുള്ള സംവാദ വേദികളും ഉൾപ്പെടുന്ന സാംസ്കാരിക മേള.",
+    linkUrl: "https://example.com/events/tvm-book-fest",
+    status: "published",
+  },
+  {
+    slug: "seed-event-03-malabar-tech-conclave",
+    title: "Malabar Startup & AI Innovation Conclave",
+    monthsAgo: 2,
+    dayType: "first",
+    endDaysOffset: 1,
+    dateLabel: "2-Day Tech Summit",
+    description:
+      "Founders, engineers, and investors gather in Kozhikode for product demos, workshops, and keynote panels.\nOpen registration for early-stage builders.",
+    linkUrl: "https://example.com/events/malabar-tech-conclave",
+    status: "published",
+  },
+  {
+    slug: "seed-event-04-thrissur-heritage-expo",
+    title: "തൃശൂർ പൈതൃക കലാ-കരകൗശല പ്രദർശനം",
+    monthsAgo: 3,
+    dayType: "mid",
+    description:
+      "പരമ്പരാഗത കരകൗശല വസ്തുക്കളുടെയും നാടൻ കലാരൂപങ്ങളുടെയും പ്രദർശനവും വിപണനവും.",
+    status: "published",
+  },
+  {
+    slug: "seed-event-05-kottayam-agri-fair",
+    title: "കോട്ടയം കാർഷിക-സുഗന്ധവ്യഞ്ജന മേള",
+    monthsAgo: 4,
+    dayType: "last",
+    description:
+      "കാർഷികോൽപ്പന്നങ്ങളുടെ മൂല്യവർദ്ധിത സാധ്യതകളും ജൈവകൃഷി പരിശീലനങ്ങളും പരിചയപ്പെടുത്തുന്ന മേള.",
+    linkUrl: "https://example.com/events/kottayam-agri-fair",
+    status: "published",
+  },
+  {
+    slug: "seed-event-06-alappuzha-backwater-symposium",
+    title: "Alappuzha Sustainable Backwater Tourism Forum",
+    monthsAgo: 5,
+    dayType: "first",
+    description:
+      "Stakeholders from hospitality, ecology, and local bodies discuss eco-friendly backwater tourism practices.",
+    status: "published",
+  },
+  {
+    slug: "seed-event-07-palakkad-classical-music",
+    title: "പാലക്കാട് ശാസ്ത്രീയ സംഗീതോത്സവം",
+    monthsAgo: 6,
+    dayType: "mid",
+    endDaysOffset: 3,
+    description:
+      "പ്രമുഖ സംഗീതജ്ഞർ അണിനിരക്കുന്ന നാല് ദിവസത്തെ സന്ധ്യാ സംഗീത സദസ്സ്.",
+    status: "published",
+  },
+  {
+    slug: "seed-event-08-kannur-handloom-week",
+    title: "കണ്ണൂർ കൈത്തറി ഡിസൈൻ വാരം",
+    monthsAgo: 7,
+    dayType: "last",
+    description:
+      "കൈത്തറി നെയ്ത്തുശാലകളിലെ പുതിയ ഡിസൈനുകളുടെ പ്രദർശനവും യുവ ഡിസൈനർമാരുടെ ശിൽപ്പശാലയും.",
+    linkUrl: "https://example.com/events/kannur-handloom-week",
+    status: "published",
+  },
+  {
+    slug: "seed-event-09-kollam-coastal-run",
+    title: "Kollam Coastal Half Marathon & Wellness Expo",
+    monthsAgo: 8,
+    dayType: "first",
+    description:
+      "Community marathon along the Kollam coastline followed by a public health and fitness exhibition.",
+    status: "published",
+  },
+  {
+    slug: "seed-event-10-idukki-spice-trail",
+    title: "ഇടുക്കി ഹൈറേഞ്ച് പരിസ്ഥിതി-ടൂറിസം സംഗമം",
+    monthsAgo: 9,
+    dayType: "mid",
+    description:
+      "പശ്ചിമഘട്ട സംരക്ഷണവും ഉത്തരവാദിത്ത വിനോദസഞ്ചാരവും വിഷയമാക്കിയുള്ള പ്രാദേശിക സമ്മേളനം.",
+    status: "published",
+  },
+  {
+    slug: "seed-event-11-wayanad-tribal-craft",
+    title: "വയനാട് പരമ്പരാഗത കലാ-ഭക്ഷ്യ മേള",
+    monthsAgo: 11,
+    dayType: "last",
+    description:
+      "വയനാട്ടിലെ തനത് കാർഷിക വിഭവങ്ങളുടെയും കരകൗശല ഉൽപ്പന്നങ്ങളുടെയും വാർഷിക പ്രദർശനം.",
+    status: "published",
+  },
+  {
+    slug: "seed-event-draft-01-ernakulam-media-forum",
+    title: "എറണാകുളം ഡിജിറ്റൽ മീഡിയ ശിൽപ്പശാല (കരട്)",
+    monthsAgo: 0,
+    dayType: "mid",
+    description:
+      "പ്രസിദ്ധീകരണത്തിന് മുന്നോടിയായി തയ്യാറാക്കിയ കരട് ഇവന്റ് വിവരണം.",
+    status: "draft",
+  },
+];
+
 async function cleanSeedData(): Promise<void> {
   configureCloudinary();
 
@@ -559,6 +745,7 @@ async function cleanSeedData(): Promise<void> {
     : { slug: { $regex: /^seed-/ } };
 
   const deletedArticles = await Article.deleteMany(articleFilter);
+  const deletedEvents = await Event.deleteMany({ slug: { $regex: /^seed-event-/ } });
   const deletedAds = await Ad.deleteMany({ title: { $regex: /^SEED - / } });
   const deletedTags = await Tag.deleteMany({ slug: { $regex: /^seed-/ } });
   const deletedUser = seedUser
@@ -572,6 +759,7 @@ async function cleanSeedData(): Promise<void> {
     )) as { deleted?: Record<string, string> };
     cloudinaryDeleted = Object.keys(result.deleted ?? {}).length;
     await cloudinary.api.delete_folder(`${SEED_CLOUDINARY_PREFIX}/articles`).catch(() => {});
+    await cloudinary.api.delete_folder(`${SEED_CLOUDINARY_PREFIX}/events`).catch(() => {});
     await cloudinary.api.delete_folder(`${SEED_CLOUDINARY_PREFIX}/ads`).catch(() => {});
     await cloudinary.api.delete_folder(SEED_CLOUDINARY_PREFIX).catch(() => {});
   } catch (err) {
@@ -580,6 +768,7 @@ async function cleanSeedData(): Promise<void> {
 
   console.log("\n=== SEED CLEANUP COMPLETE ===");
   console.log(`Articles deleted : ${deletedArticles.deletedCount}`);
+  console.log(`Events deleted   : ${deletedEvents.deletedCount}`);
   console.log(`Ads deleted      : ${deletedAds.deletedCount}`);
   console.log(`Tags deleted     : ${deletedTags.deletedCount}`);
   console.log(`Seed user deleted: ${deletedUser.deletedCount}`);
@@ -1134,6 +1323,63 @@ async function runSeed(): Promise<void> {
     }
   }
 
+  // 5b. Events (11 published + 1 draft, 1200x625 cover images in travancore-post/seed/events)
+  let seededPublishedEvents = 0;
+  let seededDraftEvents = 0;
+
+  for (let i = 0; i < SEED_EVENTS.length; i += 1) {
+    const spec = SEED_EVENTS[i]!;
+    const eventBuf = await fetchOrGenerateEventImage(i + 1);
+    const uploaded = await uploadBufferToCloudinary(
+      eventBuf,
+      `${SEED_CLOUDINARY_PREFIX}/events`,
+      `event-${String(i + 1).padStart(2, "0")}`,
+    );
+    imagesUploaded += 1;
+
+    const eventDate = makeISTEventDate(spec.monthsAgo, spec.dayType);
+    const endDate = spec.endDaysOffset
+      ? new Date(eventDate.getTime() + spec.endDaysOffset * 24 * 60 * 60 * 1000)
+      : undefined;
+    const publishedAt = spec.status === "published" ? new Date(now - i * 3600 * 1000) : undefined;
+
+    await Event.findOneAndUpdate(
+      { slug: spec.slug },
+      {
+        $set: {
+          title: spec.title,
+          slug: spec.slug,
+          coverImage: {
+            url: uploaded.url,
+            publicId: uploaded.publicId,
+            alt: spec.title,
+          },
+          eventDate,
+          ...(endDate ? { endDate } : {}),
+          ...(spec.dateLabel ? { dateLabel: spec.dateLabel } : {}),
+          description: spec.description,
+          ...(spec.linkUrl ? { linkUrl: spec.linkUrl } : {}),
+          status: spec.status,
+          ...(publishedAt ? { publishedAt } : {}),
+          createdBy: adminUser._id,
+        },
+        $unset: {
+          ...(endDate ? {} : { endDate: "" }),
+          ...(spec.dateLabel ? {} : { dateLabel: "" }),
+          ...(spec.linkUrl ? {} : { linkUrl: "" }),
+          ...(publishedAt ? {} : { publishedAt: "" }),
+        },
+      },
+      { upsert: true, new: true },
+    );
+
+    if (spec.status === "published") {
+      seededPublishedEvents += 1;
+    } else {
+      seededDraftEvents += 1;
+    }
+  }
+
   // 6. Cache revalidation
   let revalidated = false;
   const revalidateSecret = env.REVALIDATE_SECRET?.trim();
@@ -1142,6 +1388,7 @@ async function runSeed(): Promise<void> {
       const clientBaseUrl = env.CLIENT_URL.replace(/\/+$/, "");
       const tagsToRevalidate = [
         "articles",
+        "events",
         ...REQUIRED_CATEGORIES.map((c) => `category:${c.slug}`),
       ];
       const res = await fetch(`${clientBaseUrl}/api/revalidate`, {
@@ -1175,6 +1422,10 @@ async function runSeed(): Promise<void> {
     {
       item: "Articles (by status)",
       details: `published=${articleCountsByStatus.published}, draft=${articleCountsByStatus.draft}, review=${articleCountsByStatus.review}, scheduled=${articleCountsByStatus.scheduled}, archived=${articleCountsByStatus.archived}`,
+    },
+    {
+      item: "Events (by status)",
+      details: `published=${seededPublishedEvents}, draft=${seededDraftEvents}`,
     },
     {
       item: "Ads (by state)",

@@ -40,18 +40,49 @@ interface RawPublicArticle {
   publishedAt: string;
 }
 
+interface PublicArticlesPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 interface PublicArticlesApiResponse {
   success: boolean;
   data?: {
     items: RawPublicArticle[];
+    pagination?: PublicArticlesPagination;
   };
 }
 
-export async function fetchPublicArticles(params: {
+function mapPublicArticle(item: RawPublicArticle): PublicArticleCard {
+  return {
+    id: item.id ?? item._id ?? item.slug,
+    slug: item.slug,
+    title: item.title,
+    summary: item.summary,
+    coverImage: item.coverImage ?? null,
+    category: item.category,
+    subcategory: item.subcategory ?? null,
+    publishedAt: item.publishedAt,
+  };
+}
+
+export interface FetchPublicArticlesPageResult {
+  ok: boolean;
+  items: PublicArticleCard[];
+  pagination: PublicArticlesPagination;
+}
+
+export async function fetchPublicArticlesPage(params: {
   category?: string;
+  subcategory?: string;
+  page?: number;
   limit: number;
-}): Promise<PublicArticleCard[]> {
+}): Promise<FetchPublicArticlesPageResult> {
+  const page = Math.max(1, params.page ?? 1);
   const search = new URLSearchParams({
+    page: String(page),
     limit: String(params.limit),
   });
 
@@ -59,12 +90,22 @@ export async function fetchPublicArticles(params: {
     Boolean(params.category) && params.category !== "all";
   if (isCategoryFiltered && params.category) {
     search.set("category", params.category);
+    if (params.subcategory) {
+      search.set("subcategory", params.subcategory);
+    }
   }
 
   const tags = ["articles"];
   if (isCategoryFiltered && params.category) {
     tags.push(`category:${params.category}`);
   }
+
+  const emptyPagination: PublicArticlesPagination = {
+    page,
+    limit: params.limit,
+    total: 0,
+    totalPages: 1,
+  };
 
   try {
     const res = await fetch(`${API_BASE_URL}/articles?${search.toString()}`, {
@@ -75,27 +116,31 @@ export async function fetchPublicArticles(params: {
     });
 
     if (!res.ok) {
-      return [];
+      return { ok: false, items: [], pagination: emptyPagination };
     }
 
     const json = (await res.json()) as PublicArticlesApiResponse;
     if (!json.success || !Array.isArray(json.data?.items)) {
-      return [];
+      return { ok: false, items: [], pagination: emptyPagination };
     }
 
-    return json.data.items.map((item) => ({
-      id: item.id ?? item._id ?? item.slug,
-      slug: item.slug,
-      title: item.title,
-      summary: item.summary,
-      coverImage: item.coverImage ?? null,
-      category: item.category,
-      subcategory: item.subcategory ?? null,
-      publishedAt: item.publishedAt,
-    }));
+    return {
+      ok: true,
+      items: json.data.items.map(mapPublicArticle),
+      pagination: json.data.pagination ?? emptyPagination,
+    };
   } catch {
-    return [];
+    return { ok: false, items: [], pagination: emptyPagination };
   }
+}
+
+export async function fetchPublicArticles(params: {
+  category?: string;
+  subcategory?: string;
+  limit: number;
+}): Promise<PublicArticleCard[]> {
+  const result = await fetchPublicArticlesPage(params);
+  return result.items;
 }
 
 export interface TrendingArticleCard extends PublicArticleCard {
