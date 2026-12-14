@@ -31,6 +31,8 @@ const SLOTS_SEED: SeedSlot[] = [
   { key: "category-sidebar-tall", name: "Category Sidebar Tall", layout: "category-default", format: "tall-box", order: 1 },
   { key: "category-sidebar-square", name: "Category Sidebar Square", layout: "category-default", format: "square-box", order: 2 },
   { key: "category-inline-wide", name: "Category Inline Wide", layout: "category-default", format: "billboard", order: 3 },
+  { key: "category-inline-wide-2", name: "Category Inline Wide 2", layout: "category-default", format: "billboard", order: 4 },
+  { key: "category-inline-wide-3", name: "Category Inline Wide 3", layout: "category-default", format: "billboard", order: 5 },
 
   { key: "article-sidebar-square", name: "Article Sidebar Square", layout: "article", format: "square-box", order: 1 },
   { key: "article-sidebar-tall", name: "Article Sidebar Tall", layout: "article", format: "tall-box", order: 2 },
@@ -38,6 +40,9 @@ const SLOTS_SEED: SeedSlot[] = [
   { key: "article-bottom-wide", name: "Article Bottom Wide", layout: "article", format: "leaderboard", order: 4 },
 
   { key: "search-top-strip", name: "Search Top Strip", layout: "search", format: "strip", order: 1 },
+
+  { key: "podcast-sidebar-left", name: "Podcast Sidebar Left", layout: "podcast", format: "skyscraper", order: 1 },
+  { key: "podcast-sidebar-right", name: "Podcast Sidebar Right", layout: "podcast", format: "skyscraper", order: 2 },
 ];
 
 async function seedSlots(): Promise<void> {

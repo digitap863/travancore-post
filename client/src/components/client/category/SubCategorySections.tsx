@@ -1,41 +1,34 @@
-"use client";
-
 import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
-import { SubCategory } from "@/lib/category/subCategoryData";
-import AdBanner from "../home/AdBanner";
-
-
-interface AdSlot {
-  image: string;
-  href?: string;
-}
+import AdSlot from "@/components/client/ads/AdSlot";
+import {
+  attachSectionAds,
+  ROWS_PER_AD,
+} from "@/lib/category/categoryAdCadence";
+import type { CategorySubSectionData } from "@/lib/category/categoryData";
 
 interface SubCategorySectionsProps {
-  subCategories: SubCategory[];
-  ads?: AdSlot[];   // ads are used in order and repeat if there are more slots than ads
-  adEvery?: number; // insert an ad after every N sub categories (default 3)
+  subCategories: CategorySubSectionData[];
+  adEvery?: number;
 }
 
 export default function SubCategorySections({
   subCategories,
-  ads = [],
-  adEvery = 3,
+  adEvery = ROWS_PER_AD,
 }: SubCategorySectionsProps) {
   // Skip empty sub categories first, so the "every 3" count only uses visible blocks
   const visible = subCategories.filter((s) => s.news.length > 0);
+  if (visible.length === 0) return null;
+
+  const sectionsWithAds = attachSectionAds(visible, adEvery);
 
   return (
     <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-10 sm:gap-12">
-        {visible.map((sub, index) => {
+        {sectionsWithAds.map(({ section: sub, adSlotAfter }) => {
           const news = sub.news.slice(0, 4);
-          const position = index + 1;
-          const isLast = position === visible.length;
-          const showAd = ads.length > 0 && position % adEvery === 0 && !isLast;
-          const ad = ads[(position / adEvery - 1) % (ads.length || 1)];
 
           return (
             <Fragment key={sub.id}>
@@ -65,30 +58,37 @@ export default function SubCategorySections({
                       className="group block"
                     >
                       <div className="relative w-full aspect-[16/10] rounded-[4px] overflow-hidden bg-neutral-300 dark:bg-[#1E293B]">
-                        <Image
-                          src={n.image}
-                          alt={n.title}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 250px"
-                          className="object-cover"
-                        />
+                        {n.image ? (
+                          <Image
+                            src={n.image}
+                            alt={n.imageAlt || n.title}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 250px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="h-full w-full bg-neutral-300 dark:bg-[#1E293B]" />
+                        )}
                       </div>
                       <h3 className="font-malayalam text-[14px] leading-[20px] font-medium text-[#1A1A1A] dark:text-[#F3F4F6] mt-2.5 line-clamp-3 group-hover:text-[#1E6BB8] dark:group-hover:text-[#60A5FA] transition-colors">
                         {n.title}
                       </h3>
-                      <p className="text-[10px] leading-[12px] text-[#888] dark:text-[#9CA3AF] mt-2">{n.time}</p>
+                      <p className="text-[10px] leading-[12px] text-[#888] dark:text-[#9CA3AF] mt-2">
+                        {n.time}
+                      </p>
                     </Link>
                   ))}
                 </div>
               </div>
 
               {/* Full-width ad after every N sub categories */}
-              {showAd && ad && (
-                <AdBanner
-                  src={ad.image}
-                  alt="Advertisement"
-                  href={ad.href || "/advertisement"}
-                  aspectClass="aspect-[1040/120]"
+              {adSlotAfter && (
+                <AdSlot
+                  slotKey={adSlotAfter}
+                  fallbackWidth={1352}
+                  fallbackHeight={169}
+                  fallbackMobileHidden
+                  className="mx-auto"
                 />
               )}
             </Fragment>
