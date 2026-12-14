@@ -36,7 +36,6 @@ async function HomeFeed() {
       />
       <AdRow />
       <VideoProductionBanner />
-      <Footer />
     </>
   );
 }
@@ -44,7 +43,6 @@ async function HomeFeed() {
 export default function Home() {
   return (
     <AdsProvider layout="home">
-      <Navbar />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeFeed />
       </Suspense>

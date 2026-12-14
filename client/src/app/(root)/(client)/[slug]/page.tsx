@@ -8,7 +8,6 @@ import { subCategories } from "@/lib/category/subCategoryData";
 export default function page() {
     return (
         <>
-            <Navbar />
             <CategoryHero title="Business" items={categoryHeroItems} adImage="/images/temp/ad1.png" />
             <SubCategorySections
                 subCategories={subCategories}
@@ -17,7 +16,6 @@ export default function page() {
                     { image: "/images/temp/ad1.png", href: "/advertisement" },
                 ]}
             />
-            <Footer />
         </>
     )
 }

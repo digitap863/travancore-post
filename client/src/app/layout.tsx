@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import {Montserrat, Noto_Sans_Malayalam } from "next/font/google";
+import { Montserrat, Noto_Sans_Malayalam } from "next/font/google";
 import "./globals.css";
+import Navbar from "@/components/client/Navbar";
+import Footer from "@/components/client/Footer";
 
 const notoSansMalayalam = Noto_Sans_Malayalam({
   variable: "--font-noto-sans-malayalam",
@@ -33,7 +35,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Navbar />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }
