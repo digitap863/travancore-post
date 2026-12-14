@@ -1,0 +1,460 @@
+[
+  {
+    "_id": "6b1a399c890186e83c26d85d",
+    "title": "SEED - Site Header Banner",
+    "__v": 3,
+    "advertiserName": "Sample Resort",
+    "createdAt": "2026-12-10T05:33:16.515Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796893232/travancore-post/ads/qadgx75olnfzwbn1odac.webp",
+      "publicId": "travancore-post/ads/qadgx75olnfzwbn1odac",
+      "alt": "SEED - Site Header Banner creative",
+      "width": 5264,
+      "height": 2880
+    },
+    "endDate": "2027-01-09T05:33:00.000Z",
+    "slots": [
+      "home-mid-strip"
+    ],
+    "startDate": "2026-12-09T05:33:00.000Z",
+    "status": "active",
+    "targetUrl": "https://example.com/site-header-banner",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T09:00:40.813Z",
+    "weight": 3
+  },
+  {
+    "_id": "6b1a399d890186e83c26d85e",
+    "title": "SEED - Home Hero Below",
+    "__v": 0,
+    "advertiserName": "Sample Realty",
+    "createdAt": "2026-12-10T05:33:17.498Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880796/travancore-post/seed/ads/seed-home-hero-below-desktop.png",
+      "publicId": "travancore-post/seed/ads/seed-home-hero-below-desktop",
+      "alt": "SEED - Home Hero Below creative",
+      "width": 970,
+      "height": 90
+    },
+    "endDate": "2027-01-09T05:33:07.783Z",
+    "slots": [
+      "home-hero-below"
+    ],
+    "startDate": "2026-12-09T05:33:07.783Z",
+    "status": "active",
+    "targetUrl": "https://example.com/home-hero-below",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T05:33:17.498Z",
+    "weight": 1
+  },
+  {
+    "_id": "6b1a399e890186e83c26d85f",
+    "title": "SEED - Home Sidebar Tall",
+    "__v": 1,
+    "advertiserName": "Sample Media",
+    "createdAt": "2026-12-10T05:33:18.584Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796883471/travancore-post/ads/ndtfsb7e6pyd21moljuu.webp",
+      "publicId": "travancore-post/ads/ndtfsb7e6pyd21moljuu",
+      "alt": "SEED - Home Sidebar Tall creative",
+      "width": 180,
+      "height": 360
+    },
+    "endDate": "2027-01-09T05:33:00.000Z",
+    "slots": [
+      "home-sidebar-tall",
+      "article-sidebar-tall",
+      "category-sidebar-tall"
+    ],
+    "startDate": "2026-12-09T05:33:00.000Z",
+    "status": "active",
+    "targetUrl": "https://example.com/home-sidebar-tall",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T06:17:57.663Z",
+    "weight": 3
+  },
+  {
+    "_id": "6b1a399f890186e83c26d860",
+    "title": "SEED - Home Sidebar Square A",
+    "__v": 0,
+    "advertiserName": "Sample Resort",
+    "createdAt": "2026-12-10T05:33:19.569Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880798/travancore-post/seed/ads/seed-home-sidebar-square-a-desktop.png",
+      "publicId": "travancore-post/seed/ads/seed-home-sidebar-square-a-desktop",
+      "alt": "SEED - Home Sidebar Square A creative",
+      "width": 300,
+      "height": 250
+    },
+    "endDate": "2027-01-09T05:33:07.783Z",
+    "slots": [
+      "home-sidebar-square"
+    ],
+    "startDate": "2026-12-09T05:33:07.783Z",
+    "status": "active",
+    "targetUrl": "https://example.com/home-sidebar-square",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T05:33:19.569Z",
+    "weight": 1
+  },
+  {
+    "_id": "6b1a39a0890186e83c26d861",
+    "title": "SEED - Home Sidebar Square B (Weighted)",
+    "__v": 0,
+    "advertiserName": "Sample Realty",
+    "createdAt": "2026-12-10T05:33:20.661Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880799/travancore-post/seed/ads/seed-home-sidebar-square-b-weighted-desktop.png",
+      "publicId": "travancore-post/seed/ads/seed-home-sidebar-square-b-weighted-desktop",
+      "alt": "SEED - Home Sidebar Square B (Weighted) creative",
+      "width": 300,
+      "height": 250
+    },
+    "endDate": "2027-01-09T05:33:07.783Z",
+    "slots": [
+      "home-sidebar-square"
+    ],
+    "startDate": "2026-12-09T05:33:07.783Z",
+    "status": "active",
+    "targetUrl": "https://example.com/home-sidebar-square",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T05:33:20.661Z",
+    "weight": 3
+  },
+  {
+    "_id": "6b1a39a1890186e83c26d863",
+    "title": "SEED - Home Mid Wide",
+    "__v": 0,
+    "advertiserName": "Sample Media",
+    "createdAt": "2026-12-10T05:33:21.645Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880800/travancore-post/seed/ads/seed-home-mid-wide-desktop.png",
+      "publicId": "travancore-post/seed/ads/seed-home-mid-wide-desktop",
+      "alt": "SEED - Home Mid Wide creative",
+      "width": 970,
+      "height": 90
+    },
+    "endDate": "2027-01-09T05:33:07.783Z",
+    "slots": [
+      "home-mid-wide"
+    ],
+    "startDate": "2026-12-09T05:33:07.783Z",
+    "status": "active",
+    "targetUrl": "https://example.com/home-mid-wide",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T05:33:21.645Z",
+    "weight": 1
+  },
+  {
+    "_id": "6b1a39a2890186e83c26d865",
+    "title": "SEED - Home Business Top",
+    "__v": 0,
+    "advertiserName": "Sample Realty",
+    "createdAt": "2026-12-10T05:33:22.731Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880801/travancore-post/seed/ads/seed-home-business-top-desktop.png",
+      "publicId": "travancore-post/seed/ads/seed-home-business-top-desktop",
+      "alt": "SEED - Home Business Top creative",
+      "width": 970,
+      "height": 90
+    },
+    "endDate": "2027-01-09T05:33:07.783Z",
+    "slots": [
+      "home-business-top"
+    ],
+    "startDate": "2026-12-09T05:33:07.783Z",
+    "status": "active",
+    "targetUrl": "https://example.com/home-business-top",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T05:33:22.731Z",
+    "weight": 1
+  },
+  {
+    "_id": "6b1a39a3890186e83c26d866",
+    "title": "SEED - Site Footer Banner",
+    "__v": 0,
+    "advertiserName": "Sample Resort",
+    "createdAt": "2026-12-10T05:33:23.739Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880802/travancore-post/seed/ads/seed-site-footer-banner-desktop.png",
+      "publicId": "travancore-post/seed/ads/seed-site-footer-banner-desktop",
+      "alt": "SEED - Site Footer Banner creative",
+      "width": 970,
+      "height": 90
+    },
+    "endDate": "2027-01-09T05:33:07.783Z",
+    "slots": [
+      "site-footer-banner"
+    ],
+    "startDate": "2026-12-09T05:33:07.783Z",
+    "status": "active",
+    "targetUrl": "https://example.com/site-footer-banner",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T05:33:23.739Z",
+    "weight": 1
+  },
+  {
+    "_id": "6b1a39a5890186e83c26d867",
+    "title": "SEED - Search Top Strip (Desktop + Mobile)",
+    "__v": 0,
+    "advertiserName": "Sample Media",
+    "createdAt": "2026-12-10T05:33:25.565Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880803/travancore-post/seed/ads/seed-search-top-strip-desktop-mobile-desktop.png",
+      "publicId": "travancore-post/seed/ads/seed-search-top-strip-desktop-mobile-desktop",
+      "alt": "SEED - Search Top Strip (Desktop + Mobile) creative",
+      "width": 468,
+      "height": 60
+    },
+    "endDate": "2027-01-09T05:33:07.783Z",
+    "mobileCreative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880804/travancore-post/seed/ads/seed-search-top-strip-desktop-mobile-mobile.png",
+      "publicId": "travancore-post/seed/ads/seed-search-top-strip-desktop-mobile-mobile",
+      "alt": "SEED - Search Top Strip (Desktop + Mobile) mobile creative",
+      "width": 320,
+      "height": 50
+    },
+    "slots": [
+      "search-top-strip"
+    ],
+    "startDate": "2026-12-09T05:33:07.783Z",
+    "status": "active",
+    "targetUrl": "https://example.com/search-top-strip",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T05:33:25.565Z",
+    "weight": 1
+  },
+  {
+    "_id": "6b1a39a6890186e83c26d868",
+    "title": "SEED - Business Category Sidebar Square",
+    "__v": 0,
+    "advertiserName": "Sample Realty",
+    "createdAt": "2026-12-10T05:33:26.561Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880805/travancore-post/seed/ads/seed-business-category-sidebar-square-desktop.png",
+      "publicId": "travancore-post/seed/ads/seed-business-category-sidebar-square-desktop",
+      "alt": "SEED - Business Category Sidebar Square creative",
+      "width": 300,
+      "height": 250
+    },
+    "endDate": "2027-01-09T05:33:07.783Z",
+    "slots": [
+      "category-sidebar-square"
+    ],
+    "startDate": "2026-12-09T05:33:07.783Z",
+    "status": "active",
+    "targetUrl": "https://example.com/category-sidebar-square",
+    "targeting": {
+      "layouts": [],
+      "categories": [
+        "6b18f4d019cfca951a41b693"
+      ],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T05:33:26.561Z",
+    "weight": 1
+  },
+  {
+    "_id": "6b1a39a7890186e83c26d869",
+    "title": "SEED - Malayalam Article Sidebar Square",
+    "__v": 1,
+    "advertiserName": "Sample Media",
+    "createdAt": "2026-12-10T05:33:27.542Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796883389/travancore-post/ads/lmucuu69t9ubs2izcbdi.webp",
+      "publicId": "travancore-post/ads/lmucuu69t9ubs2izcbdi",
+      "alt": "SEED - Malayalam Article Sidebar Square creative",
+      "width": 1200,
+      "height": 900
+    },
+    "endDate": "2027-01-09T05:33:00.000Z",
+    "slots": [
+      "article-sidebar-square",
+      "article-inline",
+      "category-sidebar-square",
+      "home-sidebar-square",
+      "home-bottom-left"
+    ],
+    "startDate": "2026-12-09T05:33:00.000Z",
+    "status": "active",
+    "targetUrl": "https://example.com/article-sidebar-square",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": [
+        "ml"
+      ]
+    },
+    "updatedAt": "2026-12-10T06:16:38.858Z",
+    "weight": 3
+  },
+  {
+    "_id": "6b1a39a8890186e83c26d86a",
+    "title": "SEED - Paused Campaign",
+    "__v": 1,
+    "advertiserName": "Sample Resort",
+    "createdAt": "2026-12-10T05:33:29.317Z",
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796885965/travancore-post/ads/jkeukxk599yt1tyh50jf.webp",
+      "publicId": "travancore-post/ads/jkeukxk599yt1tyh50jf",
+      "alt": "SEED - Paused Campaign creative",
+      "width": 779,
+      "height": 831
+    },
+    "endDate": "2027-01-09T05:33:00.000Z",
+    "slots": [
+      "article-sidebar-square",
+      "article-inline",
+      "category-sidebar-square",
+      "home-sidebar-square",
+      "home-bottom-left"
+    ],
+    "startDate": "2026-12-09T05:33:00.000Z",
+    "status": "active",
+    "targetUrl": "https://example.com/article-inline",
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "updatedAt": "2026-12-10T06:59:31.181Z",
+    "weight": 4
+  },
+  {
+    "_id": "6b1a3b5b12b7d94522067c41",
+    "advertiserName": "Sample Media",
+    "title": "SEED - Scheduled Next Week Campaign (Copy)",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796884742/travancore-post/ads/twir3wvwxwz7yok1fpg2.webp",
+      "publicId": "travancore-post/ads/twir3wvwxwz7yok1fpg2",
+      "alt": "SEED - Scheduled Next Week Campaign creative",
+      "width": 919,
+      "height": 512
+    },
+    "targetUrl": "https://example.com/article-bottom-wide",
+    "slots": [
+      "site-header-banner"
+    ],
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "startDate": "2026-12-10T05:39:00.000Z",
+    "endDate": "2026-12-31T05:39:00.000Z",
+    "status": "active",
+    "weight": 2,
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "createdAt": "2026-12-10T05:40:43.721Z",
+    "updatedAt": "2026-12-10T06:39:09.119Z",
+    "__v": 1
+  },
+  {
+    "_id": "6b1a419212b7d94522067c42",
+    "advertiserName": "dummy",
+    "title": "festive",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796882803/travancore-post/ads/idn874xjc0ts2lslujr5.webp",
+      "publicId": "travancore-post/ads/idn874xjc0ts2lslujr5",
+      "alt": "festive",
+      "width": 300,
+      "height": 600
+    },
+    "targetUrl": "https://drive.google.com/drive/my-drive",
+    "slots": [
+      "article-sidebar-tall",
+      "category-sidebar-tall",
+      "home-sidebar-tall"
+    ],
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "startDate": "2026-12-10T06:02:00.000Z",
+    "endDate": "2027-01-09T06:02:00.000Z",
+    "status": "active",
+    "weight": 2,
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "createdAt": "2026-12-10T06:07:14.015Z",
+    "updatedAt": "2026-12-10T06:07:14.015Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a684d4d1b04c83f0bcbf2",
+    "advertiserName": "dummy",
+    "title": "dummy",
+    "creative": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796892719/travancore-post/ads/zqodns3zzytmb5sswtyf.webp",
+      "publicId": "travancore-post/ads/zqodns3zzytmb5sswtyf",
+      "alt": "running",
+      "width": 5264,
+      "height": 2880
+    },
+    "targetUrl": "https://localhost:3000",
+    "slots": [
+      "home-bottom-right"
+    ],
+    "targeting": {
+      "layouts": [],
+      "categories": [],
+      "languages": []
+    },
+    "startDate": "2026-12-10T08:51:00.000Z",
+    "endDate": "2027-01-09T08:51:00.000Z",
+    "status": "active",
+    "weight": 2,
+    "createdBy": "6b17c8562ed8b6b7952a2885",
+    "createdAt": "2026-12-10T08:52:29.351Z",
+    "updatedAt": "2026-12-10T08:52:29.351Z",
+    "__v": 0
+  }
+]

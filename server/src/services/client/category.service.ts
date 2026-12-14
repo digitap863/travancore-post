@@ -1,9 +1,9 @@
-import { Category, type IBilingualText } from "../../models/Category.js";
+import { Category } from "../../models/Category.js";
 import type { ISubcategory } from "../../models/Subcategory.js";
 
 export interface PublicSubcategoryNode {
   id: string;
-  name: IBilingualText;
+  name: string;
   slug: string;
   isQuickLink: boolean;
   order: number;
@@ -11,7 +11,7 @@ export interface PublicSubcategoryNode {
 
 export interface CategoryTreeNode {
   id: string;
-  name: IBilingualText;
+  name: string;
   slug: string;
   showInMenu: boolean;
   order: number;
@@ -37,7 +37,7 @@ export async function getPublicCategoryTree(): Promise<CategoryTreeNode[]> {
       )
       .map((sub) => ({
         id: sub._id.toString(),
-        name: { en: sub.name.en, ml: sub.name.ml },
+        name: sub.name,
         slug: sub.slug,
         isQuickLink: Boolean(sub.isQuickLink),
         order: sub.order,
@@ -45,7 +45,7 @@ export async function getPublicCategoryTree(): Promise<CategoryTreeNode[]> {
 
     return {
       id: cat._id.toString(),
-      name: { en: cat.name.en, ml: cat.name.ml },
+      name: cat.name,
       slug: cat.slug,
       showInMenu: cat.showInMenu,
       order: cat.order,

@@ -61,3 +61,28 @@ export function generateSignedUpload(
     maxFileSizeBytes: MAX_UPLOAD_SIZE_BYTES,
   };
 }
+
+/**
+ * Deletes a Cloudinary asset by publicId. Never throws so caller deletions are not blocked.
+ */
+export async function deleteCloudinaryImage(publicId?: string): Promise<void> {
+  if (!publicId?.trim()) return;
+
+  const cloudName = env.CLOUDINARY_CLOUD_NAME?.trim();
+  const apiKey = env.CLOUDINARY_API_KEY?.trim();
+  const apiSecret = env.CLOUDINARY_API_SECRET?.trim();
+  if (!cloudName || !apiKey || !apiSecret) return;
+
+  try {
+    cloudinary.config({
+      cloud_name: cloudName,
+      api_key: apiKey,
+      api_secret: apiSecret,
+    });
+    await cloudinary.uploader.destroy(publicId.trim(), {
+      resource_type: "image",
+    });
+  } catch (err) {
+    console.warn(`[Media] Failed to delete Cloudinary asset ${publicId}:`, err);
+  }
+}

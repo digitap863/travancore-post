@@ -25,11 +25,10 @@ import { Button } from "@/components/ui/Button";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { Modal } from "@/components/ui/Modal";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
-import type { ArticleLanguage, MediaImage } from "@/types/api";
+import type { MediaImage } from "@/types/api";
 
 interface RichTextEditorProps {
   initialContent?: Record<string, unknown>;
-  language: ArticleLanguage;
   readOnly?: boolean;
   onChange: (data: { body: Record<string, unknown>; bodyHtml: string }) => void;
   error?: string;
@@ -37,7 +36,6 @@ interface RichTextEditorProps {
 
 export function RichTextEditor({
   initialContent,
-  language,
   readOnly = false,
   onChange,
   error,
@@ -79,10 +77,7 @@ export function RichTextEditor({
         },
       }),
       Placeholder.configure({
-        placeholder:
-          language === "ml"
-            ? "വാർത്തയുടെ വിശദാംശങ്ങൾ ഇവിടെ എഴുതുക…"
-            : "Write your article here…",
+        placeholder: "വാർത്തയുടെ വിശദാംശങ്ങൾ ഇവിടെ എഴുതുക…",
       }),
       CharacterCount,
     ],
@@ -98,9 +93,8 @@ export function RichTextEditor({
     },
     editorProps: {
       attributes: {
-        class: `prose prose-sm sm:prose-base max-w-none min-h-[340px] px-4 py-3 outline-none text-[#111827] ${
-          language === "ml" ? "font-ml" : ""
-        }`,
+        class:
+          "prose prose-sm sm:prose-base max-w-none min-h-[340px] px-4 py-3 outline-none text-[#111827] font-ml",
       },
     },
   });

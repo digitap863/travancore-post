@@ -18,8 +18,7 @@ interface CategoryFormModalProps {
 }
 
 interface FieldErrors {
-  nameEn?: string;
-  nameMl?: string;
+  name?: string;
   slug?: string;
 }
 
@@ -44,8 +43,7 @@ export function CategoryFormModal({
   const showToast = useToastStore((state) => state.showToast);
   const { createCategory, updateCategory } = useCategoryStore();
 
-  const [nameEn, setNameEn] = useState("");
-  const [nameMl, setNameMl] = useState("");
+  const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [showInMenu, setShowInMenu] = useState(true);
@@ -61,15 +59,13 @@ export function CategoryFormModal({
     if (!isOpen) return;
 
     if (editingCategory) {
-      setNameEn(editingCategory.name.en);
-      setNameMl(editingCategory.name.ml);
+      setName(editingCategory.name);
       setSlug(editingCategory.slug);
       setSlugTouched(true);
       setShowInMenu(editingCategory.showInMenu);
       setIsActive(editingCategory.isActive);
     } else {
-      setNameEn("");
-      setNameMl("");
+      setName("");
       setSlug("");
       setSlugTouched(false);
       setShowInMenu(true);
@@ -79,8 +75,8 @@ export function CategoryFormModal({
     setServerError("");
   }, [isOpen, editingCategory]);
 
-  const handleEnglishNameChange = (value: string) => {
-    setNameEn(value);
+  const handleNameChange = (value: string) => {
+    setName(value);
     if (!slugTouched) {
       setSlug(toSlug(value));
     }
@@ -93,20 +89,13 @@ export function CategoryFormModal({
 
   const validate = (): boolean => {
     const errors: FieldErrors = {};
-    const trimmedEn = nameEn.trim();
-    const trimmedMl = nameMl.trim();
+    const trimmedName = name.trim();
     const trimmedSlug = slug.trim().toLowerCase();
 
-    if (!trimmedEn) {
-      errors.nameEn = "English name is required.";
-    } else if (trimmedEn.length > 100) {
-      errors.nameEn = "English name must be 100 characters or fewer.";
-    }
-
-    if (!trimmedMl) {
-      errors.nameMl = "Malayalam name is required.";
-    } else if (trimmedMl.length > 100) {
-      errors.nameMl = "Malayalam name must be 100 characters or fewer.";
+    if (!trimmedName) {
+      errors.name = "Name is required.";
+    } else if (trimmedName.length > 100) {
+      errors.name = "Name must be 100 characters or fewer.";
     }
 
     if (!trimmedSlug) {
@@ -130,7 +119,7 @@ export function CategoryFormModal({
     setSubmitting(true);
     try {
       const payload = {
-        name: { en: nameEn.trim(), ml: nameMl.trim() },
+        name: name.trim(),
         slug: slug.trim().toLowerCase(),
         showInMenu,
         isActive,
@@ -182,44 +171,22 @@ export function CategoryFormModal({
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label
-            htmlFor="cat-name-en"
+            htmlFor="cat-name"
             className="mb-1.5 block text-[13px] font-medium text-[#374151]"
           >
-            English Name <span className="text-[#C81E2B]">*</span>
+            Name <span className="text-[#C81E2B]">*</span>
           </label>
           <input
-            id="cat-name-en"
+            id="cat-name"
             type="text"
-            value={nameEn}
-            onChange={(e) => handleEnglishNameChange(e.target.value)}
+            value={name}
+            onChange={(e) => handleNameChange(e.target.value)}
             placeholder="e.g. Kerala"
             className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
           />
-          {fieldErrors.nameEn && (
+          {fieldErrors.name && (
             <p className="mt-1 text-[12.5px] text-[#C81E2B]">
-              {fieldErrors.nameEn}
-            </p>
-          )}
-        </div>
-
-        <div>
-          <label
-            htmlFor="cat-name-ml"
-            className="mb-1.5 block text-[13px] font-medium text-[#374151]"
-          >
-            Malayalam Name <span className="text-[#C81E2B]">*</span>
-          </label>
-          <input
-            id="cat-name-ml"
-            type="text"
-            value={nameMl}
-            onChange={(e) => setNameMl(e.target.value)}
-            placeholder="ഉദാ. കേരളം"
-            className="font-ml h-11 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-[14.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
-          />
-          {fieldErrors.nameMl && (
-            <p className="mt-1 text-[12.5px] text-[#C81E2B]">
-              {fieldErrors.nameMl}
+              {fieldErrors.name}
             </p>
           )}
         </div>

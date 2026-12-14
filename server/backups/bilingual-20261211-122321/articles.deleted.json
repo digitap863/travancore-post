@@ -1,0 +1,713 @@
+[
+  {
+    "_id": "6b19138fdb0c5a1d541643b6",
+    "translationGroupId": "6b19138fdb0c5a1d541643b5",
+    "language": "en",
+    "slug": "kochi-metro-phase-2-expansion-begins",
+    "title": "Kochi Metro Phase 2 Expansion Begins",
+    "summary": "Construction work on the Infopark corridor kicks off this week.",
+    "body": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Full story..."
+            }
+          ]
+        }
+      ]
+    },
+    "bodyHtml": "<p>Full story...</p>",
+    "category": "6b18e7b932c6bd465f61a5e2",
+    "subcategory": "6b18eb6af1311fcf0c53874d",
+    "tags": [
+      "6b1913512881ab1acf3cd7a5"
+    ],
+    "author": "6b17c8562ed8b6b7952a2885",
+    "status": "draft",
+    "viewCount": 0,
+    "createdAt": "2026-12-09T08:38:39.817Z",
+    "updatedAt": "2026-12-10T11:26:07.989Z",
+    "__v": 1,
+    "statusHistory": []
+  },
+  {
+    "_id": "6b1a3994890186e83c26d835",
+    "slug": "seed-en-business-01-startup-export",
+    "language": "en",
+    "__v": 0,
+    "author": "6b1a3976890186e83c26d815",
+    "body": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Early-stage firms will receive technical mentorship and funding support for international trade expos. Local officials and community representatives worked together to finalize the initial implementation roadmap."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Key Highlights"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for Special export support program announced for small startups in Kochi."
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Time-bound execution with quality checks"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Transparent local committee participation"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Regular public progress updates"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements."
+            }
+          ]
+        }
+      ]
+    },
+    "bodyHtml": "<p>Early-stage firms will receive technical mentorship and funding support for international trade expos. Local officials and community representatives worked together to finalize the initial implementation roadmap.</p><h2>Key Highlights</h2><p>Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for Special export support program announced for small startups in Kochi.</p><ul><li><p>Time-bound execution with quality checks</p></li><li><p>Transparent local committee participation</p></li><li><p>Regular public progress updates</p></li></ul><p>A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track.</p><p>By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements.</p>",
+    "category": "6b18f4d019cfca951a41b693",
+    "coverImage": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880780/travancore-post/seed/articles/cover-08.jpg",
+      "publicId": "travancore-post/seed/articles/cover-08",
+      "alt": "Travancore Post news illustration 8"
+    },
+    "createdAt": "2026-12-10T02:18:07.783Z",
+    "publishedAt": "2026-12-10T02:35:07.783Z",
+    "status": "published",
+    "statusHistory": [
+      {
+        "from": "draft",
+        "to": "published",
+        "by": "6b1a3976890186e83c26d815",
+        "at": "2026-12-10T02:35:07.783Z",
+        "note": "Seeded English translation"
+      }
+    ],
+    "subcategory": "6b18f4d119cfca951a41b69a",
+    "summary": "Early-stage firms will receive technical mentorship and funding support for international trade expos.",
+    "tags": [
+      "6b1a3978890186e83c26d81c",
+      "6b1a3978890186e83c26d81f",
+      "6b1a3977890186e83c26d816"
+    ],
+    "title": "Special export support program announced for small startups in Kochi",
+    "translationGroupId": "6b1a39947593191c87ed21f4",
+    "updatedAt": "2026-12-10T02:28:07.783Z",
+    "viewCount": 1322
+  },
+  {
+    "_id": "6b1a3995890186e83c26d847",
+    "language": "en",
+    "slug": "seed-en-health-01-monsoon-clinic",
+    "__v": 0,
+    "author": "6b1a3976890186e83c26d815",
+    "body": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Rapid screening and community awareness drives are being rolled out alongside local bodies. Local officials and community representatives worked together to finalize the initial implementation roadmap."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Key Highlights"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for Special fever clinics opened at primary health centers for monsoon season."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements."
+            }
+          ]
+        }
+      ]
+    },
+    "bodyHtml": "<p>Rapid screening and community awareness drives are being rolled out alongside local bodies. Local officials and community representatives worked together to finalize the initial implementation roadmap.</p><h2>Key Highlights</h2><p>Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for Special fever clinics opened at primary health centers for monsoon season.</p><p>A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track.</p><p>By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements.</p>",
+    "category": "6b18f4d519cfca951a41b6b0",
+    "coverImage": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880785/travancore-post/seed/articles/cover-11.jpg",
+      "publicId": "travancore-post/seed/articles/cover-11",
+      "alt": "Travancore Post news illustration 11"
+    },
+    "createdAt": "2026-12-08T17:18:07.783Z",
+    "publishedAt": "2026-12-08T17:35:07.783Z",
+    "status": "published",
+    "statusHistory": [
+      {
+        "from": "draft",
+        "to": "published",
+        "by": "6b1a3976890186e83c26d815",
+        "at": "2026-12-08T17:35:07.783Z",
+        "note": "Seeded English translation"
+      }
+    ],
+    "subcategory": "6b18f4d519cfca951a41b6b1",
+    "summary": "Rapid screening and community awareness drives are being rolled out alongside local bodies.",
+    "tags": [
+      "6b1a3978890186e83c26d81f",
+      "6b1a3977890186e83c26d816"
+    ],
+    "title": "Special fever clinics opened at primary health centers for monsoon season",
+    "translationGroupId": "6b1a39967593191c87ed2203",
+    "updatedAt": "2026-12-08T17:28:07.783Z",
+    "viewCount": 1515
+  },
+  {
+    "_id": "6b1a3995890186e83c26d840",
+    "language": "en",
+    "slug": "seed-en-india-01-solar-grid",
+    "__v": 0,
+    "author": "6b1a3976890186e83c26d815",
+    "body": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The transmission corridor will connect industrial parks across ten states with renewable generation hubs. Local officials and community representatives worked together to finalize the initial implementation roadmap."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Key Highlights"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for New national grid expansion cleared to boost solar power capacity."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements."
+            }
+          ]
+        }
+      ]
+    },
+    "bodyHtml": "<p>The transmission corridor will connect industrial parks across ten states with renewable generation hubs. Local officials and community representatives worked together to finalize the initial implementation roadmap.</p><h2>Key Highlights</h2><p>Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for New national grid expansion cleared to boost solar power capacity.</p><p>A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track.</p><p>By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements.</p>",
+    "category": "6b18f4cf19cfca951a41b68c",
+    "coverImage": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880774/travancore-post/seed/articles/cover-05.jpg",
+      "publicId": "travancore-post/seed/articles/cover-05",
+      "alt": "Travancore Post news illustration 5"
+    },
+    "createdAt": "2026-12-09T09:18:07.783Z",
+    "publishedAt": "2026-12-09T09:35:07.783Z",
+    "status": "published",
+    "statusHistory": [
+      {
+        "from": "draft",
+        "to": "published",
+        "by": "6b1a3976890186e83c26d815",
+        "at": "2026-12-09T09:35:07.783Z",
+        "note": "Seeded English translation"
+      }
+    ],
+    "subcategory": "6b18f4d019cfca951a41b690",
+    "summary": "The transmission corridor will connect industrial parks across ten states with renewable generation hubs.",
+    "tags": [
+      "6b1a3977890186e83c26d819",
+      "6b1a3978890186e83c26d81c"
+    ],
+    "title": "New national grid expansion cleared to boost solar power capacity",
+    "translationGroupId": "6b1a39957593191c87ed21fd",
+    "updatedAt": "2026-12-09T09:28:07.783Z",
+    "viewCount": 1339
+  },
+  {
+    "_id": "6b1a3994890186e83c26d83b",
+    "language": "en",
+    "slug": "seed-en-kerala-01-monsoon-prep",
+    "__v": 0,
+    "author": "6b1a3976890186e83c26d815",
+    "body": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Public works, power, and agriculture departments are coordinating pre-monsoon preparedness across districts. Local officials and community representatives worked together to finalize the initial implementation roadmap."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Key Highlights"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for District disaster response centers to be readied ahead of Kerala monsoon."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements."
+            }
+          ]
+        }
+      ]
+    },
+    "bodyHtml": "<p>Public works, power, and agriculture departments are coordinating pre-monsoon preparedness across districts. Local officials and community representatives worked together to finalize the initial implementation roadmap.</p><h2>Key Highlights</h2><p>Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for District disaster response centers to be readied ahead of Kerala monsoon.</p><p>A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track.</p><p>By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements.</p>",
+    "category": "6b18f4cc19cfca951a41b67d",
+    "coverImage": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880763/travancore-post/seed/articles/cover-01.jpg",
+      "publicId": "travancore-post/seed/articles/cover-01",
+      "alt": "Travancore Post news illustration 1"
+    },
+    "createdAt": "2026-12-09T19:18:07.783Z",
+    "publishedAt": "2026-12-09T19:35:07.783Z",
+    "status": "published",
+    "statusHistory": [
+      {
+        "from": "draft",
+        "to": "published",
+        "by": "6b1a3976890186e83c26d815",
+        "at": "2026-12-09T19:35:07.783Z",
+        "note": "Seeded English translation"
+      }
+    ],
+    "summary": "Public works, power, and agriculture departments are coordinating pre-monsoon preparedness across districts.",
+    "tags": [
+      "6b1a3978890186e83c26d821",
+      "6b1a3977890186e83c26d818"
+    ],
+    "title": "District disaster response centers to be readied ahead of Kerala monsoon",
+    "translationGroupId": "6b1a39957593191c87ed21f9",
+    "updatedAt": "2026-12-09T19:28:07.783Z",
+    "viewCount": 403
+  },
+  {
+    "_id": "6b1a3993890186e83c26d82e",
+    "language": "en",
+    "slug": "seed-en-local-01-bridge-repair",
+    "__v": 0,
+    "author": "6b1a3976890186e83c26d815",
+    "body": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Night-time construction shifts have been scheduled to reduce daytime traffic congestion across the town. Local officials and community representatives worked together to finalize the initial implementation roadmap."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Key Highlights"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for Special committee formed to speed up repair works on Kottayam town bridge."
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Time-bound execution with quality checks"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Transparent local committee participation"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Regular public progress updates"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements."
+            }
+          ]
+        }
+      ]
+    },
+    "bodyHtml": "<p>Night-time construction shifts have been scheduled to reduce daytime traffic congestion across the town. Local officials and community representatives worked together to finalize the initial implementation roadmap.</p><h2>Key Highlights</h2><p>Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for Special committee formed to speed up repair works on Kottayam town bridge.</p><ul><li><p>Time-bound execution with quality checks</p></li><li><p>Transparent local committee participation</p></li><li><p>Regular public progress updates</p></li></ul><p>A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track.</p><p>By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements.</p>",
+    "category": "6b1a39777593191c87ed21eb",
+    "coverImage": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880766/travancore-post/seed/articles/cover-02.jpg",
+      "publicId": "travancore-post/seed/articles/cover-02",
+      "alt": "Travancore Post news illustration 2"
+    },
+    "createdAt": "2026-12-10T05:06:07.783Z",
+    "publishedAt": "2026-12-10T05:23:07.783Z",
+    "status": "published",
+    "statusHistory": [
+      {
+        "from": "draft",
+        "to": "published",
+        "by": "6b1a3976890186e83c26d815",
+        "at": "2026-12-10T05:23:07.783Z",
+        "note": "Seeded English translation"
+      }
+    ],
+    "summary": "Night-time construction shifts have been scheduled to reduce daytime traffic congestion across the town.",
+    "tags": [
+      "6b1a3977890186e83c26d816",
+      "6b1a3977890186e83c26d819",
+      "6b1a3978890186e83c26d81c"
+    ],
+    "title": "Special committee formed to speed up repair works on Kottayam town bridge",
+    "translationGroupId": "6b1a39937593191c87ed21ee",
+    "updatedAt": "2026-12-10T05:16:07.783Z",
+    "viewCount": 4640
+  },
+  {
+    "_id": "6b1a3996890186e83c26d84b",
+    "language": "en",
+    "slug": "seed-en-tech-01-malayalam-ai",
+    "__v": 0,
+    "author": "6b1a3976890186e83c26d815",
+    "body": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "The lightweight models are designed for accessibility tools, education apps, and public service portals. Local officials and community representatives worked together to finalize the initial implementation roadmap."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Key Highlights"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for Local researchers release open-source speech and language toolkit for Malayalam."
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Time-bound execution with quality checks"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Transparent local committee participation"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Regular public progress updates"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements."
+            }
+          ]
+        }
+      ]
+    },
+    "bodyHtml": "<p>The lightweight models are designed for accessibility tools, education apps, and public service portals. Local officials and community representatives worked together to finalize the initial implementation roadmap.</p><h2>Key Highlights</h2><p>Feedback collected from residents and stakeholder groups has been incorporated into the operational schedule for Local researchers release open-source speech and language toolkit for Malayalam.</p><ul><li><p>Time-bound execution with quality checks</p></li><li><p>Transparent local committee participation</p></li><li><p>Regular public progress updates</p></li></ul><p>A dedicated review meeting will assess first-phase milestones over the coming weeks to ensure work stays on track.</p><p>By combining updated infrastructure with local coordination, the initiative aims to deliver measurable everyday improvements.</p>",
+    "category": "6b18f4d519cfca951a41b6b5",
+    "coverImage": {
+      "url": "https://res.cloudinary.com/dbpxhm5vt/image/upload/v1796880766/travancore-post/seed/articles/cover-02.jpg",
+      "publicId": "travancore-post/seed/articles/cover-02",
+      "alt": "Travancore Post news illustration 2"
+    },
+    "createdAt": "2026-12-08T09:18:07.783Z",
+    "publishedAt": "2026-12-08T09:35:07.783Z",
+    "status": "published",
+    "statusHistory": [
+      {
+        "from": "draft",
+        "to": "published",
+        "by": "6b1a3976890186e83c26d815",
+        "at": "2026-12-08T09:35:07.783Z",
+        "note": "Seeded English translation"
+      }
+    ],
+    "subcategory": "6b18f4d519cfca951a41b6b6",
+    "summary": "The lightweight models are designed for accessibility tools, education apps, and public service portals.",
+    "tags": [
+      "6b1a3977890186e83c26d816",
+      "6b1a3977890186e83c26d819",
+      "6b1a3978890186e83c26d81c"
+    ],
+    "title": "Local researchers release open-source speech and language toolkit for Malayalam",
+    "translationGroupId": "6b1a39967593191c87ed2206",
+    "updatedAt": "2026-12-08T09:28:07.783Z",
+    "viewCount": 3395
+  }
+]

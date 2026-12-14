@@ -1,14 +1,9 @@
 import { create } from "zustand";
 import { api } from "@/lib/api";
 
-export interface PublicBilingualText {
-  en: string;
-  ml: string;
-}
-
 export interface PublicSubcategory {
   id: string;
-  name: PublicBilingualText;
+  name: string;
   slug: string;
   isQuickLink: boolean;
   order: number;
@@ -16,7 +11,7 @@ export interface PublicSubcategory {
 
 export interface PublicCategory {
   id: string;
-  name: PublicBilingualText;
+  name: string;
   slug: string;
   showInMenu: boolean;
   order: number;
@@ -25,13 +20,13 @@ export interface PublicCategory {
 
 export interface PublicQuickLink {
   id: string;
-  name: PublicBilingualText;
+  name: string;
   href: string;
 }
 
 interface ApiCategoryNode {
   id: string;
-  name: PublicBilingualText;
+  name: string;
   slug: string;
   showInMenu: boolean;
   order: number;

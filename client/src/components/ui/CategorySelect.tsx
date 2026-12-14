@@ -98,7 +98,7 @@ export function CategorySelect({
           </option>
           {categories.map((cat) => (
             <option key={cat.id} value={cat.id}>
-              {cat.name.en}
+              {cat.name}
             </option>
           ))}
         </select>
@@ -130,7 +130,7 @@ export function CategorySelect({
           </option>
           {subcategories.map((sub) => (
             <option key={sub.id} value={sub.id}>
-              {sub.name.en}
+              {sub.name}
             </option>
           ))}
         </select>

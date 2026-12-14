@@ -5,6 +5,11 @@ export const createUserSchema = z.object({
   email: z.string().trim().email("Valid email is required"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   role: z.enum(["admin", "editor"]).default("editor"),
+  isActive: z.boolean().default(true),
+});
+
+export const resetUserPasswordSchema = z.object({
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 export const updateUserSchema = z.object({
@@ -28,3 +33,4 @@ export const listUsersQuerySchema = z.object({
 
 export type CreateUserBody = z.infer<typeof createUserSchema>;
 export type UpdateUserBody = z.infer<typeof updateUserSchema>;
+export type ResetUserPasswordBody = z.infer<typeof resetUserPasswordSchema>;

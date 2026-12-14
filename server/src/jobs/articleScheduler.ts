@@ -1,7 +1,9 @@
 import cron from "node-cron";
 import { env } from "../config/env.js";
 import { Article } from "../models/Article.js";
+import { ArticleDailyView } from "../models/ArticleDailyView.js";
 import { revalidateArticle } from "../services/revalidate.service.js";
+import { daysAgoIST } from "../utils/date.js";
 
 let isRunning = false;
 
@@ -77,6 +79,25 @@ export async function runScheduledPublishJob(): Promise<void> {
 }
 
 /**
+ * Deletes ArticleDailyView records older than 90 days (IST).
+ */
+export async function runDailyViewCleanupJob(): Promise<void> {
+  try {
+    const cutoffDate = daysAgoIST(90);
+    const result = await ArticleDailyView.deleteMany({
+      date: { $lt: cutoffDate },
+    });
+    if (result.deletedCount > 0) {
+      console.log(
+        `[Scheduler] Cleaned up ${result.deletedCount} ArticleDailyView record(s) older than ${cutoffDate}.`,
+      );
+    }
+  } catch (err) {
+    console.error("[Scheduler] Error cleaning up ArticleDailyView records:", err);
+  }
+}
+
+/**
  * Starts the minute-level article scheduler when ENABLE_SCHEDULER=true.
  */
 export function startArticleScheduler(): void {
@@ -91,4 +112,13 @@ export function startArticleScheduler(): void {
   cron.schedule("* * * * *", () => {
     void runScheduledPublishJob();
   });
+
+  // Daily at 03:00 Asia/Kolkata: remove ArticleDailyView records older than 90 days
+  cron.schedule(
+    "0 3 * * *",
+    () => {
+      void runDailyViewCleanupJob();
+    },
+    { timezone: "Asia/Kolkata" },
+  );
 }

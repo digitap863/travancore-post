@@ -45,7 +45,6 @@ export async function listAdminArticlesHandler(
     const result = await adminArticleService.listArticles(
       {
         ...(parsed.status ? { status: parsed.status } : {}),
-        ...(parsed.language ? { language: parsed.language } : {}),
         ...(parsed.category ? { category: parsed.category } : {}),
         ...(parsed.tag ? { tag: parsed.tag } : {}),
         ...(parsed.author ? { author: parsed.author } : {}),
@@ -84,30 +83,6 @@ export async function getAdminArticleHandler(
     res.status(200).json({
       success: true,
       data: { article },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function getArticleTranslationsHandler(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
-  try {
-    if (!req.user) {
-      throw new AppError("Authentication required", 401, "UNAUTHORIZED");
-    }
-
-    const translations = await adminArticleService.getArticleTranslations(
-      String(req.params.id),
-      req.user,
-    );
-
-    res.status(200).json({
-      success: true,
-      data: { translations },
     });
   } catch (err) {
     next(err);

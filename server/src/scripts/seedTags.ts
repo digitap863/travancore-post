@@ -27,7 +27,7 @@ async function seedTags(): Promise<void> {
 
   try {
     let created = 0;
-    const allTags: { id: string; en: string; slug: string }[] = [];
+    const allTags: { id: string; name: string; slug: string }[] = [];
 
     for (const item of TAGS_SEED) {
       const slug = generateTagSlug(item.en);
@@ -35,7 +35,7 @@ async function seedTags(): Promise<void> {
 
       if (!tag) {
         tag = await Tag.create({
-          name: { en: item.en, ml: item.ml },
+          name: item.en,
           slug,
           isActive: true,
         });
@@ -44,7 +44,7 @@ async function seedTags(): Promise<void> {
 
       allTags.push({
         id: tag._id.toString(),
-        en: tag.name.en,
+        name: tag.name,
         slug: tag.slug,
       });
     }

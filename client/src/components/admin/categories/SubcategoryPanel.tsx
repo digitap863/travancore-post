@@ -40,7 +40,7 @@ export function SubcategoryPanel({
     <div className="rounded-md border border-[#E5E7EB] bg-white">
       <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-2.5">
         <span className="text-[13px] font-semibold text-[#374151]">
-          Subcategories of {category.name.en}
+          Subcategories of {category.name}
         </span>
         <Button
           size="sm"
@@ -69,10 +69,7 @@ export function SubcategoryPanel({
               className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[13.5px]"
             >
               <div className="min-w-[180px] flex-1">
-                <div className="font-medium text-[#111827]">{sub.name.en}</div>
-                <div className="font-ml text-[13px] text-[#4B5563]">
-                  {sub.name.ml}
-                </div>
+                <div className="font-medium text-[#111827]">{sub.name}</div>
               </div>
 
               <div className="w-36">
@@ -91,7 +88,7 @@ export function SubcategoryPanel({
                     onMoveSubcategory(category.id, subcategories, subIdx, "up")
                   }
                   disabled={reordering || subIdx === 0}
-                  aria-label={`Move ${sub.name.en} up`}
+                  aria-label={`Move ${sub.name} up`}
                   className="flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#14306E] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <FiArrowUp className="h-3.5 w-3.5" />
@@ -102,7 +99,7 @@ export function SubcategoryPanel({
                     onMoveSubcategory(category.id, subcategories, subIdx, "down")
                   }
                   disabled={reordering || subIdx === subcategories.length - 1}
-                  aria-label={`Move ${sub.name.en} down`}
+                  aria-label={`Move ${sub.name} down`}
                   className="flex h-7 w-7 cursor-pointer items-center justify-center rounded border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F3F4F6] hover:text-[#14306E] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <FiArrowDown className="h-3.5 w-3.5" />
@@ -130,7 +127,7 @@ export function SubcategoryPanel({
                 <button
                   type="button"
                   onClick={() => onEditSubcategory(sub)}
-                  aria-label={`Edit ${sub.name.en}`}
+                  aria-label={`Edit ${sub.name}`}
                   className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[#4B5563] hover:bg-[#14306E]/10 hover:text-[#14306E]"
                 >
                   <FiEdit2 className="h-3.5 w-3.5" />
@@ -138,7 +135,7 @@ export function SubcategoryPanel({
                 <button
                   type="button"
                   onClick={() => onDeleteSubcategory(sub)}
-                  aria-label={`Delete ${sub.name.en}`}
+                  aria-label={`Delete ${sub.name}`}
                   className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[#4B5563] hover:bg-[#FEF2F2] hover:text-[#C81E2B]"
                 >
                   <FiTrash2 className="h-3.5 w-3.5" />

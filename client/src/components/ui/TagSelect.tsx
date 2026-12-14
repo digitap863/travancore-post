@@ -8,7 +8,7 @@ import type { Tag } from "@/types/api";
 
 export interface SelectedTag {
   id: string;
-  name: { en: string; ml?: string };
+  name: string;
   slug: string;
 }
 
@@ -80,7 +80,7 @@ export function TagSelect({
   const trimmedQuery = query.trim();
   const hasExactMatch = results.some(
     (t) =>
-      t.name.en.toLowerCase() === trimmedQuery.toLowerCase() ||
+      t.name.toLowerCase() === trimmedQuery.toLowerCase() ||
       t.slug === trimmedQuery.toLowerCase(),
   );
 
@@ -105,14 +105,14 @@ export function TagSelect({
 
     setCreating(true);
     try {
-      const res = await tagService.quickCreate({ en: trimmedQuery });
+      const res = await tagService.quickCreate(trimmedQuery);
       attachTag({
         id: res.tag.id,
         name: res.tag.name,
         slug: res.tag.slug,
       });
       if (!res.existing) {
-        showToast(`Tag "${res.tag.name.en}" created.`, "success");
+        showToast(`Tag "${res.tag.name}" created.`, "success");
       }
     } catch (err) {
       showToast(getApiErrorMessage(err, "Failed to create tag."), "error");
@@ -147,12 +147,12 @@ export function TagSelect({
               key={tag.id}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#14306E]/10 px-2.5 py-1 text-[12.5px] font-medium text-[#14306E]"
             >
-              <span>{tag.name.en}</span>
+              <span>{tag.name}</span>
               {!disabled && (
                 <button
                   type="button"
                   onClick={() => handleRemove(tag.id)}
-                  aria-label={`Remove ${tag.name.en}`}
+                  aria-label={`Remove ${tag.name}`}
                   className="cursor-pointer rounded-full p-0.5 hover:bg-[#14306E]/20"
                 >
                   <FiX className="h-3 w-3" />
@@ -206,12 +206,7 @@ export function TagSelect({
                     }
                     className="flex w-full cursor-pointer items-center justify-between px-3 py-2 text-left text-[13.5px] text-[#111827] hover:bg-[#F3F4F6]"
                   >
-                    <span>{tag.name.en}</span>
-                    {tag.name.ml && (
-                      <span className="font-ml text-[12.5px] text-[#6B7280]">
-                        {tag.name.ml}
-                      </span>
-                    )}
+                    <span>{tag.name}</span>
                   </button>
                 ))}
 

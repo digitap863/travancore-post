@@ -1,21 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { FiAlertCircle, FiEye } from "react-icons/fi";
+import { ArticleActionBar } from "@/components/admin/articles/ArticleActionBar";
 import {
-  FiAlertCircle,
-  FiArrowLeft,
-  FiCheckSquare,
-  FiChevronDown,
-  FiEye,
-  FiGlobe,
-  FiLock,
-  FiRotateCcw,
-  FiSave,
-  FiSend,
-} from "react-icons/fi";
+  ArticleBanners,
+  MISSING_FIELD_META,
+} from "@/components/admin/articles/ArticleBanners";
 import { ArticleHistoryPanel } from "@/components/admin/articles/ArticleHistoryPanel";
+import { ArticleSeoSection } from "@/components/admin/articles/ArticleSeoSection";
 import {
   ArticleWorkflowDialogs,
   type WorkflowDialogType,
@@ -23,13 +18,10 @@ import {
 import { Button } from "@/components/ui/Button";
 import { CategorySelect } from "@/components/ui/CategorySelect";
 import { ImageUploader } from "@/components/ui/ImageUploader";
-import { LanguageBadge } from "@/components/ui/LanguageBadge";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TagSelect, type SelectedTag } from "@/components/ui/TagSelect";
 import { useToastStore } from "@/components/ui/Toast";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
-import { formatKolkataDate, formatKolkataDateTime } from "@/lib/dateFormat";
 import {
   articleService,
   getApiErrorCode,
@@ -40,10 +32,8 @@ import {
 import { useAuthStore } from "@/stores/admin/authStore";
 import type {
   Article,
-  ArticleLanguage,
   ArticleStatus,
   ArticleStatusHistoryEntry,
-  ArticleTranslationRef,
   MediaImage,
 } from "@/types/api";
 
@@ -66,34 +56,6 @@ interface FieldErrors {
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function toSlug(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
-const MISSING_FIELD_META: Record<
-  string,
-  { label: string; elementId: string }
-> = {
-  title: { label: "Enter a title", elementId: "article-title" },
-  summary: { label: "Enter a summary", elementId: "article-summary" },
-  body: { label: "Write the article body", elementId: "article-body-section" },
-  category: { label: "Select a category", elementId: "article-category" },
-  coverImage: {
-    label: "Add a cover image",
-    elementId: "article-cover-section",
-  },
-  "coverImage.alt": {
-    label: "Add cover image alt text",
-    elementId: "image-uploader-alt",
-  },
-};
-
 function isEmptyBodyHtml(html: string): boolean {
   const text = html.replace(/<[^>]+>/g, "").trim();
   const hasMedia = /<(img|iframe)\b/i.test(html);
@@ -102,15 +64,13 @@ function isEmptyBodyHtml(html: string): boolean {
 
 export function ArticleForm({ articleId }: ArticleFormProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const translationOf = searchParams.get("translationOf") ?? undefined;
 
   const showToast = useToastStore((state) => state.showToast);
   const currentUser = useAuthStore((state) => state.user);
 
   const isEditMode = Boolean(articleId);
 
-  const [loading, setLoading] = useState(Boolean(articleId || translationOf));
+  const [loading, setLoading] = useState(Boolean(articleId));
   const [loadError, setLoadError] = useState<string | null>(null);
   const [permissionMessage, setPermissionMessage] = useState<string | null>(
     null,
@@ -118,7 +78,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   // Article fields
   const [status, setStatus] = useState<ArticleStatus>("draft");
-  const [language, setLanguage] = useState<ArticleLanguage>("en");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [slug, setSlug] = useState("");
@@ -145,8 +104,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const [metaDescription, setMetaDescription] = useState("");
   const [ogImage, setOgImage] = useState("");
 
-  // Translations & workflow
-  const [translations, setTranslations] = useState<ArticleTranslationRef[]>([]);
+  // Workflow
   const [reviewNote, setReviewNote] = useState<string | null>(null);
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
@@ -181,7 +139,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   const populateFromArticle = useCallback((article: Article) => {
     setStatus(article.status);
-    setLanguage(article.language);
     setTitle(article.title);
     setSummary(article.summary);
     setSlug(article.slug);
@@ -217,7 +174,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     setIsDirty(false);
   }, []);
 
-  // Load existing article or translation source
+  // Load existing article
   useEffect(() => {
     let cancelled = false;
 
@@ -226,14 +183,11 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       setLoadError(null);
       setPermissionMessage(null);
 
-      Promise.all([
-        articleService.getById(articleId),
-        articleService.getTranslations(articleId).catch(() => []),
-      ])
-        .then(([article, trans]) => {
+      articleService
+        .getById(articleId)
+        .then((article) => {
           if (cancelled) return;
           populateFromArticle(article);
-          setTranslations(trans);
           if (currentUser?.role === "editor" && article.status !== "draft") {
             setPermissionMessage(
               `This article is currently "${article.status}" and is locked for editors. Only admins can edit non-draft articles.`,
@@ -253,44 +207,12 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
         .finally(() => {
           if (!cancelled) setLoading(false);
         });
-    } else if (translationOf) {
-      setLoading(true);
-      setLoadError(null);
-
-      articleService
-        .getById(translationOf)
-        .then((source) => {
-          if (cancelled) return;
-          setLanguage(source.language === "en" ? "ml" : "en");
-          setCategoryId(source.category?._id ?? "");
-          setSubcategoryId(source.subcategory?._id ?? "");
-          setTags(
-            (source.tags ?? []).map((t) => ({
-              id: t._id,
-              name: t.name,
-              slug: t.slug,
-            })),
-          );
-          if (source.coverImage) {
-            setCoverImage(source.coverImage);
-          }
-          setIsDirty(false);
-        })
-        .catch((err) => {
-          if (cancelled) return;
-          setLoadError(
-            getApiErrorMessage(err, "Failed to load source article."),
-          );
-        })
-        .finally(() => {
-          if (!cancelled) setLoading(false);
-        });
     }
 
     return () => {
       cancelled = true;
     };
-  }, [articleId, translationOf, currentUser?.role, populateFromArticle]);
+  }, [articleId, currentUser?.role, populateFromArticle]);
 
   // Warn before leaving with unsaved changes
   useEffect(() => {
@@ -307,9 +229,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const handleTitleChange = (val: string) => {
     setTitle(val);
     setIsDirty(true);
-    if (!isEditMode && !slugTouched && language === "en") {
-      setSlug(toSlug(val));
-    }
   };
 
   const validateForm = (): boolean => {
@@ -338,9 +257,9 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       errors.category = "Category is required.";
     }
 
-    if (language === "ml" && !trimmedSlug) {
+    if (!trimmedSlug) {
       errors.slug = "Please enter an English slug for this Malayalam article.";
-    } else if (trimmedSlug && !SLUG_REGEX.test(trimmedSlug)) {
+    } else if (!SLUG_REGEX.test(trimmedSlug)) {
       errors.slug =
         "Slug must contain only lowercase letters, numbers, and hyphens.";
     }
@@ -401,7 +320,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
         if (!articleId) {
           const created = await articleService.create({
-            language,
             title: title.trim(),
             summary: summary.trim(),
             ...(trimmedSlug ? { slug: trimmedSlug } : {}),
@@ -413,7 +331,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             category: categoryId,
             ...(subcategoryId ? { subcategory: subcategoryId } : {}),
             tags: tags.map((t) => t.id),
-            ...(translationOf ? { translationOf } : {}),
             ...(seoPayload ? { seo: seoPayload } : {}),
           });
 
@@ -482,7 +399,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       saving,
       isReadOnly,
       articleId,
-      language,
       title,
       summary,
       slug,
@@ -493,7 +409,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       categoryId,
       subcategoryId,
       tags,
-      translationOf,
       metaTitle,
       metaDescription,
       ogImage,
@@ -513,12 +428,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   const refreshCurrentArticle = useCallback(
     async (id: string) => {
-      const [article, trans] = await Promise.all([
-        articleService.getById(id),
-        articleService.getTranslations(id).catch(() => []),
-      ]);
+      const article = await articleService.getById(id);
       populateFromArticle(article);
-      setTranslations(trans);
     },
     [populateFromArticle],
   );
@@ -533,10 +444,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     try {
       const updated = await action();
       populateFromArticle(updated);
-      const trans = await articleService
-        .getTranslations(articleId)
-        .catch(() => []);
-      setTranslations(trans);
       setActiveDialog(null);
       showToast(successMessage, "success");
     } catch (err) {
@@ -578,13 +485,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     setActiveDialog(dialog);
   };
 
-  const otherLanguage: ArticleLanguage = language === "en" ? "ml" : "en";
-  const otherLanguageLabel =
-    otherLanguage === "ml" ? "Malayalam" : "English";
-  const hasOtherTranslation = translations.some(
-    (t) => t.language === otherLanguage,
-  );
-
   if (loading) {
     return (
       <div className="flex min-h-[320px] items-center justify-center rounded-lg border border-[#E5E7EB] bg-white">
@@ -618,255 +518,35 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   return (
     <div className="space-y-5">
-      {/* Top action bar */}
-      <div className="flex flex-col gap-3 rounded-lg border border-[#E5E7EB] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/admin/articles"
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#4B5563] hover:text-[#14306E]"
-          >
-            <FiArrowLeft className="h-4 w-4" />
-            Articles
-          </Link>
-          <span className="text-[#D1D5DB]">/</span>
-          <h2 className="text-[17px] font-semibold text-[#111827]">
-            {isEditMode ? "Edit article" : "New article"}
-          </h2>
-          <StatusBadge status={status} />
-          <LanguageBadge language={language} />
-          {lastSavedAt && (
-            <span className="text-[12px] text-[#6B7280]">
-              Saved at {lastSavedAt}
-            </span>
-          )}
-        </div>
+      <ArticleActionBar
+        isEditMode={isEditMode}
+        isAdmin={isAdmin}
+        isReadOnly={isReadOnly}
+        status={status}
+        lastSavedAt={lastSavedAt}
+        saving={saving}
+        workflowBusy={workflowBusy}
+        onSaveDraft={() => void saveArticle(false)}
+        onOpenDialog={(dialog) => void handleOpenWorkflowDialog(dialog)}
+      />
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {!isEditMode && (
-            <Button
-              leftIcon={<FiSave className="h-4 w-4" />}
-              isLoading={saving}
-              disabled={isReadOnly || workflowBusy}
-              onClick={() => void saveArticle(false)}
-            >
-              Save draft
-            </Button>
-          )}
-
-          {isEditMode && !isAdmin && status === "draft" && (
-            <>
-              <Button
-                variant="secondary"
-                leftIcon={<FiSave className="h-4 w-4" />}
-                isLoading={saving}
-                disabled={workflowBusy}
-                onClick={() => void saveArticle(false)}
-              >
-                Save draft
-              </Button>
-              <Button
-                leftIcon={<FiSend className="h-4 w-4" />}
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("submit")}
-              >
-                Submit for review
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "draft" && (
-            <>
-              <Button
-                variant="secondary"
-                leftIcon={<FiSave className="h-4 w-4" />}
-                isLoading={saving}
-                disabled={workflowBusy}
-                onClick={() => void saveArticle(false)}
-              >
-                Save draft
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("submit")}
-              >
-                Submit for review
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("schedule")}
-              >
-                Schedule
-              </Button>
-              <Button
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("publish")}
-              >
-                Publish
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "review" && (
-            <>
-              <Button
-                variant="danger"
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("reject")}
-              >
-                Send back
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("schedule")}
-              >
-                Schedule
-              </Button>
-              <Button
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("publish")}
-              >
-                Approve and publish
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "scheduled" && (
-            <>
-              <Button
-                variant="secondary"
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("unschedule")}
-              >
-                Unschedule
-              </Button>
-              <Button
-                disabled={workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("publish")}
-              >
-                Publish now
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "published" && (
-            <>
-              <Button
-                variant="secondary"
-                leftIcon={<FiSave className="h-4 w-4" />}
-                isLoading={saving}
-                disabled={workflowBusy}
-                onClick={() => void saveArticle(false)}
-              >
-                Save changes
-              </Button>
-              <Button
-                variant="danger"
-                disabled={saving || workflowBusy}
-                onClick={() => void handleOpenWorkflowDialog("archive")}
-              >
-                Archive
-              </Button>
-            </>
-          )}
-
-          {isEditMode && isAdmin && status === "archived" && (
-            <Button
-              leftIcon={<FiRotateCcw className="h-4 w-4" />}
-              disabled={workflowBusy}
-              onClick={() => void handleOpenWorkflowDialog("restore")}
-            >
-              Restore to draft
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Rejection notice banner */}
-      {isEditMode && status === "draft" && reviewNote && (
-        <div
-          role="alert"
-          className="rounded-lg border border-[#C81E2B]/30 bg-[#FEF2F2] px-4 py-3 text-[13.5px] text-[#991B1B]"
-        >
-          <p className="font-semibold">Sent back by the admin</p>
-          <p className="mt-1 text-[#7F1D1D]">{reviewNote}</p>
-        </div>
-      )}
-
-      {/* Read-only / status info banner */}
-      {isEditMode &&
-        (permissionMessage ||
-          status === "review" ||
-          status === "scheduled" ||
-          (status === "published" && !isAdmin) ||
-          status === "archived") && (
-          <div
-            role="status"
-            className="flex items-start gap-2.5 rounded-lg border border-[#F59E0B]/40 bg-[#FFFBEB] px-4 py-3 text-[13.5px] text-[#92400E]"
-          >
-            <FiLock className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              {status === "review"
-                ? "This article is waiting for review."
-                : status === "scheduled" && scheduledAt
-                  ? `Scheduled for ${formatKolkataDateTime(scheduledAt)} (Asia/Kolkata).`
-                  : status === "published" && publishedAt
-                    ? `Published on ${formatKolkataDate(publishedAt)}.`
-                    : status === "archived"
-                      ? "This article is archived."
-                      : permissionMessage}
-            </span>
-          </div>
-        )}
-
-      {/* 422 Incomplete article checklist */}
-      {missingFields.length > 0 && (
-        <div
-          role="alert"
-          className="rounded-lg border border-[#C81E2B]/30 bg-[#FEF2F2] px-4 py-3 text-[13.5px] text-[#991B1B]"
-        >
-          <div className="flex items-center gap-2 font-semibold">
-            <FiCheckSquare className="h-4 w-4" />
-            <span>Complete these required items before submitting or publishing:</span>
-          </div>
-          <ul className="mt-2 list-disc space-y-1 pl-6">
-            {missingFields.map((field) => {
-              const meta = MISSING_FIELD_META[field];
-              return (
-                <li key={field}>
-                  {meta ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab("write");
-                        document
-                          .getElementById(meta.elementId)
-                          ?.scrollIntoView({
-                            behavior: "smooth",
-                            block: "center",
-                          });
-                      }}
-                      className="cursor-pointer underline hover:text-[#7F1D1D]"
-                    >
-                      {meta.label}
-                    </button>
-                  ) : (
-                    field
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
+      <ArticleBanners
+        isEditMode={isEditMode}
+        isAdmin={isAdmin}
+        status={status}
+        reviewNote={reviewNote}
+        permissionMessage={permissionMessage}
+        scheduledAt={scheduledAt}
+        publishedAt={publishedAt}
+        missingFields={missingFields}
+        onSwitchToWriteTab={() => setActiveTab("write")}
+      />
 
       {/* Two-column layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
         {/* Left: Writing area */}
         <div className="space-y-5 rounded-lg border border-[#E5E7EB] bg-white p-5">
-          {/* Write / Preview tabs & Language selector */}
+          {/* Write / Preview tabs */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-4">
             <div
               role="tablist"
@@ -900,28 +580,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 Preview
               </button>
             </div>
-
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="article-language"
-                className="text-[13px] font-medium text-[#374151]"
-              >
-                Language:
-              </label>
-              <select
-                id="article-language"
-                value={language}
-                disabled={isEditMode || Boolean(translationOf) || isReadOnly}
-                onChange={(e) => {
-                  setLanguage(e.target.value as ArticleLanguage);
-                  setIsDirty(true);
-                }}
-                className="h-9 rounded-md border border-[#D1D5DB] bg-white px-2.5 text-[13.5px] font-medium text-[#111827] outline-none focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] disabled:text-[#6B7280]"
-              >
-                <option value="en">English (EN)</option>
-                <option value="ml">Malayalam (ML)</option>
-              </select>
-            </div>
           </div>
 
           {activeTab === "write" ? (
@@ -946,14 +604,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                   disabled={isReadOnly}
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder={
-                    language === "ml"
-                      ? "വാർത്തയുടെ തലക്കെട്ട്…"
-                      : "Enter article headline…"
-                  }
-                  className={`h-11 w-full rounded-md border bg-white px-3.5 text-[15px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
-                    language === "ml" ? "font-ml" : ""
-                  } ${
+                  placeholder="വാർത്തയുടെ തലക്കെട്ട്…"
+                  className={`font-ml h-11 w-full rounded-md border bg-white px-3.5 text-[15px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
                     fieldErrors.title ? "border-[#C81E2B]" : "border-[#D1D5DB]"
                   }`}
                 />
@@ -987,14 +639,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                     setSummary(e.target.value);
                     setIsDirty(true);
                   }}
-                  placeholder={
-                    language === "ml"
-                      ? "വാർത്തയുടെ ചുരുക്കം…"
-                      : "Brief summary shown on cards and search results…"
-                  }
-                  className={`w-full rounded-md border bg-white px-3.5 py-2.5 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
-                    language === "ml" ? "font-ml" : ""
-                  } ${
+                  placeholder="വാർത്തയുടെ ചുരുക്കം…"
+                  className={`font-ml w-full rounded-md border bg-white px-3.5 py-2.5 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
                     fieldErrors.summary ? "border-[#C81E2B]" : "border-[#D1D5DB]"
                   }`}
                 />
@@ -1013,7 +659,6 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 <RichTextEditor
                   key={editorKey}
                   initialContent={initialBody}
-                  language={language}
                   readOnly={isReadOnly}
                   onChange={(data) => {
                     setBody(data.body);
@@ -1026,9 +671,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             </div>
           ) : (
             /* Preview tab */
-            <article
-              className={`space-y-4 ${language === "ml" ? "font-ml" : ""}`}
-            >
+            <article className="font-ml space-y-4">
               {coverImage?.url && (
                 <div className="overflow-hidden rounded-lg bg-[#F3F4F6]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1115,7 +758,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 htmlFor="article-slug"
                 className="mb-1.5 block text-[13px] font-medium text-[#374151]"
               >
-                Slug {language === "ml" && <span className="text-[#C81E2B]">*</span>}
+                Slug <span className="text-[#C81E2B]">*</span>
               </label>
               <input
                 id="article-slug"
@@ -1127,19 +770,13 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                   setSlug(e.target.value.toLowerCase());
                   setIsDirty(true);
                 }}
-                placeholder={
-                  language === "ml"
-                    ? "Enter English slug (e.g. kerala-budget-2026)"
-                    : "auto-generated-from-title"
-                }
+                placeholder="Enter English slug (e.g. kerala-budget-2026)"
                 className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 font-mono text-[13px] text-[#111827] outline-none focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] disabled:text-[#6B7280]"
               />
               <p className="mt-1 text-[12px] text-[#6B7280]">
                 {status === "published"
                   ? "Slug is locked after publishing."
-                  : language === "ml"
-                    ? "Use English letters, numbers, and hyphens for shareable URLs."
-                    : "Auto-generated from title; editable while draft."}
+                  : "Use English letters, numbers, and hyphens for shareable URLs."}
               </p>
               {fieldErrors.slug && (
                 <p className="mt-1 text-[12.5px] text-[#C81E2B]">
@@ -1149,165 +786,27 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             </div>
           </div>
 
-          {/* Collapsible SEO */}
-          <div className="rounded-lg border border-[#E5E7EB] bg-white">
-            <button
-              type="button"
-              onClick={() => setSeoOpen((o) => !o)}
-              aria-expanded={seoOpen}
-              className="flex w-full cursor-pointer items-center justify-between px-5 py-4 text-left text-[14px] font-semibold text-[#111827]"
-            >
-              <span>SEO (optional)</span>
-              <FiChevronDown
-                className={`h-4 w-4 text-[#6B7280] transition-transform ${
-                  seoOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {seoOpen && (
-              <div className="space-y-4 border-t border-[#E5E7EB] p-5">
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label
-                      htmlFor="seo-meta-title"
-                      className="text-[12.5px] font-medium text-[#374151]"
-                    >
-                      Meta Title
-                    </label>
-                    <span className="text-[11.5px] text-[#6B7280]">
-                      {metaTitle.length}/160
-                    </span>
-                  </div>
-                  <input
-                    id="seo-meta-title"
-                    type="text"
-                    maxLength={160}
-                    disabled={isReadOnly}
-                    value={metaTitle}
-                    onChange={(e) => {
-                      setMetaTitle(e.target.value);
-                      setIsDirty(true);
-                    }}
-                    placeholder="Recommended ~60 characters"
-                    className="h-9 w-full rounded-md border border-[#D1D5DB] px-3 text-[13.5px] outline-none focus:border-[#14306E] disabled:bg-[#F3F4F6]"
-                  />
-                  {fieldErrors.metaTitle && (
-                    <p className="mt-1 text-[12px] text-[#C81E2B]">
-                      {fieldErrors.metaTitle}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label
-                      htmlFor="seo-meta-desc"
-                      className="text-[12.5px] font-medium text-[#374151]"
-                    >
-                      Meta Description
-                    </label>
-                    <span className="text-[11.5px] text-[#6B7280]">
-                      {metaDescription.length}/320
-                    </span>
-                  </div>
-                  <textarea
-                    id="seo-meta-desc"
-                    rows={3}
-                    maxLength={320}
-                    disabled={isReadOnly}
-                    value={metaDescription}
-                    onChange={(e) => {
-                      setMetaDescription(e.target.value);
-                      setIsDirty(true);
-                    }}
-                    placeholder="Recommended ~155 characters"
-                    className="w-full rounded-md border border-[#D1D5DB] px-3 py-2 text-[13.5px] outline-none focus:border-[#14306E] disabled:bg-[#F3F4F6]"
-                  />
-                  {fieldErrors.metaDescription && (
-                    <p className="mt-1 text-[12px] text-[#C81E2B]">
-                      {fieldErrors.metaDescription}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="seo-og-image"
-                    className="mb-1 block text-[12.5px] font-medium text-[#374151]"
-                  >
-                    OG Image URL
-                  </label>
-                  <input
-                    id="seo-og-image"
-                    type="url"
-                    disabled={isReadOnly}
-                    value={ogImage}
-                    onChange={(e) => {
-                      setOgImage(e.target.value);
-                      setIsDirty(true);
-                    }}
-                    placeholder="https://..."
-                    className="h-9 w-full rounded-md border border-[#D1D5DB] px-3 text-[13.5px] outline-none focus:border-[#14306E] disabled:bg-[#F3F4F6]"
-                  />
-                  {fieldErrors.ogImage && (
-                    <p className="mt-1 text-[12px] text-[#C81E2B]">
-                      {fieldErrors.ogImage}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Translations (for saved articles) */}
-          {isEditMode && articleId && (
-            <div className="space-y-3 rounded-lg border border-[#E5E7EB] bg-white p-5">
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[#111827]">
-                <FiGlobe className="h-4 w-4 text-[#14306E]" />
-                <span>Translations</span>
-              </div>
-
-              {translations.length > 0 ? (
-                <div className="space-y-2">
-                  {translations.map((t) => (
-                    <Link
-                      key={t.id}
-                      href={`/admin/articles/${t.id}/edit`}
-                      className="flex items-center justify-between rounded-md border border-[#E5E7EB] px-3 py-2 text-[13px] hover:border-[#14306E] hover:bg-[#F9FAFB]"
-                    >
-                      <div className="flex items-center gap-2">
-                        <LanguageBadge language={t.language} />
-                        <span className="truncate font-mono text-[12px] text-[#374151]">
-                          {t.slug}
-                        </span>
-                      </div>
-                      <StatusBadge status={t.status} />
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[13px] text-[#6B7280]">
-                  No other language version yet.
-                </p>
-              )}
-
-              {!hasOtherTranslation && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="w-full"
-                  onClick={() =>
-                    router.push(
-                      `/admin/articles/new?translationOf=${articleId}`,
-                    )
-                  }
-                >
-                  Create {otherLanguageLabel} version
-                </Button>
-              )}
-            </div>
-          )}
+          <ArticleSeoSection
+            seoOpen={seoOpen}
+            isReadOnly={isReadOnly}
+            metaTitle={metaTitle}
+            metaDescription={metaDescription}
+            ogImage={ogImage}
+            fieldErrors={fieldErrors as Record<string, string>}
+            onToggleOpen={() => setSeoOpen((o) => !o)}
+            onMetaTitleChange={(value) => {
+              setMetaTitle(value);
+              setIsDirty(true);
+            }}
+            onMetaDescriptionChange={(value) => {
+              setMetaDescription(value);
+              setIsDirty(true);
+            }}
+            onOgImageChange={(value) => {
+              setOgImage(value);
+              setIsDirty(true);
+            }}
+          />
 
           {/* History panel (for saved articles) */}
           {isEditMode && articleId && (

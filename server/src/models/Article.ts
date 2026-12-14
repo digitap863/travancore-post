@@ -1,6 +1,5 @@
 import mongoose, { Schema, type Document, type Types } from "mongoose";
 
-export type ArticleLanguage = "en" | "ml";
 export type ArticleStatus =
   | "draft"
   | "review"
@@ -30,8 +29,6 @@ export interface IStatusHistoryEntry {
 
 export interface IArticle extends Document {
   _id: Types.ObjectId;
-  translationGroupId: Types.ObjectId;
-  language: ArticleLanguage;
   slug: string;
   title: string;
   summary: string;
@@ -103,18 +100,10 @@ const statusHistorySchema = new Schema<IStatusHistoryEntry>(
 
 const articleSchema = new Schema<IArticle>(
   {
-    translationGroupId: {
-      type: Schema.Types.ObjectId,
-      required: true,
-    },
-    language: {
-      type: String,
-      enum: ["en", "ml"],
-      required: true,
-    },
     slug: {
       type: String,
       required: true,
+      unique: true,
       lowercase: true,
       trim: true,
     },
@@ -195,14 +184,12 @@ const articleSchema = new Schema<IArticle>(
   },
 );
 
-articleSchema.index({ language: 1, slug: 1 }, { unique: true });
 articleSchema.index({ status: 1, publishedAt: -1 });
 articleSchema.index({ status: 1, scheduledAt: 1 });
 articleSchema.index({ category: 1, status: 1, publishedAt: -1 });
 articleSchema.index({ subcategory: 1, status: 1, publishedAt: -1 });
 articleSchema.index({ tags: 1 });
 articleSchema.index({ author: 1, status: 1 });
-articleSchema.index({ translationGroupId: 1 });
 articleSchema.index(
   { title: "text", summary: "text" },
   { default_language: "none", language_override: "textSearchLanguage" },

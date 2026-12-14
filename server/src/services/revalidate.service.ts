@@ -1,10 +1,8 @@
 import { env } from "../config/env.js";
-import type { ArticleLanguage } from "../models/Article.js";
 import { Category } from "../models/Category.js";
 
 export interface RevalidatableArticle {
   slug: string;
-  language: ArticleLanguage;
   category:
     | { slug?: string | undefined }
     | { toString(): string }
@@ -49,7 +47,6 @@ export async function revalidateArticle(
       body: JSON.stringify({
         type: "article",
         slug: article.slug,
-        language: article.language,
         categorySlug,
       }),
       signal: AbortSignal.timeout(5000),
@@ -57,12 +54,48 @@ export async function revalidateArticle(
 
     if (!response.ok) {
       console.error(
-        `[Revalidate] Failed (${response.status}) for ${article.language}/${article.slug}`,
+        `[Revalidate] Failed (${response.status}) for ${article.slug}`,
       );
     }
   } catch (error) {
     console.error(
-      `[Revalidate] Error revalidating ${article.language}/${article.slug}:`,
+      `[Revalidate] Error revalidating ${article.slug}:`,
+      error,
+    );
+  }
+}
+
+export async function revalidatePodcast(podcast: {
+  slug: string;
+}): Promise<void> {
+  const secret = env.REVALIDATE_SECRET?.trim();
+  if (!secret) {
+    return;
+  }
+
+  try {
+    const clientBaseUrl = env.CLIENT_URL.replace(/\/+$/, "");
+    const response = await fetch(`${clientBaseUrl}/api/revalidate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-revalidate-secret": secret,
+      },
+      body: JSON.stringify({
+        type: "podcast",
+        slug: podcast.slug,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      console.error(
+        `[Revalidate] Failed (${response.status}) for podcast ${podcast.slug}`,
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[Revalidate] Error revalidating podcast ${podcast.slug}:`,
       error,
     );
   }

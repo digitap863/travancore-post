@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { Article } from "../../models/Article.js";
-import { Tag, type ITag, type ITagName } from "../../models/Tag.js";
+import { Tag, type ITag } from "../../models/Tag.js";
 import {
   generateTagSlug,
   type CreateTagBody,
@@ -10,7 +10,7 @@ import { AppError } from "../../utils/AppError.js";
 
 export interface TagDTO {
   id: string;
-  name: ITagName;
+  name: string;
   slug: string;
   isActive: boolean;
   createdAt: Date;
@@ -32,10 +32,7 @@ function toTagDTO(
 ): TagDTO {
   return {
     id: tag._id.toString(),
-    name: {
-      en: tag.name.en,
-      ...(tag.name.ml ? { ml: tag.name.ml } : {}),
-    },
+    name: tag.name,
     slug: tag.slug,
     isActive: tag.isActive,
     createdAt: tag.createdAt,
@@ -69,11 +66,7 @@ export async function listAdminTags(query: ListAdminTagsQuery) {
     const containsRegex = new RegExp(escaped, "i");
     const prefixPattern = `^${escaped}`;
 
-    filter.$or = [
-      { "name.en": containsRegex },
-      { "name.ml": containsRegex },
-      { slug: containsRegex },
-    ];
+    filter.$or = [{ name: containsRegex }, { slug: containsRegex }];
 
     const [aggResult] = await Tag.aggregate<{
       items: ITag[];
@@ -88,13 +81,7 @@ export async function listAdminTags(query: ListAdminTagsQuery) {
                 {
                   case: {
                     $or: [
-                      { $eq: [{ $toLower: "$name.en" }, searchLower] },
-                      {
-                        $eq: [
-                          { $toLower: { $ifNull: ["$name.ml", ""] } },
-                          searchLower,
-                        ],
-                      },
+                      { $eq: [{ $toLower: "$name" }, searchLower] },
                       { $eq: ["$slug", searchLower] },
                     ],
                   },
@@ -105,14 +92,7 @@ export async function listAdminTags(query: ListAdminTagsQuery) {
                     $or: [
                       {
                         $regexMatch: {
-                          input: "$name.en",
-                          regex: prefixPattern,
-                          options: "i",
-                        },
-                      },
-                      {
-                        $regexMatch: {
-                          input: { $ifNull: ["$name.ml", ""] },
+                          input: "$name",
                           regex: prefixPattern,
                           options: "i",
                         },
@@ -134,7 +114,7 @@ export async function listAdminTags(query: ListAdminTagsQuery) {
           },
         },
       },
-      { $sort: { matchRank: 1, "name.en": 1 } },
+      { $sort: { matchRank: 1, name: 1 } },
       {
         $facet: {
           items: [{ $skip: skip }, { $limit: query.limit }],
@@ -155,7 +135,7 @@ export async function listAdminTags(query: ListAdminTagsQuery) {
   }
 
   const [items, total] = await Promise.all([
-    Tag.find(filter).sort({ "name.en": 1 }).skip(skip).limit(query.limit),
+    Tag.find(filter).sort({ name: 1 }).skip(skip).limit(query.limit),
     Tag.countDocuments(filter),
   ]);
 
@@ -170,10 +150,10 @@ export async function listAdminTags(query: ListAdminTagsQuery) {
 export async function quickCreateTag(
   input: CreateTagBody,
 ): Promise<{ tag: TagDTO; existing: boolean }> {
-  const slug = generateTagSlug(input.name.en);
+  const slug = generateTagSlug(input.name);
   if (!slug) {
     throw new AppError(
-      "English name must contain letters or numbers to generate a slug",
+      "Tag name must contain letters or numbers to generate a slug",
       400,
       "INVALID_SLUG",
     );
@@ -188,10 +168,7 @@ export async function quickCreateTag(
   }
 
   const created = await Tag.create({
-    name: {
-      en: input.name.en,
-      ...(input.name.ml ? { ml: input.name.ml } : {}),
-    },
+    name: input.name,
     slug,
     isActive: true,
   });
@@ -229,14 +206,7 @@ export async function updateTag(
   }
 
   if (input.name !== undefined) {
-    tag.name = {
-      en: input.name.en ?? tag.name.en,
-      ...(input.name.ml !== undefined
-        ? { ml: input.name.ml }
-        : tag.name.ml
-          ? { ml: tag.name.ml }
-          : {}),
-    };
+    tag.name = input.name;
   }
 
   if (input.isActive !== undefined) {

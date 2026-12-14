@@ -22,6 +22,10 @@ interface ImageUploaderProps {
   type?: string;
   label?: string;
   required?: boolean;
+  keepOriginalSize?: boolean;
+  expectedSize?: { width: number; height: number } | undefined;
+  altInputId?: string;
+  hideAltInput?: boolean;
 }
 
 export function ImageUploader({
@@ -30,6 +34,10 @@ export function ImageUploader({
   type = "articles",
   label = "Cover Image",
   required = true,
+  keepOriginalSize = false,
+  expectedSize,
+  altInputId = "image-uploader-alt",
+  hideAltInput = false,
 }: ImageUploaderProps) {
   const showToast = useToastStore((state) => state.showToast);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -54,7 +62,10 @@ export function ImageUploader({
     };
   }, [previewUrl]);
 
-  const uploadFile = async (fileToUpload: File) => {
+  const uploadFile = async (
+    fileToUpload: File,
+    dimensions?: { width: number; height: number },
+  ) => {
     if (fileToUpload.size > MAX_UPLOAD_SIZE_BYTES) {
       const msg = `File is ${formatBytes(fileToUpload.size)} after conversion, which exceeds the 5 MB upload limit.`;
       setError(msg);
@@ -82,6 +93,9 @@ export function ImageUploader({
         url: uploaded.url,
         publicId: uploaded.publicId,
         alt: altText.trim(),
+        ...(dimensions
+          ? { width: dimensions.width, height: dimensions.height }
+          : {}),
       });
       showToast("Image uploaded successfully.", "success");
     } catch (err) {
@@ -120,7 +134,24 @@ export function ImageUploader({
       const converted = await convertImageToWebP(file, {
         quality: 0.8,
         maxDimension: 1920,
+        keepOriginalSize,
       });
+
+      if (expectedSize) {
+        const matchesExact =
+          converted.width === expectedSize.width &&
+          converted.height === expectedSize.height;
+        const matches2x =
+          converted.width === expectedSize.width * 2 &&
+          converted.height === expectedSize.height * 2;
+
+        if (!matchesExact && !matches2x) {
+          showToast(
+            `Note: image is ${converted.width}x${converted.height} (slot recommends ${expectedSize.width}x${expectedSize.height} or ${expectedSize.width * 2}x${expectedSize.height * 2}).`,
+            "info",
+          );
+        }
+      }
 
       if (converted.wasConverted) {
         setSizeInfo(
@@ -136,7 +167,10 @@ export function ImageUploader({
         );
       }
 
-      await uploadFile(converted.file);
+      await uploadFile(converted.file, {
+        width: converted.width,
+        height: converted.height,
+      });
     } catch (err) {
       const reason =
         err instanceof Error ? err.message : "Failed to convert image to WebP.";
@@ -289,27 +323,29 @@ export function ImageUploader({
         </div>
       )}
 
-      <div>
-        <label
-          htmlFor="image-uploader-alt"
-          className="mb-1 block text-[12.5px] font-medium text-[#374151]"
-        >
-          Alt Text {required && <span className="text-[#C81E2B]">*</span>}
-        </label>
-        <input
-          id="image-uploader-alt"
-          type="text"
-          value={altText}
-          onChange={(e) => handleAltChange(e.target.value)}
-          placeholder="Describe the image for accessibility and SEO…"
-          className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
-        />
-        {required && value && !altText.trim() && (
-          <p className="mt-1 text-[12px] text-[#C81E2B]">
-            Alt text is required for cover images.
-          </p>
-        )}
-      </div>
+      {!hideAltInput && (
+        <div>
+          <label
+            htmlFor={altInputId}
+            className="mb-1 block text-[12.5px] font-medium text-[#374151]"
+          >
+            Alt Text {required && <span className="text-[#C81E2B]">*</span>}
+          </label>
+          <input
+            id={altInputId}
+            type="text"
+            value={altText}
+            onChange={(e) => handleAltChange(e.target.value)}
+            placeholder="Describe the image for accessibility and SEO…"
+            className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
+          />
+          {required && value && !altText.trim() && (
+            <p className="mt-1 text-[12px] text-[#C81E2B]">
+              Alt text is required for cover images.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -33,3 +33,37 @@ export const tagCreateRateLimiter = rateLimit({
     },
   },
 });
+
+/**
+ * Light rate limiter for public ad serving.
+ */
+export const adsRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many ad requests. Please try again shortly.",
+    },
+  },
+});
+
+/**
+ * Light rate limiter for public article search.
+ */
+export const searchRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many search requests. Please try again shortly.",
+    },
+  },
+});

@@ -45,9 +45,13 @@ async function migrateSubcategories(): Promise<void> {
       let subId = existingSub?._id;
 
       if (!existingSub) {
+        const resolvedName =
+          typeof child.name === "string"
+            ? child.name
+            : (child.name?.en?.trim() || child.name?.ml?.trim() || child.slug);
         const created = await Subcategory.create({
           _id: child._id,
-          name: child.name,
+          name: resolvedName,
           slug: child.slug.toLowerCase(),
           category: child.parent,
           isQuickLink: false,

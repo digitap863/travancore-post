@@ -5,7 +5,6 @@ import {
   deleteArticleHandler,
   getAdminArticleHandler,
   getArticleStatsHandler,
-  getArticleTranslationsHandler,
   listAdminArticlesHandler,
   publishArticleHandler,
   rejectArticleHandler,
@@ -31,7 +30,6 @@ router.use(requireAuth, requireRole("admin", "editor"));
 router.post("/", validateBody(createArticleSchema), createArticleHandler);
 router.get("/", listAdminArticlesHandler);
 router.get("/stats", getArticleStatsHandler);
-router.get("/:id/translations", getArticleTranslationsHandler);
 router.get("/:id", getAdminArticleHandler);
 router.patch("/:id", validateBody(updateArticleSchema), updateArticleHandler);
 router.delete("/:id", deleteArticleHandler);

@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import sanitizeHtml from "sanitize-html";
 import { env } from "../config/env.js";
-import { Article, type ArticleLanguage } from "../models/Article.js";
+import { Article } from "../models/Article.js";
 
 const YOUTUBE_HOSTNAMES = new Set([
   "www.youtube.com",
@@ -102,10 +102,9 @@ export function generateArticleSlug(title: string): string {
 }
 
 /**
- * Ensures slug uniqueness per language by appending -2, -3, ... on collisions.
+ * Ensures slug uniqueness globally by appending -2, -3, ... on collisions.
  */
 export async function ensureUniqueArticleSlug(
-  language: ArticleLanguage,
   baseSlug: string,
   excludeId?: mongoose.Types.ObjectId,
 ): Promise<string> {
@@ -113,7 +112,7 @@ export async function ensureUniqueArticleSlug(
   let counter = 2;
 
   while (true) {
-    const filter: Record<string, unknown> = { language, slug: candidate };
+    const filter: Record<string, unknown> = { slug: candidate };
     if (excludeId) {
       filter._id = { $ne: excludeId };
     }

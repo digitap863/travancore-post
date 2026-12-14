@@ -1,0 +1,402 @@
+[
+  {
+    "_id": "6b18e7b932c6bd465f61a5e2",
+    "name": {
+      "en": "Businness",
+      "ml": "സംരംഭം"
+    },
+    "slug": "businness",
+    "parent": null,
+    "showInMenu": true,
+    "order": 0,
+    "isActive": true,
+    "createdAt": "2026-12-09T05:31:37.537Z",
+    "updatedAt": "2026-12-09T12:03:17.515Z",
+    "__v": 0,
+    "subcategories": [
+      "6b18eb6af1311fcf0c53874d"
+    ],
+    "layout": "category-default"
+  },
+  {
+    "_id": "6b18e7e932c6bd465f61a5e3",
+    "name": {
+      "en": "Sports",
+      "ml": "കായികം"
+    },
+    "slug": "sports",
+    "parent": null,
+    "showInMenu": true,
+    "order": 2,
+    "isActive": true,
+    "createdAt": "2026-12-09T05:32:25.221Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0,
+    "subcategories": [
+      "6b18f4d219cfca951a41b6a5",
+      "6b18f4d319cfca951a41b6a6",
+      "6b18f4d319cfca951a41b6a7",
+      "6b18f4d319cfca951a41b6a8",
+      "6b18f4d319cfca951a41b6a9"
+    ]
+  },
+  {
+    "_id": "6b18f4cc19cfca951a41b67d",
+    "name": {
+      "en": "Kerala",
+      "ml": "കേരളം"
+    },
+    "slug": "kerala",
+    "subcategories": [
+      "6b18f4cd19cfca951a41b67e",
+      "6b18f4cd19cfca951a41b67f",
+      "6b18f4cd19cfca951a41b680",
+      "6b18f4cd19cfca951a41b681",
+      "6b18f4cd19cfca951a41b682",
+      "6b18f4cd19cfca951a41b683",
+      "6b18f4ce19cfca951a41b684",
+      "6b18f4ce19cfca951a41b685",
+      "6b18f4ce19cfca951a41b686",
+      "6b18f4ce19cfca951a41b687",
+      "6b18f4ce19cfca951a41b688",
+      "6b18f4ce19cfca951a41b689",
+      "6b18f4cf19cfca951a41b68a",
+      "6b18f4cf19cfca951a41b68b"
+    ],
+    "showInMenu": true,
+    "order": 1,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:24.898Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4cf19cfca951a41b68c",
+    "name": {
+      "en": "India",
+      "ml": "ഇന്ത്യ"
+    },
+    "slug": "india",
+    "subcategories": [
+      "6b18f4cf19cfca951a41b68d",
+      "6b18f4cf19cfca951a41b68e",
+      "6b18f4d019cfca951a41b68f",
+      "6b18f4d019cfca951a41b690"
+    ],
+    "showInMenu": true,
+    "order": 3,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:27.347Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b691",
+    "name": {
+      "en": "World",
+      "ml": "ലോകം"
+    },
+    "slug": "world",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 4,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.301Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b692",
+    "name": {
+      "en": "Politics",
+      "ml": "രാഷ്ട്രീയം"
+    },
+    "slug": "politics",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 5,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.402Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d019cfca951a41b693",
+    "name": {
+      "en": "Business",
+      "ml": "ബിസിനസ്"
+    },
+    "slug": "business",
+    "subcategories": [
+      "6b18f4d019cfca951a41b694",
+      "6b18f4d019cfca951a41b695",
+      "6b18f4d019cfca951a41b696",
+      "6b18f4d019cfca951a41b697",
+      "6b18f4d119cfca951a41b698",
+      "6b18f4d119cfca951a41b699",
+      "6b18f4d119cfca951a41b69a",
+      "6b18f4d119cfca951a41b69b"
+    ],
+    "showInMenu": true,
+    "order": 6,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:28.495Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d119cfca951a41b69c",
+    "name": {
+      "en": "Film & Entertainment",
+      "ml": "സിനിമ & വിനോദം"
+    },
+    "slug": "film",
+    "subcategories": [
+      "6b18f4d119cfca951a41b69d",
+      "6b18f4d119cfca951a41b69e",
+      "6b18f4d219cfca951a41b69f",
+      "6b18f4d219cfca951a41b6a0",
+      "6b18f4d219cfca951a41b6a1",
+      "6b18f4d219cfca951a41b6a2",
+      "6b18f4d219cfca951a41b6a3",
+      "6b18f4d219cfca951a41b6a4"
+    ],
+    "showInMenu": true,
+    "order": 7,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:29.686Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d319cfca951a41b6aa",
+    "name": {
+      "en": "Crime",
+      "ml": "ക്രൈം"
+    },
+    "slug": "crime",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 8,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:31.685Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d319cfca951a41b6ab",
+    "name": {
+      "en": "Lifestyle",
+      "ml": "ലൈഫ്‌സ്റ്റൈൽ"
+    },
+    "slug": "lifestyle",
+    "subcategories": [
+      "6b18f4d319cfca951a41b6ac",
+      "6b18f4d419cfca951a41b6ad",
+      "6b18f4d419cfca951a41b6ae",
+      "6b18f4d419cfca951a41b6af"
+    ],
+    "showInMenu": true,
+    "order": 9,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:31.782Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d519cfca951a41b6b0",
+    "name": {
+      "en": "Health",
+      "ml": "ആരോഗ്യം"
+    },
+    "slug": "health",
+    "subcategories": [
+      "6b18f4d519cfca951a41b6b1",
+      "6b18f4d519cfca951a41b6b2",
+      "6b18f4d519cfca951a41b6b3"
+    ],
+    "showInMenu": true,
+    "order": 10,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:33.028Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d519cfca951a41b6b4",
+    "name": {
+      "en": "Education",
+      "ml": "വിദ്യാഭ്യാസം"
+    },
+    "slug": "education",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 11,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:33.565Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d519cfca951a41b6b5",
+    "name": {
+      "en": "Technology",
+      "ml": "സാങ്കേതികവിദ്യ"
+    },
+    "slug": "technology",
+    "subcategories": [
+      "6b18f4d519cfca951a41b6b6",
+      "6b18f4d519cfca951a41b6b7",
+      "6b18f4d619cfca951a41b6b8",
+      "6b18f4d619cfca951a41b6b9"
+    ],
+    "showInMenu": true,
+    "order": 12,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:33.653Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6ba",
+    "name": {
+      "en": "Auto",
+      "ml": "ഓട്ടോ"
+    },
+    "slug": "auto",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 13,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.264Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6bb",
+    "name": {
+      "en": "Travel",
+      "ml": "യാത്ര"
+    },
+    "slug": "travel",
+    "subcategories": [
+      "6b18f4d619cfca951a41b6bc",
+      "6b18f4d619cfca951a41b6bd",
+      "6b18f4d619cfca951a41b6be"
+    ],
+    "showInMenu": true,
+    "order": 14,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.354Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6bf",
+    "name": {
+      "en": "Food",
+      "ml": "ഭക്ഷണം"
+    },
+    "slug": "food",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 15,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.855Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d619cfca951a41b6c0",
+    "name": {
+      "en": "Agriculture",
+      "ml": "കൃഷി"
+    },
+    "slug": "agriculture",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 16,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:34.944Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d719cfca951a41b6c1",
+    "name": {
+      "en": "Career",
+      "ml": "തൊഴിൽ"
+    },
+    "slug": "career",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 17,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:35.031Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b18f4d719cfca951a41b6c2",
+    "name": {
+      "en": "Opinion",
+      "ml": "അഭിപ്രായം"
+    },
+    "slug": "opinion",
+    "subcategories": [],
+    "showInMenu": true,
+    "order": 18,
+    "isActive": true,
+    "createdAt": "2026-12-09T06:27:35.117Z",
+    "updatedAt": "2026-12-09T06:42:45.810Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a39777593191c87ed21eb",
+    "name": {
+      "en": "Local",
+      "ml": "പ്രാദേശികം"
+    },
+    "slug": "local",
+    "subcategories": [],
+    "layout": "category-default",
+    "showInMenu": true,
+    "order": 5,
+    "isActive": true,
+    "createdAt": "2026-12-10T05:32:39.660Z",
+    "updatedAt": "2026-12-10T05:32:39.660Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a39777593191c87ed21ec",
+    "name": {
+      "en": "Movies & Music",
+      "ml": "സിനിമ-സംഗീതം"
+    },
+    "slug": "movies-music",
+    "subcategories": [],
+    "layout": "category-default",
+    "showInMenu": true,
+    "order": 9,
+    "isActive": true,
+    "createdAt": "2026-12-10T05:32:39.914Z",
+    "updatedAt": "2026-12-10T05:32:39.914Z",
+    "__v": 0
+  },
+  {
+    "_id": "6b1a39787593191c87ed21ed",
+    "name": {
+      "en": "Ernakulam",
+      "ml": "എറണാകുളം"
+    },
+    "slug": "ernakulam",
+    "subcategories": [],
+    "layout": "category-default",
+    "showInMenu": true,
+    "order": 10,
+    "isActive": true,
+    "createdAt": "2026-12-10T05:32:40.009Z",
+    "updatedAt": "2026-12-10T05:32:40.009Z",
+    "__v": 0
+  }
+]

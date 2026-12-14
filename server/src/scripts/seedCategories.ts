@@ -164,7 +164,7 @@ async function seedCategories(): Promise<void> {
       let category = await Category.findOne({ slug: catData.slug });
       if (!category) {
         category = await Category.create({
-          name: { en: catData.en, ml: catData.ml },
+          name: catData.en,
           slug: catData.slug,
           subcategories: [],
           showInMenu: true,
@@ -185,7 +185,7 @@ async function seedCategories(): Promise<void> {
 
         if (!sub) {
           sub = await Subcategory.create({
-            name: { en: subData.en, ml: subData.ml },
+            name: subData.en,
             slug: subData.slug,
             category: category._id,
             isQuickLink: false,
