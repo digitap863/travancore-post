@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Montserrat, Noto_Sans_Malayalam } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
-import Navbar from "@/components/client/Navbar";
-import Footer from "@/components/client/Footer";
+import { PublicFooter, PublicNavbar } from "@/components/client/PublicChrome";
 
 const notoSansMalayalam = Noto_Sans_Malayalam({
   variable: "--font-noto-sans-malayalam",
@@ -36,9 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <Navbar />
+        <Suspense fallback={null}>
+          <PublicNavbar />
+        </Suspense>
         {children}
-        <Footer />
+        <Suspense fallback={null}>
+          <PublicFooter />
+        </Suspense>
       </body>
     </html>
   );
