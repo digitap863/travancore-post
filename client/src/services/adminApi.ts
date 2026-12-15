@@ -7,3 +7,4 @@ export * from "./admin/article.service";
 export * from "./admin/ad.service";
 export * from "./admin/podcast.service";
 export * from "./admin/event.service";
+export * from "./admin/contact.service";

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import { ADMIN_NAV_ITEMS } from "@/config/adminNav";
+import { useContactStore } from "@/stores/admin/contactStore";
 import type { UserRole } from "@/types/api";
 
 interface SidebarProps {
@@ -24,9 +25,20 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const pathname = usePathname();
+  const newMessageCount = useContactStore((state) => state.newCount);
+  const fetchContactStats = useContactStore((state) => state.fetchStats);
   const visibleItems = ADMIN_NAV_ITEMS.filter((item) =>
     item.allowedRoles.includes(userRole),
   );
+
+  useEffect(() => {
+    if (userRole !== "admin") return;
+    void fetchContactStats();
+    const timer = setInterval(() => {
+      void fetchContactStats();
+    }, 60_000);
+    return () => clearInterval(timer);
+  }, [userRole, fetchContactStats]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -106,7 +118,19 @@ export function Sidebar({
                     }`}
                   />
                   {!isCollapsed && (
-                    <span className="truncate">{item.label}</span>
+                    <span className="flex-1 truncate">{item.label}</span>
+                  )}
+                  {item.path === "/admin/messages" && newMessageCount > 0 && (
+                    <span
+                      aria-label={`${newMessageCount} new messages`}
+                      className={
+                        isCollapsed
+                          ? "absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C81E2B] px-1 text-[10px] font-bold text-white"
+                          : "ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C81E2B] px-1.5 text-[11px] font-semibold text-white"
+                      }
+                    >
+                      {newMessageCount > 99 ? "99+" : newMessageCount}
+                    </span>
                   )}
                 </Link>
               );

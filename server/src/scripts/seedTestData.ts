@@ -9,7 +9,13 @@ import { getAdFormatSpec } from "../constants/adFormats.js";
 import { Ad } from "../models/Ad.js";
 import { Article, type ArticleStatus } from "../models/Article.js";
 import { Category } from "../models/Category.js";
+import {
+  ContactMessage,
+  type ContactEmailStatus,
+  type ContactMessageStatus,
+} from "../models/ContactMessage.js";
 import { Event } from "../models/Event.js";
+import type { ContactIndustry } from "../constants/contact.js";
 import { Slot, type ISlot } from "../models/Slot.js";
 import { Subcategory } from "../models/Subcategory.js";
 import { Tag } from "../models/Tag.js";
@@ -735,6 +741,221 @@ const SEED_EVENTS: SeedEventSpec[] = [
   },
 ];
 
+interface SeedContactSpec {
+  name: string;
+  email: string;
+  mobile: string;
+  country: string;
+  region: string;
+  company: string;
+  industry: ContactIndustry;
+  message: string;
+  source: string;
+  status: ContactMessageStatus;
+  emailStatus: ContactEmailStatus;
+  emailAttempts: number;
+  emailError?: string;
+  hoursAgo: number;
+}
+
+const SEED_CONTACT_MESSAGES: SeedContactSpec[] = [
+  {
+    name: "SEED - Arjun Menon",
+    email: "seed.arjun@example.com",
+    mobile: "+91 98470 11223",
+    country: "India",
+    region: "Kerala",
+    company: "Malabar Media House",
+    industry: "Media and Advertising",
+    message:
+      "We would like to book the site header banner and category sidebar slots for our Onam campaign.\nPlease share rate cards.",
+    source: "advertise",
+    status: "new",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 1,
+  },
+  {
+    name: "SEED - Meera Nair",
+    email: "seed.meera@example.com",
+    mobile: "+91 94471 22334",
+    country: "India",
+    region: "Ernakulam",
+    company: "Cochin Skyline Builders",
+    industry: "Real Estate",
+    message:
+      "Interested in sponsored real estate features for our upcoming Kochi waterfront project.\nLooking forward to your call.",
+    source: "contact",
+    status: "new",
+    emailStatus: "failed",
+    emailAttempts: 3,
+    emailError: "SMTP connection timeout",
+    hoursAgo: 3,
+  },
+  {
+    name: "SEED - Dr. Vivek Sharma",
+    email: "seed.vivek@example.com",
+    mobile: "+91 98950 33445",
+    country: "India",
+    region: "Thiruvananthapuram",
+    company: "Travancore Care Hospitals",
+    industry: "Healthcare",
+    message:
+      "ഞങ്ങളുടെ പുതിയ ഹൃദ്രോഗ ചികിത്സാ വിഭാഗത്തെക്കുറിച്ച് ഒരു അവബോധ ക്യാമ്പെയ്ൻ പ്രസിദ്ധീകരിക്കാൻ ആഗ്രഹിക്കുന്നു.",
+    source: "contact",
+    status: "new",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 6,
+  },
+  {
+    name: "SEED - Fatima Al Mansoor",
+    email: "seed.fatima@example.com",
+    mobile: "+971 50 445 6677",
+    country: "UAE",
+    region: "Dubai",
+    company: "Gulf Retail Group",
+    industry: "Retail and E-commerce",
+    message:
+      "Looking for regional digital ad placements targeting NRIs from Kerala during the festive season.",
+    source: "advertise",
+    status: "new",
+    emailStatus: "pending",
+    emailAttempts: 0,
+    hoursAgo: 12,
+  },
+  {
+    name: "SEED - Karthik Pillai",
+    email: "seed.karthik@example.com",
+    mobile: "+91 97450 55667",
+    country: "India",
+    region: "Kozhikode",
+    company: "Calicut EdTech Academy",
+    industry: "Education",
+    message:
+      "Can we partner for the upcoming student science exhibition coverage and podcast sponsorship?",
+    source: "contact",
+    status: "read",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 20,
+  },
+  {
+    name: "SEED - Priya Krishnan",
+    email: "seed.priya@example.com",
+    mobile: "+44 7700 900123",
+    country: "United Kingdom",
+    region: "London",
+    company: "Backwater Voyages UK",
+    industry: "Hospitality and Tourism",
+    message:
+      "We promote heritage homestays in Alappuzha and Kumarakom and want to advertise in your Tourism section.",
+    source: "advertise",
+    status: "read",
+    emailStatus: "failed",
+    emailAttempts: 2,
+    emailError: "535 Authentication failed",
+    hoursAgo: 32,
+  },
+  {
+    name: "SEED - Rajesh Varma",
+    email: "seed.rajesh@example.com",
+    mobile: "+91 98460 77889",
+    country: "India",
+    region: "Thrissur",
+    company: "South FinServe Ltd",
+    industry: "Finance and Banking",
+    message:
+      "Requesting media kit for business news category sponsorships for Q3 and Q4.",
+    source: "contact",
+    status: "read",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 48,
+  },
+  {
+    name: "SEED - Anitha Thomas",
+    email: "seed.anitha@example.com",
+    mobile: "+1 415 555 0198",
+    country: "United States",
+    region: "California",
+    company: "Kochi Cloud Systems",
+    industry: "Technology",
+    message:
+      "Would like to submit a press release about our new Malayalam AI voice assistant launch in Technopark.",
+    source: "contact",
+    status: "replied",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 72,
+  },
+  {
+    name: "SEED - Sunil Kumar",
+    email: "seed.sunil@example.com",
+    mobile: "+91 99470 88990",
+    country: "India",
+    region: "Kottayam",
+    company: "Travancore Motors",
+    industry: "Automobile",
+    message:
+      "Seeking homepage hero banner availability for our electric SUV showroom launch across central Kerala.",
+    source: "advertise",
+    status: "replied",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 96,
+  },
+  {
+    name: "SEED - Lakshmi Devi",
+    email: "seed.lakshmi@example.com",
+    mobile: "+91 94460 12309",
+    country: "India",
+    region: "Palakkad",
+    company: "Green Valley Civic Trust",
+    industry: "Government and NGO",
+    message:
+      "Sharing details of our district-level river conservation drive and public awareness seminar.",
+    source: "contact",
+    status: "replied",
+    emailStatus: "failed",
+    emailAttempts: 3,
+    emailError: "Recipient mailbox temporarily unavailable",
+    hoursAgo: 120,
+  },
+  {
+    name: "SEED - Mathew George",
+    email: "seed.mathew@example.com",
+    mobile: "+65 8123 4567",
+    country: "Singapore",
+    region: "Central",
+    company: "Spice Route Exports",
+    industry: "Other",
+    message:
+      "Interested in connecting with your editorial desk regarding our Kerala diaspora business summit.",
+    source: "contact",
+    status: "archived",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 160,
+  },
+  {
+    name: "SEED - Deepa Chandran",
+    email: "seed.deepa@example.com",
+    mobile: "+91 98472 65432",
+    country: "India",
+    region: "Kannur",
+    company: "North Malabar Handlooms",
+    industry: "Retail and E-commerce",
+    message:
+      "Thank you for covering our artisan cooperative exhibition last month. Reaching out for event listing details.",
+    source: "contact",
+    status: "archived",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 200,
+  },
+];
+
 async function cleanSeedData(): Promise<void> {
   configureCloudinary();
 
@@ -746,6 +967,9 @@ async function cleanSeedData(): Promise<void> {
 
   const deletedArticles = await Article.deleteMany(articleFilter);
   const deletedEvents = await Event.deleteMany({ slug: { $regex: /^seed-event-/ } });
+  const deletedContactMessages = await ContactMessage.deleteMany({
+    name: { $regex: /^SEED - / },
+  });
   const deletedAds = await Ad.deleteMany({ title: { $regex: /^SEED - / } });
   const deletedTags = await Tag.deleteMany({ slug: { $regex: /^seed-/ } });
   const deletedUser = seedUser
@@ -769,6 +993,7 @@ async function cleanSeedData(): Promise<void> {
   console.log("\n=== SEED CLEANUP COMPLETE ===");
   console.log(`Articles deleted : ${deletedArticles.deletedCount}`);
   console.log(`Events deleted   : ${deletedEvents.deletedCount}`);
+  console.log(`Messages deleted : ${deletedContactMessages.deletedCount}`);
   console.log(`Ads deleted      : ${deletedAds.deletedCount}`);
   console.log(`Tags deleted     : ${deletedTags.deletedCount}`);
   console.log(`Seed user deleted: ${deletedUser.deletedCount}`);
@@ -1380,6 +1605,52 @@ async function runSeed(): Promise<void> {
     }
   }
 
+  // 5c. Contact messages (12 sample messages)
+  let seededContactCount = 0;
+  for (const spec of SEED_CONTACT_MESSAGES) {
+    const createdAt = new Date(now - spec.hoursAgo * 60 * 60 * 1000);
+    const isHandled = spec.status !== "new";
+
+    await ContactMessage.findOneAndUpdate(
+      { name: spec.name, email: spec.email },
+      {
+        $set: {
+          name: spec.name,
+          email: spec.email,
+          mobile: spec.mobile,
+          country: spec.country,
+          region: spec.region,
+          company: spec.company,
+          industry: spec.industry,
+          message: spec.message,
+          consent: true,
+          consentAt: createdAt,
+          source: spec.source,
+          status: spec.status,
+          ...(isHandled
+            ? { handledBy: adminUser._id, handledAt: createdAt }
+            : {}),
+          emailStatus: spec.emailStatus,
+          emailAttempts: spec.emailAttempts,
+          ...(spec.emailError ? { emailError: spec.emailError } : {}),
+          ipHash: crypto
+            .createHash("sha256")
+            .update(`seed:${spec.email}`)
+            .digest("hex"),
+          userAgent: "SeedScript/1.0",
+          createdAt,
+          updatedAt: createdAt,
+        },
+        $unset: {
+          ...(isHandled ? {} : { handledBy: "", handledAt: "" }),
+          ...(spec.emailError ? {} : { emailError: "" }),
+        },
+      },
+      { upsert: true, timestamps: false },
+    );
+    seededContactCount += 1;
+  }
+
   // 6. Cache revalidation
   let revalidated = false;
   const revalidateSecret = env.REVALIDATE_SECRET?.trim();
@@ -1426,6 +1697,10 @@ async function runSeed(): Promise<void> {
     {
       item: "Events (by status)",
       details: `published=${seededPublishedEvents}, draft=${seededDraftEvents}`,
+    },
+    {
+      item: "Contact messages",
+      details: `upserted=${seededContactCount}`,
     },
     {
       item: "Ads (by state)",
