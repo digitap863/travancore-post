@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiEye, FiEyeOff, FiAlertCircle, FiCheckCircle, FiArrowLeft } from "react-icons/fi";
@@ -13,8 +13,16 @@ type AuthView = "login" | "forgot";
 
 export default function Login() {
   const router = useRouter();
-  const { login, forgotPassword, isLoading, error: authError, clearError } = useAuthStore();
+  const {
+    login,
+    forgotPassword,
+    fetchUser,
+    isLoading,
+    error: authError,
+    clearError,
+  } = useAuthStore();
 
+  const [checkingSession, setCheckingSession] = useState(true);
   const [view, setView] = useState<AuthView>("login");
 
   const [email, setEmail] = useState("");
@@ -26,6 +34,24 @@ export default function Login() {
 
   const [validationError, setValidationError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchUser().then((currentUser) => {
+      if (cancelled) return;
+      if (currentUser) {
+        router.replace("/admin/dashboard");
+        return;
+      }
+      clearError();
+      setCheckingSession(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchUser, clearError, router]);
 
   const error = validationError || authError || "";
 
@@ -99,6 +125,12 @@ export default function Login() {
       />
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-5">
+        {checkingSession ? (
+          <div className="flex w-full max-w-[400px] items-center justify-center gap-3 rounded-lg bg-white p-10 text-[14px] font-medium text-[#4B5563]">
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#14306E] border-t-transparent" />
+            Checking session…
+          </div>
+        ) : (
         <div className="w-full max-w-[400px] rounded-lg bg-white p-7 sm:p-9">
           <Link href="/" aria-label="Travancore Post home" className="flex justify-center">
             <Image
@@ -263,6 +295,7 @@ export default function Login() {
             </form>
           )}
         </div>
+        )}
       </main>
 
       <footer className="relative z-10 shrink-0 pb-5 text-center text-[12.5px] text-white/50">

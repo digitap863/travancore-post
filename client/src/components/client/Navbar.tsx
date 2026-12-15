@@ -28,6 +28,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import AdSlot from "@/components/client/ads/AdSlot";
+import { buildCloudinaryUrl } from "@/lib/cloudinary";
+import { timeAgo } from "@/lib/timeAgo";
+import { fetchLatestCategoryArticlesClient } from "@/services/client/article.service";
 import {
   FiMenu,
   FiX,
@@ -104,14 +107,6 @@ interface NewsItem {
   categoryLabel?: string;
 }
 
-// Shown only when the news endpoint is missing or fails
-const SAMPLE_NEWS: NewsItem[] = [1, 2, 3].map((n) => ({
-  id: `sample-${n}`,
-  title: "Latest story headline will appear here",
-  href: "#",
-  time: "Just now",
-}));
-
 /* ------------------------------------------------------------------ */
 /* Data hooks                                                          */
 /* ------------------------------------------------------------------ */
@@ -119,44 +114,53 @@ const newsCache = new Map<string, NewsItem[]>();
 
 /**
  * Latest news of a MAIN category, including every story filed under any of its sub-categories
- * (cached per slug). The API should return stories whose category is the slug OR one of its
+ * (cached per slug). The API returns stories whose category is the slug OR one of its
  * sub-categories, newest first.
  */
 function useLatestNews(slug: string) {
-  const [items, setItems] = useState<NewsItem[]>(() => newsCache.get(slug) ?? []);
-  const [loading, setLoading] = useState(!newsCache.has(slug));
+  const [result, setResult] = useState<{
+    slug: string;
+    items: NewsItem[];
+  } | null>(null);
+
+  const cached = newsCache.get(slug);
+  const resolvedItems =
+    cached ?? (result?.slug === slug ? result.items : null);
+  const loading = resolvedItems === null;
 
   useEffect(() => {
-    const cached = newsCache.get(slug);
-    if (cached) {
-      setItems(cached);
-      setLoading(false);
-      return;
-    }
+    if (newsCache.has(slug)) return;
     let cancelled = false;
-    setLoading(true);
-    fetch(`/api/news/latest?category=${encodeURIComponent(slug)}&includeSubcategories=true&limit=3`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((data: NewsItem[]) => {
-        const list = Array.isArray(data) && data.length ? data.slice(0, 3) : SAMPLE_NEWS;
+
+    fetchLatestCategoryArticlesClient({ category: slug, limit: 3 })
+      .then((articles) => {
+        const list: NewsItem[] = articles.slice(0, 3).map((a) => ({
+          id: a.id,
+          title: a.title,
+          href: `/news/${a.slug || a.id}`,
+          image: a.coverImage?.url
+            ? buildCloudinaryUrl(a.coverImage.url, { width: 480 })
+            : undefined,
+          time: timeAgo(a.publishedAt, "ml"),
+          categoryLabel: a.subcategory?.name ?? a.category?.name,
+        }));
         newsCache.set(slug, list);
         if (!cancelled) {
-          setItems(list);
-          setLoading(false);
+          setResult({ slug, items: list });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setItems(SAMPLE_NEWS);
-          setLoading(false);
+          setResult({ slug, items: [] });
         }
       });
+
     return () => {
       cancelled = true;
     };
   }, [slug]);
 
-  return { items, loading };
+  return { items: resolvedItems ?? [], loading };
 }
 
 /** Quick links: pass `quickLinks` to <Navbar/> to override, otherwise they load from the API */
@@ -323,18 +327,18 @@ function MegaPanel({
         <Link
           href={`/category/${category.slug}`}
           onClick={onClose}
-          className="w-fit text-[18px] font-bold uppercase tracking-wide text-[#1F2937] hover:text-[#E53935]"
+          className="w-fit text-[18px] font-bold uppercase tracking-wide text-[#1F2937] transition-colors hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
         >
           {categoryLabel}
         </Link>
 
         <ul className="tp-scroll mt-3 grid min-h-0 flex-1 grid-cols-2 content-start gap-x-8 overflow-y-auto pr-1">
           {category.subs.map((s) => (
-            <li key={s.slug} className="border-t border-[#E5E7EB]">
+            <li key={s.slug} className="border-t border-[#E5E7EB] dark:border-[#1E293B]">
               <Link
                 href={`/category/${category.slug}/${s.slug}`}
                 onClick={onClose}
-                className="block py-3 text-[14px] font-medium uppercase tracking-wide text-[#374151] transition-colors hover:text-[#E53935]"
+                className="block py-3 text-[14px] font-medium uppercase tracking-wide text-[#374151] transition-colors hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
               >
                 {s.name}
               </Link>
@@ -345,46 +349,52 @@ function MegaPanel({
 
       {/* Right: latest news */}
       <div className="grid min-h-0 grid-cols-3 gap-5">
-        {loading
-          ? [0, 1, 2].map((i) => (
-              <div key={i} className="animate-pulse">
-                <div className="aspect-[1.9/1] rounded-lg bg-[#E8EAF0]" />
-                <div className="mt-3 h-3 w-[92%] rounded bg-[#E8EAF0]" />
-                <div className="mt-2 h-3 w-[75%] rounded bg-[#E8EAF0]" />
-                <div className="mt-2 h-3 w-[55%] rounded bg-[#E8EAF0]" />
-              </div>
-            ))
-          : items.map((n) => (
-              <div key={n.id} className="group min-w-0">
-                <Link href={n.href} onClick={onClose} className="block">
-                  <div className="aspect-[1.9/1] overflow-hidden rounded-lg bg-[#E8EAF0]">
-                    {n.image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={n.image}
-                        alt=""
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    )}
-                  </div>
-                  <p className="mt-3 line-clamp-3 text-[14.5px] font-semibold leading-snug text-[#1F2937] group-hover:text-[#E53935]">
-                    {n.title}
-                  </p>
-                </Link>
-                <div className="mt-2.5 flex items-center justify-between">
-                  <span className="truncate text-[12px] font-medium uppercase tracking-wide text-[#3949AB]">
-                    {n.categoryLabel ?? categoryLabel}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Save story"
-                    className="cursor-pointer text-[#9CA3AF] transition-colors hover:text-[#1F2937]"
-                  >
-                    <FiBookmark className="h-[16px] w-[16px]" />
-                  </button>
+        {loading ? (
+          [0, 1, 2].map((i) => (
+            <div key={i} className="animate-pulse">
+              <div className="aspect-[1.9/1] rounded-lg bg-[#E8EAF0] dark:bg-[#1E293B]" />
+              <div className="mt-3 h-3 w-[92%] rounded bg-[#E8EAF0] dark:bg-[#1E293B]" />
+              <div className="mt-2 h-3 w-[75%] rounded bg-[#E8EAF0] dark:bg-[#1E293B]" />
+              <div className="mt-2 h-3 w-[55%] rounded bg-[#E8EAF0] dark:bg-[#1E293B]" />
+            </div>
+          ))
+        ) : items.length === 0 ? (
+          <div className="col-span-3 flex items-center justify-center text-[13px] text-[#6B7280] dark:text-white/75">
+            No stories published in this category yet.
+          </div>
+        ) : (
+          items.map((n) => (
+            <div key={n.id} className="group min-w-0">
+              <Link href={n.href} onClick={onClose} className="block">
+                <div className="aspect-[1.9/1] overflow-hidden rounded-lg bg-[#E8EAF0] dark:bg-[#1E293B]">
+                  {n.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={n.image}
+                      alt={n.title}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  )}
                 </div>
+                <p className="mt-3 line-clamp-3 text-[14.5px] font-semibold leading-snug text-[#1F2937] transition-colors group-hover:text-[#E53935] dark:text-white dark:group-hover:text-[#E53935]">
+                  {n.title}
+                </p>
+              </Link>
+              <div className="mt-2.5 flex items-center justify-between">
+                <span className="truncate text-[12px] font-medium uppercase tracking-wide text-[#3949AB] dark:text-[#93C5FD]">
+                  {n.categoryLabel ?? categoryLabel}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Save story"
+                  className="cursor-pointer text-[#9CA3AF] transition-colors hover:text-[#1F2937] dark:text-white/70 dark:hover:text-[#E53935]"
+                >
+                  <FiBookmark className="h-[16px] w-[16px]" />
+                </button>
               </div>
-            ))}
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
@@ -400,10 +410,14 @@ function MorePanel({ onClose }: { onClose: () => void }) {
             key={label}
             href={href}
             onClick={onClose}
-            className="group flex flex-col justify-center rounded-xl border border-[#E5E7EB] p-4 transition-colors hover:border-[#1F2937]"
+            className="group flex flex-col justify-center rounded-xl border border-[#E5E7EB] p-4 transition-colors hover:border-[#1F2937] dark:border-[#1E293B] dark:hover:border-[#475569]"
           >
-            <p className="text-[15px] font-semibold text-[#1F2937] group-hover:text-[#E53935]">{label}</p>
-            <p className="mt-1.5 text-[12.5px] leading-snug text-[#6B7280]">{desc}</p>
+            <p className="text-[15px] font-semibold text-[#1F2937] transition-colors group-hover:text-[#E53935] dark:text-white dark:group-hover:text-[#E53935]">
+              {label}
+            </p>
+            <p className="mt-1.5 text-[12.5px] leading-snug text-[#6B7280] dark:text-white/75">
+              {desc}
+            </p>
           </Link>
         ))}
       </div>
@@ -429,9 +443,9 @@ function SearchPanel({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search news, videos, events…"
-          className="h-10 flex-1 bg-transparent text-[14.5px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
+          className="h-10 flex-1 bg-transparent text-[14.5px] text-[#111827] outline-none placeholder:text-[#9CA3AF] dark:text-white"
         />
-        <button type="submit" className="cursor-pointer text-[13px] font-semibold text-[#1565C0]">
+        <button type="submit" className="cursor-pointer text-[13px] font-semibold text-[#1565C0] dark:text-[#60A5FA]">
           Search
         </button>
       </div>
@@ -631,7 +645,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               aria-label="Scroll categories left"
               onClick={() => swipe("left")}
               disabled={!canLeft}
-              className="mr-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#374151] transition-colors hover:bg-[#F1F3F8] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+              className="mr-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#374151] transition-colors hover:bg-[#F1F3F8] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent dark:text-white dark:hover:bg-[#1E293B]"
             >
               <FiChevronLeft className="h-[18px] w-[18px]" />
             </button>
@@ -657,7 +671,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                     className={`shrink-0 whitespace-nowrap border-b-2 py-[10px] text-[13.5px] font-medium transition-colors ${
                       active
                         ? "border-[#E53935] text-[#E53935]"
-                        : "border-transparent text-[#1F2937] hover:text-[#E53935] dark:text-[#E5E7EB]"
+                        : "border-transparent text-[#1F2937] hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
                     }`}
                   >
                     {c.name}
@@ -671,7 +685,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               aria-label="Scroll categories right"
               onClick={() => swipe("right")}
               disabled={!canRight}
-              className="ml-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#374151] transition-colors hover:bg-[#F1F3F8] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+              className="ml-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#374151] transition-colors hover:bg-[#F1F3F8] disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent dark:text-white dark:hover:bg-[#1E293B]"
             >
               <FiChevronRight className="h-[18px] w-[18px]" />
             </button>
@@ -684,12 +698,14 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               onFocus={() => openMenuSoon("more")}
               onClick={() => (openMenu === "more" ? closeNow() : setOpenMenu("more"))}
               className={`ml-3 flex shrink-0 cursor-pointer items-center gap-1 py-3 text-[13.5px] font-medium transition-colors ${
-                openMenu === "more" ? "text-[#E53935]" : "text-[#1F2937] hover:text-[#E53935] dark:text-[#E5E7EB]"
+                openMenu === "more"
+                  ? "text-[#E53935]"
+                  : "text-[#1F2937] hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
               }`}
             >
               {MORE_LABEL}
               <FiChevronDown
-                className={`tp-motion h-[13px] w-[13px] text-[#6B7280] transition-transform duration-200 ${
+                className={`tp-motion h-[13px] w-[13px] text-[#6B7280] transition-transform duration-200 dark:text-white/75 ${
                   openMenu === "more" ? "rotate-180" : ""
                 }`}
               />
@@ -698,12 +714,12 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
 
           {/* Right: LIVE TV · theme · search · account */}
           <div
-            className="ml-auto flex shrink-0 items-center gap-4 pl-4 text-[#1F2937] dark:text-[#E5E7EB] lg:ml-0 lg:border-l lg:border-[#E5E7EB] lg:dark:border-[#1E293B] lg:pl-5"
+            className="ml-auto flex shrink-0 items-center gap-4 pl-4 text-[#1F2937] dark:text-white lg:ml-0 lg:border-l lg:border-[#E5E7EB] lg:dark:border-[#1E293B] lg:pl-5"
             onMouseEnter={closeNow}
           >
             <Link
               href="/live"
-              className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#6B7280] hover:text-[#1F2937] dark:text-[#9CA3AF] dark:hover:text-white"
+              className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#6B7280] transition-colors hover:text-[#1F2937] dark:text-white dark:hover:text-[#E53935]"
             >
               <MdLiveTv className="h-[18px] w-[18px] text-[#E53935]" />
               LIVE TV
@@ -712,7 +728,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle dark mode"
-              className="cursor-pointer hover:text-[#E53935]"
+              className="cursor-pointer transition-colors hover:text-[#E53935] dark:hover:text-[#E53935]"
             >
               {dark ? <FiMoon className="h-[17px] w-[17px]" /> : <FiSun className="h-[17px] w-[17px]" />}
             </button>
@@ -721,7 +737,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               onClick={() => setSearchOpen((v) => !v)}
               aria-label="Search"
               aria-expanded={searchOpen}
-              className="cursor-pointer hover:text-[#E53935]"
+              className="cursor-pointer transition-colors hover:text-[#E53935] dark:hover:text-[#E53935]"
             >
               <FiSearch className="h-[17px] w-[17px]" />
             </button>
@@ -731,11 +747,12 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
         {/* Dropdown panel: slides open right below the main row, over the page (no layout shift) */}
         <div
           aria-hidden={!panelKey}
-          className="tp-motion absolute inset-x-0 z-10 overflow-hidden bg-white dark:bg-[#111827]"
+          className={`tp-motion absolute inset-x-0 z-10 overflow-hidden bg-white dark:bg-[#111827] ${
+            panelKey ? "border-t border-[#E5E7EB] dark:border-[#1E293B]" : "border-t border-transparent"
+          }`}
           style={{
             top: NAV_ROW_H,
             height: panelH,
-            borderTop: panelKey ? "1px solid #E5E7EB" : "1px solid transparent",
             boxSizing: "border-box",
             visibility: panelKey ? "visible" : "hidden",
             pointerEvents: panelKey ? "auto" : "none",
@@ -765,7 +782,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
             }}
           >
             <div className={`mx-auto flex ${MAX_W} items-center justify-center px-4`}>
-              <span className="mr-4 flex shrink-0 items-center gap-1.5 py-2 text-[12px] font-semibold uppercase tracking-wide text-[#1F2937] dark:text-[#E5E7EB]">
+              <span className="mr-4 flex shrink-0 items-center gap-1.5 py-2 text-[12px] font-semibold uppercase tracking-wide text-[#1F2937] dark:text-white">
                 <FiZap className="h-[14px] w-[14px] text-[#E53935]" />
                 Quick Links
               </span>
@@ -785,8 +802,8 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                           href={c.href}
                           className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-[12.5px] transition-colors ${
                             active
-                              ? "border-[#1F2937] font-medium text-[#1F2937] dark:border-[#E5E7EB] dark:text-white"
-                              : "border-transparent text-[#6B7280] hover:text-[#1F2937] dark:text-[#9CA3AF] dark:hover:text-white"
+                              ? "border-[#1F2937] font-medium text-[#1F2937] dark:border-white dark:text-white"
+                              : "border-transparent text-[#6B7280] hover:text-[#1F2937] dark:text-white dark:hover:text-[#E53935]"
                           }`}
                         >
                           {c.label}
@@ -801,8 +818,8 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                           href={q.href}
                           className={`shrink-0 whitespace-nowrap border-b-2 py-2 text-[12.5px] transition-colors ${
                             active
-                              ? "border-[#1F2937] font-medium text-[#1F2937] dark:border-[#E5E7EB] dark:text-white"
-                              : "border-transparent text-[#6B7280] hover:text-[#1F2937] dark:text-[#9CA3AF] dark:hover:text-white"
+                              ? "border-[#1F2937] font-medium text-[#1F2937] dark:border-white dark:text-white"
+                              : "border-transparent text-[#6B7280] hover:text-[#1F2937] dark:text-white dark:hover:text-[#E53935]"
                           }`}
                         >
                           {q.name}
@@ -827,24 +844,24 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
           }`}
         />
         <aside
-          className={`absolute left-0 top-0 flex h-full w-[82%] max-w-[330px] flex-col bg-white transition-transform duration-300 ${
+          className={`absolute left-0 top-0 flex h-full w-[82%] max-w-[330px] flex-col bg-white transition-transform duration-300 dark:bg-[#111827] ${
             drawerOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <div className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#E5E7EB] px-4">
+          <div className="flex h-[56px] shrink-0 items-center justify-between border-b border-[#E5E7EB] px-4 dark:border-[#1E293B]">
             <Image src="/images/logo.png" alt="Travancore Post" width={110} height={72} className="h-10 w-auto object-contain" />
             <button
               type="button"
               aria-label="Close menu"
               onClick={() => setDrawerOpen(false)}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center text-[#1F2937]"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center text-[#1F2937] hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
             >
               <FiX className="h-[22px] w-[22px]" />
             </button>
           </div>
 
           <nav className="flex-1 overflow-y-auto px-2 py-2">
-            <div className="border-b border-[#F1F2F5]">
+            <div className="border-b border-[#F1F2F5] dark:border-[#1E293B]">
               <Link href="/" className="block px-3 py-3.5 text-[15px] font-semibold text-[#E53935]">
                 News
               </Link>
@@ -854,12 +871,14 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               const open = openMobileItem === c.slug;
               const catLabel = c.name;
               return (
-                <div key={c.slug} className="border-b border-[#F1F2F5]">
+                <div key={c.slug} className="border-b border-[#F1F2F5] dark:border-[#1E293B]">
                   <div className="flex items-center">
                     <Link
                       href={`/category/${c.slug}`}
-                      className={`flex-1 px-3 py-3.5 text-[15px] font-medium ${
-                        isActive(`/category/${c.slug}`) ? "text-[#E53935]" : "text-[#1F2937]"
+                      className={`flex-1 px-3 py-3.5 text-[15px] font-medium transition-colors ${
+                        isActive(`/category/${c.slug}`)
+                          ? "text-[#E53935]"
+                          : "text-[#1F2937] hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
                       }`}
                     >
                       {catLabel}
@@ -869,7 +888,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                         type="button"
                         aria-label={`Toggle ${catLabel}`}
                         onClick={() => setOpenMobileItem(open ? null : c.slug)}
-                        className="flex h-10 w-10 cursor-pointer items-center justify-center text-[#6B7280]"
+                        className="flex h-10 w-10 cursor-pointer items-center justify-center text-[#6B7280] dark:text-white/75"
                       >
                         <FiChevronDown className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`} />
                       </button>
@@ -882,7 +901,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
                         <Link
                           key={s.slug}
                           href={`/category/${c.slug}/${s.slug}`}
-                          className="block px-3 py-2.5 text-[14px] text-[#4B5563]"
+                          className="block px-3 py-2.5 text-[14px] text-[#4B5563] transition-colors hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
                         >
                           {s.name}
                         </Link>
@@ -894,11 +913,13 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
             })}
 
             {MORE_ITEMS.map((item) => (
-              <div key={item.label} className="border-b border-[#F1F2F5]">
+              <div key={item.label} className="border-b border-[#F1F2F5] dark:border-[#1E293B]">
                 <Link
                   href={item.href}
-                  className={`block px-3 py-3.5 text-[15px] font-medium ${
-                    isActive(item.href) ? "text-[#E53935]" : "text-[#1F2937]"
+                  className={`block px-3 py-3.5 text-[15px] font-medium transition-colors ${
+                    isActive(item.href)
+                      ? "text-[#E53935]"
+                      : "text-[#1F2937] hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
                   }`}
                 >
                   {item.label}
@@ -907,7 +928,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
             ))}
           </nav>
 
-          <div className="shrink-0 border-t border-[#E5E7EB] px-5 py-4 text-[13px] text-[#6B7280]">
+          <div className="shrink-0 border-t border-[#E5E7EB] px-5 py-4 text-[13px] text-[#6B7280] dark:border-[#1E293B] dark:text-white/75">
             Ph: 12345 12345
           </div>
         </aside>
@@ -927,7 +948,7 @@ export default function Navbar({ quickLinks }: { quickLinks?: QuickLink[] }) {
   // inside a short <header>) lets it stay at the top of the screen while the whole page scrolls.
   return (
     <>
-      <div className="w-full bg-white">
+      <div className="w-full bg-white dark:bg-[#0F172A]">
         <TopBar now={now} />
         <Masthead now={now} />
       </div>
