@@ -62,17 +62,17 @@ const ANIM_MS = 260;
 const AD_BANNER = {
   src: "/images/temp/ramad.png",
   alt: "Advertisement",
-  href: "/advertisement",
+  href: "/advertise",
 };
 
 // Categories are managed via usePublicCategoryStore (Zustand)
 
 const MORE_ITEMS = [
   { label: "Video Production", href: "/video-production", desc: "Professional news, promo and corporate videos" },
-  { label: "Advertisement", href: "/advertisement", desc: "Advertise with Travancore Post" },
+  { label: "Advertisement", href: "/advertise", desc: "Advertise with Travancore Post" },
   { label: "Events", href: "/events", desc: "Upcoming and past events" },
-  { label: "About Us", href: "/about", desc: "Know our story and our team" },
-  { label: "Contact Us", href: "/contact", desc: "Get in touch with the newsroom" },
+  { label: "About Us", href: "/aboutus", desc: "Know our story and our team" },
+  { label: "Contact Us", href: "/contactus", desc: "Get in touch with the newsroom" },
 ];
 
 interface QuickLink {
@@ -84,7 +84,7 @@ interface QuickLink {
 const DEFAULT_QUICK_LINKS: QuickLink[] = [
   { label: "Ernakulam", href: "/category/ernakulam" },
   { label: "Latest News", href: "/category/latest-news" },
-  { label: "Podcast", href: "/podcast" },
+  { label: "Podcast", href: "/podcasts" },
   { label: "Videos", href: "/videos" },
   { label: "Movies", href: "/category/movies" },
   { label: "Sports", href: "/category/sports" },
@@ -227,7 +227,7 @@ function TopBar({ now }: { now: Date | null }) {
           <Link href="/epaper" className="hidden hover:opacity-80 md:inline">
             ഇ- പേപ്പർ
           </Link>
-          <Link href="/advertisement" className="hidden hover:opacity-80 md:inline">
+          <Link href="/advertise" className="hidden hover:opacity-80 md:inline">
             പരസ്യത്തിന്
           </Link>
           <span className="hidden lg:inline">Ph: 12345 12345</span>

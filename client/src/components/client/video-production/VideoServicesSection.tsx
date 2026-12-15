@@ -60,7 +60,7 @@ export default function VideoServicesSection() {
             Bringing Your Ideas To Life Through The Power Of Visual Storytelling.
           </h2>
           <Link
-            href="/contact"
+            href="/contactus"
             className="mt-6 sm:mt-[30px] inline-flex items-center justify-center h-[30px] px-[30px] rounded-[2px] bg-[#E41E2B] hover:bg-[#c91923] transition-colors text-white text-[10px] uppercase"
           >
             Contact us

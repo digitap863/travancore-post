@@ -95,7 +95,7 @@ export default function NewsDetail({ article, recommended, topAdImage, bottomAdI
                 <AdBanner
                   key={i}
                   src={b.src}
-                  href={b.href || "/advertisement"}
+                  href={b.href || "/advertise"}
                   aspectClass="aspect-[222/130]"
                   label=""
                   className="max-w-[400px] mx-auto"
@@ -142,7 +142,7 @@ export default function NewsDetail({ article, recommended, topAdImage, bottomAdI
         {/* ============ Sidebar ============ */}
         <aside className="flex flex-col gap-6 min-w-0">
           {/* Top ad */}
-          <AdBanner src={topAdImage} href="/advertisement" aspectClass="aspect-[146/263]" />
+          <AdBanner src={topAdImage} href="/advertise" aspectClass="aspect-[146/263]" />
 
           {/* Recommended heading, WhatsApp channel, then the list (same order as the design) */}
           <div>
@@ -191,9 +191,9 @@ export default function NewsDetail({ article, recommended, topAdImage, bottomAdI
 
           {/* Bottom ad: the label sits under the ad, as in the design */}
           <div>
-            <AdBanner src={bottomAdImage} href="/advertisement" aspectClass="aspect-[140/118]" label="" />
+            <AdBanner src={bottomAdImage} href="/advertise" aspectClass="aspect-[140/118]" label="" />
             <p className="text-[9px] text-[#888] dark:text-[#9CA3AF] text-center mt-1.5">To advertise here, Contact Us</p>
-            <Link href="/advertisement" className="block text-center text-[11px] font-medium text-[#222] dark:text-[#E5E7EB] underline mt-1">
+            <Link href="/advertise" className="block text-center text-[11px] font-medium text-[#222] dark:text-[#E5E7EB] underline mt-1">
               BookMyAd Here
             </Link>
           </div>

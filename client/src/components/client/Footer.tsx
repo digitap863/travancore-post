@@ -8,9 +8,9 @@ const mainLinks = [
   { label: "Malayalam", href: "/" },
   { label: "English", href: "/english" },
   { label: "E-Paper", href: "/epaper" },
-  { label: "Latest News", href: "/latest" },
+  { label: "Latest News", href: "/category/latest-news" },
   { label: "Subscription", href: "/subscription" },
-  { label: "Sports", href: "/sports" },
+  { label: "Sports", href: "/category/sports" },
 ];
 
 const subLinks = [
@@ -20,9 +20,9 @@ const subLinks = [
   { label: "Ad Tariff", href: "/ad-tariff" },
   { label: "Classifieds", href: "/classifieds" },
   { label: "Archives", href: "/archives" },
-  { label: "BookMyAd", href: "/bookmyad" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "BookMyAd", href: "/advertise" },
+  { label: "About Us", href: "/aboutus" },
+  { label: "Contact Us", href: "/contactus" },
   { label: "Complaints", href: "/complaints" },
 ];
 

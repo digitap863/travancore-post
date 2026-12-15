@@ -36,7 +36,7 @@ function TopBar({ now }: { now: Date | null }) {
                     <Link href="/epaper" className="hidden hover:opacity-80 md:inline">
                         ഇ- പേപ്പർ
                     </Link>
-                    <Link href="/advertisement" className="hidden hover:opacity-80 md:inline">
+                    <Link href="/advertise" className="hidden hover:opacity-80 md:inline">
                         പരസ്യത്തിന്
                     </Link>
                     <span className="hidden lg:inline">Ph: 12345 12345</span>
