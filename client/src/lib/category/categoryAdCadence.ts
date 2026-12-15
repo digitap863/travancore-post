@@ -1,6 +1,7 @@
 export const ROWS_PER_AD = 3;
 
 export const SIDEBAR_TALL_AD_SLOT = "category-sidebar-tall";
+export const SIDEBAR_SQUARE_AD_SLOT = "category-sidebar-square";
 export const TOP_WIDE_AD_SLOT = "category-inline-wide";
 export const FLAT_GRID_AD_SLOT = "category-inline-wide-2";
 

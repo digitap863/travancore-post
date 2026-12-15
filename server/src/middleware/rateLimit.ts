@@ -67,3 +67,21 @@ export const searchRateLimiter = rateLimit({
     },
   },
 });
+
+/**
+ * Rate limiter for public contact form submissions (5 per IP per hour).
+ */
+export const contactIpRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message:
+        "You have submitted too many contact messages. Please try again in an hour.",
+    },
+  },
+});
