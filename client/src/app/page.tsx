@@ -25,7 +25,9 @@ async function HomeFeed() {
       />
       <NewsSectionTwo left={feed.topLeft} right={feed.topRight} />
       <CarouselSection title="Local News" items={feed.localCarousel} />
-      <BusinessMediaBanner />
+      <div translate="no" className="notranslate">
+        <BusinessMediaBanner />
+      </div>
       <NewsImageGrid title="Business News" items={feed.businessGrid} />
       <NewsListGrid items={feed.mixedList} />
       <PodcastGrid
@@ -34,8 +36,10 @@ async function HomeFeed() {
         items={feed.podcastItems}
         viewAllHref="/podcasts"
       />
-      <AdRow />
-      <VideoProductionBanner />
+      <div translate="no" className="notranslate">
+        <AdRow />
+        <VideoProductionBanner />
+      </div>
     </>
   );
 }

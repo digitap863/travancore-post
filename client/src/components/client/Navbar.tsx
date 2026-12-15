@@ -40,9 +40,14 @@ import {
   FiSearch,
   FiSun,
   FiMoon,
+  FiGlobe,
   FiZap,
   FiBookmark,
 } from "react-icons/fi";
+import {
+  getActiveLanguage,
+  switchGoogleTranslateLanguage,
+} from "@/components/client/GoogleTranslate";
 import { FaXTwitter, FaSquareFacebook, FaSquareInstagram } from "react-icons/fa6";
 import { MdLiveTv } from "react-icons/md";
 import {
@@ -473,6 +478,14 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
   const [openMobileItem, setOpenMobileItem] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const lang = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("tp-lang-change", onStoreChange);
+      return () => window.removeEventListener("tp-lang-change", onStoreChange);
+    },
+    () => getActiveLanguage(),
+    () => "ml" as const,
+  );
   const dark = useSyncExternalStore(
     (onStoreChange) => {
       window.addEventListener("tp-theme-change", onStoreChange);
@@ -740,6 +753,26 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               className="cursor-pointer transition-colors hover:text-[#E53935] dark:hover:text-[#E53935]"
             >
               <FiSearch className="h-[17px] w-[17px]" />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                switchGoogleTranslateLanguage(lang === "ml" ? "en" : "ml")
+              }
+              aria-label={
+                lang === "ml"
+                  ? "Translate news to English"
+                  : "Switch news back to Malayalam"
+              }
+              title={
+                lang === "ml"
+                  ? "Translate news to English"
+                  : "Switch news back to Malayalam"
+              }
+              className="flex cursor-pointer items-center gap-1 rounded border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#374151] transition-colors hover:border-[#E53935] hover:text-[#E53935] dark:border-[#334155] dark:text-[#E5E7EB] dark:hover:border-[#E53935] dark:hover:text-[#E53935]"
+            >
+              <FiGlobe className="h-[13px] w-[13px]" />
+              <span>{lang === "ml" ? "EN" : "മലയാളം"}</span>
             </button>
           </div>
         </div>

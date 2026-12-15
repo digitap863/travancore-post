@@ -43,3 +43,22 @@ html.theme-transition *::after {
     transition: none !important;
   }
 }
+
+/* Use English font (Montserrat) on Malayalam-styled elements when translated to English */
+html.translated-ltr .font-malayalam,
+html.tp-en .font-malayalam {
+  font-family: var(--font-montserrat), var(--font-noto-sans-malayalam), sans-serif;
+}
+
+/* Hide Google Translate's injected banner & tooltips */
+.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+#goog-gt-tt,
+.goog-te-balloon-frame {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
