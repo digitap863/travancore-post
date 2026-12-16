@@ -28,6 +28,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import AdSlot from "@/components/client/ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { timeAgo } from "@/lib/timeAgo";
 import { fetchLatestCategoryArticlesClient } from "@/services/client/article.service";
@@ -40,9 +41,14 @@ import {
   FiSearch,
   FiSun,
   FiMoon,
+  FiGlobe,
   FiZap,
   FiBookmark,
 } from "react-icons/fi";
+import {
+  getActiveLanguage,
+  switchGoogleTranslateLanguage,
+} from "@/components/client/GoogleTranslate";
 import { FaXTwitter, FaSquareFacebook, FaSquareInstagram } from "react-icons/fa6";
 import { MdLiveTv } from "react-icons/md";
 import {
@@ -65,17 +71,17 @@ const ANIM_MS = 260;
 const AD_BANNER = {
   src: "/images/temp/ramad.png",
   alt: "Advertisement",
-  href: "/advertisement",
+  href: "/advertise",
 };
 
 // Categories are managed via usePublicCategoryStore (Zustand)
 
 const MORE_ITEMS = [
   { label: "Video Production", href: "/video-production", desc: "Professional news, promo and corporate videos" },
-  { label: "Advertisement", href: "/advertisement", desc: "Advertise with Travancore Post" },
+  { label: "Advertisement", href: "/advertise", desc: "Advertise with Travancore Post" },
   { label: "Events", href: "/events", desc: "Upcoming and past events" },
-  { label: "About Us", href: "/about", desc: "Know our story and our team" },
-  { label: "Contact Us", href: "/contact", desc: "Get in touch with the newsroom" },
+  { label: "About Us", href: "/aboutus", desc: "Know our story and our team" },
+  { label: "Contact Us", href: "/contactus", desc: "Get in touch with the newsroom" },
 ];
 
 interface QuickLink {
@@ -87,7 +93,7 @@ interface QuickLink {
 const DEFAULT_QUICK_LINKS: QuickLink[] = [
   { label: "Ernakulam", href: "/category/ernakulam" },
   { label: "Latest News", href: "/category/latest-news" },
-  { label: "Podcast", href: "/podcast" },
+  { label: "Podcast", href: "/podcasts" },
   { label: "Videos", href: "/videos" },
   { label: "Movies", href: "/category/movies" },
   { label: "Sports", href: "/category/sports" },
@@ -231,7 +237,7 @@ function TopBar({ now }: { now: Date | null }) {
           <Link href="/epaper" className="hidden hover:opacity-80 md:inline">
             ഇ- പേപ്പർ
           </Link>
-          <Link href="/advertisement" className="hidden hover:opacity-80 md:inline">
+          <Link href="/advertise" className="hidden hover:opacity-80 md:inline">
             പരസ്യത്തിന്
           </Link>
           <span className="hidden lg:inline">Ph: 12345 12345</span>
@@ -275,7 +281,7 @@ function Masthead({ now }: { now: Date | null }) {
           <div className="flex h-[96px] w-full min-w-0 items-center justify-center gap-1 sm:h-[147px] lg:h-[180px] lg:w-auto lg:justify-end">
             {/* Left header advertisement */}
             <AdSlot
-              slotKey="site-header-left"
+              slotKey={AD_SLOTS.SITE_01}
               fallbackWidth={568}
               fallbackHeight={180}
               fallbackMobileHidden={false}
@@ -285,7 +291,7 @@ function Masthead({ now }: { now: Date | null }) {
 
             {/* Right header advertisement */}
             <AdSlot
-              slotKey="site-header-banner"
+              slotKey={AD_SLOTS.SITE_02}
               fallbackWidth={305}
               fallbackHeight={180}
               fallbackMobileHidden={false}
@@ -473,6 +479,14 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
   const [openMobileItem, setOpenMobileItem] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const lang = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("tp-lang-change", onStoreChange);
+      return () => window.removeEventListener("tp-lang-change", onStoreChange);
+    },
+    () => getActiveLanguage(),
+    () => "ml" as const,
+  );
   const dark = useSyncExternalStore(
     (onStoreChange) => {
       window.addEventListener("tp-theme-change", onStoreChange);
@@ -740,6 +754,26 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
               className="cursor-pointer transition-colors hover:text-[#E53935] dark:hover:text-[#E53935]"
             >
               <FiSearch className="h-[17px] w-[17px]" />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                switchGoogleTranslateLanguage(lang === "ml" ? "en" : "ml")
+              }
+              aria-label={
+                lang === "ml"
+                  ? "Translate news to English"
+                  : "Switch news back to Malayalam"
+              }
+              title={
+                lang === "ml"
+                  ? "Translate news to English"
+                  : "Switch news back to Malayalam"
+              }
+              className="flex cursor-pointer items-center gap-1 rounded border border-[#E5E7EB] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#374151] transition-colors hover:border-[#E53935] hover:text-[#E53935] dark:border-[#334155] dark:text-[#E5E7EB] dark:hover:border-[#E53935] dark:hover:text-[#E53935]"
+            >
+              <FiGlobe className="h-[13px] w-[13px]" />
+              <span>{lang === "ml" ? "EN" : "മലയാളം"}</span>
             </button>
           </div>
         </div>

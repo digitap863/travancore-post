@@ -12,6 +12,11 @@ interface SlotPickerProps {
   error?: string;
 }
 
+function getSlotNumber(key: string): number {
+  const m = /-(\d+)$/.exec(key);
+  return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
+}
+
 export function SlotPicker({
   slots,
   selectedKeys,
@@ -21,7 +26,15 @@ export function SlotPicker({
   const [search, setSearch] = useState("");
 
   const activeSlots = useMemo(
-    () => slots.filter((s) => s.isActive),
+    () =>
+      slots
+        .filter((s) => s.isActive)
+        .sort((a, b) => {
+          if (a.layout !== b.layout) return a.layout.localeCompare(b.layout);
+          const nDiff = getSlotNumber(a.key) - getSlotNumber(b.key);
+          if (nDiff !== 0) return nDiff;
+          return a.order - b.order;
+        }),
     [slots],
   );
 
@@ -44,6 +57,7 @@ export function SlotPicker({
       if (q) {
         const match =
           slot.name.toLowerCase().includes(q) ||
+          (slot.description ?? "").toLowerCase().includes(q) ||
           slot.key.toLowerCase().includes(q) ||
           slot.layout.toLowerCase().includes(q);
         if (!match) continue;
@@ -89,7 +103,7 @@ export function SlotPicker({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search slots by name, key, or layout…"
+            placeholder="Search slots by name, description, key, or layout…"
             aria-label="Search ad slots"
             className="h-9 w-full rounded-md border border-[#D1D5DB] bg-white pl-9 pr-3 text-[13px] outline-none focus:border-[#14306E]"
           />
@@ -189,6 +203,11 @@ export function SlotPicker({
                         <div className="font-medium text-[#111827]">
                           {slot.name}
                         </div>
+                        {slot.description && (
+                          <p className="mt-0.5 text-[11.5px] leading-snug text-[#6B7280]">
+                            {slot.description}
+                          </p>
+                        )}
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           <FormatBadge
                             format={slot.format}

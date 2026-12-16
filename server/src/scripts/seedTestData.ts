@@ -9,11 +9,18 @@ import { getAdFormatSpec } from "../constants/adFormats.js";
 import { Ad } from "../models/Ad.js";
 import { Article, type ArticleStatus } from "../models/Article.js";
 import { Category } from "../models/Category.js";
+import {
+  ContactMessage,
+  type ContactEmailStatus,
+  type ContactMessageStatus,
+} from "../models/ContactMessage.js";
 import { Event } from "../models/Event.js";
+import type { ContactIndustry } from "../constants/contact.js";
 import { Slot, type ISlot } from "../models/Slot.js";
 import { Subcategory } from "../models/Subcategory.js";
 import { Tag } from "../models/Tag.js";
 import { User } from "../models/User.js";
+import { normalizeKeywords } from "../utils/keywords.js";
 
 const SEED_EDITOR_EMAIL = "seed.editor@travancorepost.test";
 const SEED_CLOUDINARY_PREFIX = "travancore-post/seed";
@@ -61,7 +68,66 @@ interface ArticleTemplate {
   enSlug?: string;
   enTitle?: string;
   enSummary?: string;
+  keywords?: string[];
   noCover?: boolean;
+}
+
+const SHARED_SEED_KEYWORDS_BY_CATEGORY: Record<string, string[]> = {
+  local: ["kerala local news", "civic updates", "district news"],
+  business: ["kerala business", "gold rate", "market news"],
+  kerala: ["kerala news", "state updates", "malayalam news"],
+  india: ["india news", "national updates", "policy news"],
+  politics: ["kerala politics", "assembly news", "governance"],
+  health: ["kerala health", "medical update", "public health"],
+  technology: ["malayalam tech", "digital kerala", "innovation"],
+  "movies-music": ["malayalam cinema", "mollywood", "kerala arts"],
+  crime: ["kerala police", "crime alert", "ernakulam news"],
+  ernakulam: ["kochi", "ernakulam news", "kochi metro"],
+};
+
+const EXTRA_KEYWORDS_BY_SLUG: Record<string, string[]> = {
+  "seed-local-01-bridge-repair": ["kottayam", "bridge repair", "traffic kottayam"],
+  "seed-local-02-water-supply": ["thrissur", "drinking water", "kerala water"],
+  "seed-local-03-market-modernization": ["palakkad", "market cleanup", "municipality"],
+  "seed-local-04-solar-streetlights": ["malappuram", "solar light", "grama panchayat"],
+  "seed-local-05-library-digital": ["alappuzha", "digital library", "students kerala"],
+  "seed-local-06-ferry-timetable": ["kollam", "water boat", "ferry timing"],
+  "seed-business-01-startup-export": ["kochi", "kochi startups", "export support"],
+  "seed-business-02-spice-prices": ["idukki", "cardamom price", "pepper rate"],
+  "seed-business-03-retail-payments": ["upi kerala", "qr payment", "digital retail"],
+  "seed-business-04-tourism-booking": ["monsoon tourism", "homestay kerala", "travel booking"],
+  "seed-business-05-coir-handloom": ["coir board", "handloom kerala", "cooperatives"],
+  "seed-kerala-01-monsoon-prep": ["kerala rain", "monsoon alert", "disaster control"],
+  "seed-kerala-02-rail-punctuality": ["indian railways", "trivandrum kannur", "rail passengers"],
+  "seed-kerala-03-school-science": ["kerala schools", "science lab", "higher secondary"],
+  "seed-kerala-04-waste-recycling": ["haritha karma sena", "plastic recycling"],
+  "seed-india-01-solar-grid": ["solar power", "national grid", "clean energy"],
+  "seed-india-02-highspeed-freight": ["freight corridor", "logistics india"],
+  "seed-india-03-river-conservation": ["river protection", "coastal ecology"],
+  "seed-politics-01-assembly-committee": ["niyamasabha", "assembly panel"],
+  "seed-politics-02-localbody-grant": ["local body fund", "panchayat grant"],
+  "seed-politics-03-youth-parliament": ["youth parliament", "college students"],
+  "seed-health-01-monsoon-clinic": ["fever clinic", "kerala rain", "monsoon health"],
+  "seed-health-02-telemedicine": ["telemedicine", "hills healthcare"],
+  "seed-health-03-nutrition-drive": ["anganwadi", "child nutrition"],
+  "seed-tech-01-malayalam-ai": ["malayalam ai", "speech recognition", "open source"],
+  "seed-tech-02-cyber-safety": ["cyber safety", "online fraud", "phishing alert"],
+  "seed-tech-03-rural-fiber": ["kfon", "rural broadband", "e governance"],
+  "seed-movies-01-film-festival": ["iffk", "indie film", "short films"],
+  "seed-movies-02-classical-fusion": ["malayalam music", "fusion album"],
+  "seed-movies-03-theatre-sound": ["cinema theatre", "dolby sound"],
+  "seed-crime-01-traffic-cameras": ["ai camera", "highway traffic", "motor vehicles"],
+  "seed-crime-02-cyber-cell": ["cyber cell", "job scam", "kochi"],
+  "seed-ernakulam-01-metro-feeder": ["kochi", "feeder bus", "metro station"],
+  "seed-ernakulam-02-marine-drive": ["kochi", "marine drive", "marine drive walkway"],
+};
+
+function buildSeedKeywords(slug: string, categorySlug: string): string[] {
+  const raw = [
+    ...(EXTRA_KEYWORDS_BY_SLUG[slug] ?? [slug.replace(/^seed-/, "").replace(/-/g, " ")]),
+    ...(SHARED_SEED_KEYWORDS_BY_CATEGORY[categorySlug] ?? ["kerala news"]),
+  ];
+  return normalizeKeywords(raw).keywords.slice(0, 6);
 }
 
 const ML_ARTICLE_SPECS: ArticleTemplate[] = [
@@ -735,6 +801,221 @@ const SEED_EVENTS: SeedEventSpec[] = [
   },
 ];
 
+interface SeedContactSpec {
+  name: string;
+  email: string;
+  mobile: string;
+  country: string;
+  region: string;
+  company: string;
+  industry: ContactIndustry;
+  message: string;
+  source: string;
+  status: ContactMessageStatus;
+  emailStatus: ContactEmailStatus;
+  emailAttempts: number;
+  emailError?: string;
+  hoursAgo: number;
+}
+
+const SEED_CONTACT_MESSAGES: SeedContactSpec[] = [
+  {
+    name: "SEED - Arjun Menon",
+    email: "seed.arjun@example.com",
+    mobile: "+91 98470 11223",
+    country: "India",
+    region: "Kerala",
+    company: "Malabar Media House",
+    industry: "Media and Advertising",
+    message:
+      "We would like to book the site header banner and category sidebar slots for our Onam campaign.\nPlease share rate cards.",
+    source: "advertise",
+    status: "new",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 1,
+  },
+  {
+    name: "SEED - Meera Nair",
+    email: "seed.meera@example.com",
+    mobile: "+91 94471 22334",
+    country: "India",
+    region: "Ernakulam",
+    company: "Cochin Skyline Builders",
+    industry: "Real Estate",
+    message:
+      "Interested in sponsored real estate features for our upcoming Kochi waterfront project.\nLooking forward to your call.",
+    source: "contact",
+    status: "new",
+    emailStatus: "failed",
+    emailAttempts: 3,
+    emailError: "SMTP connection timeout",
+    hoursAgo: 3,
+  },
+  {
+    name: "SEED - Dr. Vivek Sharma",
+    email: "seed.vivek@example.com",
+    mobile: "+91 98950 33445",
+    country: "India",
+    region: "Thiruvananthapuram",
+    company: "Travancore Care Hospitals",
+    industry: "Healthcare",
+    message:
+      "ഞങ്ങളുടെ പുതിയ ഹൃദ്രോഗ ചികിത്സാ വിഭാഗത്തെക്കുറിച്ച് ഒരു അവബോധ ക്യാമ്പെയ്ൻ പ്രസിദ്ധീകരിക്കാൻ ആഗ്രഹിക്കുന്നു.",
+    source: "contact",
+    status: "new",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 6,
+  },
+  {
+    name: "SEED - Fatima Al Mansoor",
+    email: "seed.fatima@example.com",
+    mobile: "+971 50 445 6677",
+    country: "UAE",
+    region: "Dubai",
+    company: "Gulf Retail Group",
+    industry: "Retail and E-commerce",
+    message:
+      "Looking for regional digital ad placements targeting NRIs from Kerala during the festive season.",
+    source: "advertise",
+    status: "new",
+    emailStatus: "pending",
+    emailAttempts: 0,
+    hoursAgo: 12,
+  },
+  {
+    name: "SEED - Karthik Pillai",
+    email: "seed.karthik@example.com",
+    mobile: "+91 97450 55667",
+    country: "India",
+    region: "Kozhikode",
+    company: "Calicut EdTech Academy",
+    industry: "Education",
+    message:
+      "Can we partner for the upcoming student science exhibition coverage and podcast sponsorship?",
+    source: "contact",
+    status: "read",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 20,
+  },
+  {
+    name: "SEED - Priya Krishnan",
+    email: "seed.priya@example.com",
+    mobile: "+44 7700 900123",
+    country: "United Kingdom",
+    region: "London",
+    company: "Backwater Voyages UK",
+    industry: "Hospitality and Tourism",
+    message:
+      "We promote heritage homestays in Alappuzha and Kumarakom and want to advertise in your Tourism section.",
+    source: "advertise",
+    status: "read",
+    emailStatus: "failed",
+    emailAttempts: 2,
+    emailError: "535 Authentication failed",
+    hoursAgo: 32,
+  },
+  {
+    name: "SEED - Rajesh Varma",
+    email: "seed.rajesh@example.com",
+    mobile: "+91 98460 77889",
+    country: "India",
+    region: "Thrissur",
+    company: "South FinServe Ltd",
+    industry: "Finance and Banking",
+    message:
+      "Requesting media kit for business news category sponsorships for Q3 and Q4.",
+    source: "contact",
+    status: "read",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 48,
+  },
+  {
+    name: "SEED - Anitha Thomas",
+    email: "seed.anitha@example.com",
+    mobile: "+1 415 555 0198",
+    country: "United States",
+    region: "California",
+    company: "Kochi Cloud Systems",
+    industry: "Technology",
+    message:
+      "Would like to submit a press release about our new Malayalam AI voice assistant launch in Technopark.",
+    source: "contact",
+    status: "replied",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 72,
+  },
+  {
+    name: "SEED - Sunil Kumar",
+    email: "seed.sunil@example.com",
+    mobile: "+91 99470 88990",
+    country: "India",
+    region: "Kottayam",
+    company: "Travancore Motors",
+    industry: "Automobile",
+    message:
+      "Seeking homepage hero banner availability for our electric SUV showroom launch across central Kerala.",
+    source: "advertise",
+    status: "replied",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 96,
+  },
+  {
+    name: "SEED - Lakshmi Devi",
+    email: "seed.lakshmi@example.com",
+    mobile: "+91 94460 12309",
+    country: "India",
+    region: "Palakkad",
+    company: "Green Valley Civic Trust",
+    industry: "Government and NGO",
+    message:
+      "Sharing details of our district-level river conservation drive and public awareness seminar.",
+    source: "contact",
+    status: "replied",
+    emailStatus: "failed",
+    emailAttempts: 3,
+    emailError: "Recipient mailbox temporarily unavailable",
+    hoursAgo: 120,
+  },
+  {
+    name: "SEED - Mathew George",
+    email: "seed.mathew@example.com",
+    mobile: "+65 8123 4567",
+    country: "Singapore",
+    region: "Central",
+    company: "Spice Route Exports",
+    industry: "Other",
+    message:
+      "Interested in connecting with your editorial desk regarding our Kerala diaspora business summit.",
+    source: "contact",
+    status: "archived",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 160,
+  },
+  {
+    name: "SEED - Deepa Chandran",
+    email: "seed.deepa@example.com",
+    mobile: "+91 98472 65432",
+    country: "India",
+    region: "Kannur",
+    company: "North Malabar Handlooms",
+    industry: "Retail and E-commerce",
+    message:
+      "Thank you for covering our artisan cooperative exhibition last month. Reaching out for event listing details.",
+    source: "contact",
+    status: "archived",
+    emailStatus: "sent",
+    emailAttempts: 1,
+    hoursAgo: 200,
+  },
+];
+
 async function cleanSeedData(): Promise<void> {
   configureCloudinary();
 
@@ -746,6 +1027,9 @@ async function cleanSeedData(): Promise<void> {
 
   const deletedArticles = await Article.deleteMany(articleFilter);
   const deletedEvents = await Event.deleteMany({ slug: { $regex: /^seed-event-/ } });
+  const deletedContactMessages = await ContactMessage.deleteMany({
+    name: { $regex: /^SEED - / },
+  });
   const deletedAds = await Ad.deleteMany({ title: { $regex: /^SEED - / } });
   const deletedTags = await Tag.deleteMany({ slug: { $regex: /^seed-/ } });
   const deletedUser = seedUser
@@ -769,6 +1053,7 @@ async function cleanSeedData(): Promise<void> {
   console.log("\n=== SEED CLEANUP COMPLETE ===");
   console.log(`Articles deleted : ${deletedArticles.deletedCount}`);
   console.log(`Events deleted   : ${deletedEvents.deletedCount}`);
+  console.log(`Messages deleted : ${deletedContactMessages.deletedCount}`);
   console.log(`Ads deleted      : ${deletedAds.deletedCount}`);
   console.log(`Tags deleted     : ${deletedTags.deletedCount}`);
   console.log(`Seed user deleted: ${deletedUser.deletedCount}`);
@@ -818,7 +1103,7 @@ async function runSeed(): Promise<void> {
       const created = await Category.create({
         name: cat.en,
         slug: cat.slug,
-        layout: "category-default",
+        layout: "category",
         showInMenu: true,
         order: cat.order,
         isActive: true,
@@ -923,6 +1208,7 @@ async function runSeed(): Promise<void> {
     const updatedAt = new Date(publishedAt.getTime() - 5 * 60 * 1000);
     const viewCount = 50 + Math.floor(Math.random() * 4951);
     const coverImage = spec.noCover ? undefined : coverPool[i % coverPool.length];
+    const seedKeywords = buildSeedKeywords(spec.slug, spec.categorySlug);
 
     await Article.findOneAndUpdate(
       { slug: spec.slug },
@@ -937,6 +1223,7 @@ async function runSeed(): Promise<void> {
           category: catId,
           ...(subcategoryId ? { subcategory: subcategoryId } : {}),
           tags: tagSlice,
+          keywords: seedKeywords,
           author: seedUser._id,
           status: "published",
           publishedAt,
@@ -969,6 +1256,7 @@ async function runSeed(): Promise<void> {
     const { body, bodyHtml } = buildArticleBody(mlTitle, spec.mlSummary, false);
     const coverImage = coverPool[(i + 4) % coverPool.length];
     const tomorrow = new Date(now + 24 * 60 * 60 * 1000);
+    const seedKeywords = buildSeedKeywords(spec.slug, spec.categorySlug);
 
     await Article.findOneAndUpdate(
       { slug: spec.slug },
@@ -982,6 +1270,7 @@ async function runSeed(): Promise<void> {
           coverImage,
           category: catId,
           tags: [tagIds[i % tagIds.length]!],
+          keywords: seedKeywords,
           author: seedUser._id,
           status: spec.status,
           ...(spec.scheduledTomorrow ? { scheduledAt: tomorrow } : {}),
@@ -1052,7 +1341,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Site Header Banner",
       advertiserName: "Sample Resort",
-      slotKey: "site-header-banner",
+      slotKey: "site-02",
       bgHex: "#14306E",
       weight: 1,
       status: "active",
@@ -1063,7 +1352,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Hero Below",
       advertiserName: "Sample Realty",
-      slotKey: "home-hero-below",
+      slotKey: "home-01",
       bgHex: "#991B1B",
       weight: 1,
       status: "active",
@@ -1074,7 +1363,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Sidebar Tall",
       advertiserName: "Sample Media",
-      slotKey: "home-sidebar-tall",
+      slotKey: "home-02",
       bgHex: "#0F766E",
       weight: 1,
       status: "active",
@@ -1085,7 +1374,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Sidebar Square A",
       advertiserName: "Sample Resort",
-      slotKey: "home-sidebar-square",
+      slotKey: "home-03",
       bgHex: "#1D4ED8",
       labelSuffix: "A (w:1)",
       weight: 1,
@@ -1097,7 +1386,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Sidebar Square B (Weighted)",
       advertiserName: "Sample Realty",
-      slotKey: "home-sidebar-square",
+      slotKey: "home-03",
       bgHex: "#B45309",
       labelSuffix: "B (w:3)",
       weight: 3,
@@ -1109,7 +1398,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Mid Wide",
       advertiserName: "Sample Media",
-      slotKey: "home-mid-wide",
+      slotKey: "home-04",
       bgHex: "#4338CA",
       weight: 1,
       status: "active",
@@ -1118,9 +1407,9 @@ async function runSeed(): Promise<void> {
       stateBucket: "live",
     },
     {
-      title: "SEED - Home Business Top",
+      title: "SEED - Category Below Hero Billboard",
       advertiserName: "Sample Realty",
-      slotKey: "home-business-top",
+      slotKey: "category-02",
       bgHex: "#047857",
       weight: 1,
       status: "active",
@@ -1131,7 +1420,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Site Footer Banner",
       advertiserName: "Sample Resort",
-      slotKey: "site-footer-banner",
+      slotKey: "site-03",
       bgHex: "#1E293B",
       weight: 1,
       status: "active",
@@ -1139,11 +1428,11 @@ async function runSeed(): Promise<void> {
       endDate: in30Days,
       stateBucket: "live",
     },
-    // Mobile creative test on search-top-strip (leaves home-mid-strip & home-podcast-top empty)
+    // Mobile creative test on search-01 (leaves home-05, podcasts-01, events-01 empty)
     {
       title: "SEED - Search Top Strip (Desktop + Mobile)",
       advertiserName: "Sample Media",
-      slotKey: "search-top-strip",
+      slotKey: "search-01",
       bgHex: "#7C2D12",
       weight: 1,
       status: "active",
@@ -1156,7 +1445,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Business Category Sidebar Square",
       advertiserName: "Sample Realty",
-      slotKey: "category-sidebar-square",
+      slotKey: "subcategory-01",
       bgHex: "#0369A1",
       labelSuffix: "BUSINESS ONLY",
       weight: 1,
@@ -1169,7 +1458,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Article Sidebar Square",
       advertiserName: "Sample Media",
-      slotKey: "article-sidebar-square",
+      slotKey: "article-03",
       bgHex: "#6D28D9",
       labelSuffix: "ARTICLE",
       weight: 1,
@@ -1182,7 +1471,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Paused Campaign",
       advertiserName: "Sample Resort",
-      slotKey: "article-inline",
+      slotKey: "article-02",
       bgHex: "#4B5563",
       labelSuffix: "PAUSED",
       weight: 1,
@@ -1194,7 +1483,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Ended Campaign",
       advertiserName: "Sample Realty",
-      slotKey: "article-inline",
+      slotKey: "article-02",
       bgHex: "#374151",
       labelSuffix: "ENDED",
       weight: 1,
@@ -1206,7 +1495,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Scheduled Next Week Campaign",
       advertiserName: "Sample Media",
-      slotKey: "article-bottom-wide",
+      slotKey: "article-04",
       bgHex: "#1D4ED8",
       labelSuffix: "SCHEDULED",
       weight: 1,
@@ -1380,6 +1669,52 @@ async function runSeed(): Promise<void> {
     }
   }
 
+  // 5c. Contact messages (12 sample messages)
+  let seededContactCount = 0;
+  for (const spec of SEED_CONTACT_MESSAGES) {
+    const createdAt = new Date(now - spec.hoursAgo * 60 * 60 * 1000);
+    const isHandled = spec.status !== "new";
+
+    await ContactMessage.findOneAndUpdate(
+      { name: spec.name, email: spec.email },
+      {
+        $set: {
+          name: spec.name,
+          email: spec.email,
+          mobile: spec.mobile,
+          country: spec.country,
+          region: spec.region,
+          company: spec.company,
+          industry: spec.industry,
+          message: spec.message,
+          consent: true,
+          consentAt: createdAt,
+          source: spec.source,
+          status: spec.status,
+          ...(isHandled
+            ? { handledBy: adminUser._id, handledAt: createdAt }
+            : {}),
+          emailStatus: spec.emailStatus,
+          emailAttempts: spec.emailAttempts,
+          ...(spec.emailError ? { emailError: spec.emailError } : {}),
+          ipHash: crypto
+            .createHash("sha256")
+            .update(`seed:${spec.email}`)
+            .digest("hex"),
+          userAgent: "SeedScript/1.0",
+          createdAt,
+          updatedAt: createdAt,
+        },
+        $unset: {
+          ...(isHandled ? {} : { handledBy: "", handledAt: "" }),
+          ...(spec.emailError ? {} : { emailError: "" }),
+        },
+      },
+      { upsert: true, timestamps: false },
+    );
+    seededContactCount += 1;
+  }
+
   // 6. Cache revalidation
   let revalidated = false;
   const revalidateSecret = env.REVALIDATE_SECRET?.trim();
@@ -1426,6 +1761,10 @@ async function runSeed(): Promise<void> {
     {
       item: "Events (by status)",
       details: `published=${seededPublishedEvents}, draft=${seededDraftEvents}`,
+    },
+    {
+      item: "Contact messages",
+      details: `upserted=${seededContactCount}`,
     },
     {
       item: "Ads (by state)",

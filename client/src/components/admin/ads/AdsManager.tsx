@@ -203,14 +203,24 @@ export function AdsManager() {
         const remaining = row.slots.length - 2;
         return (
           <div className="flex flex-wrap items-center gap-1">
-            {firstTwo.map((k) => (
-              <code
-                key={k}
-                className="rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[11px] text-[#374151]"
-              >
-                {k}
-              </code>
-            ))}
+            {firstTwo.map((k) => {
+              const detail =
+                row.slotDetails?.find((s) => s.key === k) ?? slotByKey.get(k);
+              const tip = detail
+                ? `${detail.name}${detail.description ? ` — ${detail.description}` : ""} (${k})`
+                : k;
+              return (
+                <span
+                  key={k}
+                  title={tip}
+                  className="inline-flex items-center gap-1 rounded bg-[#F3F4F6] px-2 py-0.5 text-[11.5px] text-[#374151]"
+                >
+                  <span className="font-medium">
+                    {detail?.name ?? k}
+                  </span>
+                </span>
+              );
+            })}
             {remaining > 0 && (
               <span className="rounded bg-[#14306E]/10 px-1.5 py-0.5 text-[11px] font-semibold text-[#14306E]">
                 +{remaining}

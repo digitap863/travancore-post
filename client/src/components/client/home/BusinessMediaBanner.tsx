@@ -34,7 +34,7 @@ export default function BusinessMediaBanner() {
             പരസ്യങ്ങൾ | ബ്രാൻഡിംഗ് | ബിസിനസ് പ്രൊമോഷൻ
           </p>
           <Link
-            href="/advertisement"
+            href="/advertise"
             className="inline-flex items-center gap-2 bg-[#E41E2B] hover:bg-[#c91923] transition-colors text-white text-[12.5px] font-semibold rounded-md px-4 h-[38px] mt-5 shadow-md"
           >
             Promote Your Business
@@ -76,7 +76,7 @@ export default function BusinessMediaBanner() {
         {/* 4. Links */}
         <ul className="font-malayalam flex flex-col gap-[16px] text-[13px] font-medium lg:pr-4">
           <li>
-            <Link href="/advertisement" className="flex items-center gap-3 hover:text-[#F5B82E] transition-colors">
+            <Link href="/advertise" className="flex items-center gap-3 hover:text-[#F5B82E] transition-colors">
               <span className="w-[18px] flex justify-center shrink-0">
                 <FaIndustry className="w-[15px] h-[15px] text-[#E8483A]" />
               </span>
@@ -84,7 +84,7 @@ export default function BusinessMediaBanner() {
             </Link>
           </li>
           <li>
-            <Link href="/advertisement" className="flex items-center gap-3 hover:text-[#F5B82E] transition-colors">
+            <Link href="/advertise" className="flex items-center gap-3 hover:text-[#F5B82E] transition-colors">
               <span className="w-[18px] flex justify-center shrink-0">
                 <TbChartLine className="w-[16px] h-[16px] text-white" />
               </span>
@@ -92,7 +92,7 @@ export default function BusinessMediaBanner() {
             </Link>
           </li>
           <li>
-            <Link href="/advertisement" className="flex items-center gap-3 hover:text-[#F5B82E] transition-colors">
+            <Link href="/advertise" className="flex items-center gap-3 hover:text-[#F5B82E] transition-colors">
               <span className="w-[18px] flex justify-center shrink-0">
                 <FaUsers className="w-[17px] h-[17px] text-[#8FB8F0]" />
               </span>

@@ -22,7 +22,7 @@ export default function AdSlot({
   fallbackMobileHidden = false,
   eager = false,
   className = "",
-  fallbackHref = "/advertisement",
+  fallbackHref = "/advertise",
 }: AdSlotProps) {
   const slot = usePublicAdStore((state) => state.slots[slotKey]);
   const loading = usePublicAdStore((state) => state.loading);

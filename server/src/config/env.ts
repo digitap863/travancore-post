@@ -14,9 +14,17 @@ const envSchema = z.object({
   NEWSLETTER_FROM: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === "true")),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
+  CONTACT_NOTIFY_EMAIL: z.string().optional(),
+  TURNSTILE_SECRET_KEY: z.string().optional(),
+  CONTACT_IP_SALT: z.string().optional(),
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),

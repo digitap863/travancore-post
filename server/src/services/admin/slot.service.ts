@@ -9,6 +9,7 @@ export interface SlotDTO {
   id: string;
   key: string;
   name: string;
+  description: string;
   layout: string;
   format: AdFormatKey;
   width: number;
@@ -24,12 +25,26 @@ export interface SlotDTO {
   updatedAt: Date;
 }
 
+function getSlotKeyNumber(key: string): number {
+  const match = /-(\d+)$/.exec(key);
+  return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+}
+
+function compareSlots(a: Pick<ISlot, "layout" | "key" | "order">, b: Pick<ISlot, "layout" | "key" | "order">): number {
+  if (a.layout !== b.layout) return a.layout.localeCompare(b.layout);
+  const numDiff = getSlotKeyNumber(a.key) - getSlotKeyNumber(b.key);
+  if (numDiff !== 0) return numDiff;
+  if (a.order !== b.order) return a.order - b.order;
+  return a.key.localeCompare(b.key);
+}
+
 export function toSlotDTO(slot: ISlot): SlotDTO {
   const spec = getAdFormatSpec(slot.format);
   return {
     id: slot._id.toString(),
     key: slot.key,
     name: slot.name,
+    description: slot.description ?? "",
     layout: slot.layout,
     format: slot.format,
     width: spec.width,
@@ -55,7 +70,7 @@ export async function listSlots(query: {
   }
 
   const slots = await Slot.find(filter).sort({ layout: 1, order: 1, key: 1 });
-  return slots.map(toSlotDTO);
+  return slots.sort(compareSlots).map(toSlotDTO);
 }
 
 export async function updateSlot(
@@ -106,13 +121,14 @@ export async function listLayouts() {
 
 export async function getSlotMap() {
   const now = new Date();
-  const [slots, activeAds] = await Promise.all([
+  const [rawSlots, activeAds] = await Promise.all([
     Slot.find().sort({ layout: 1, order: 1, key: 1 }),
     Ad.find({
       status: "active",
       endDate: { $gt: now },
     }).select("title advertiserName slots startDate endDate creative.url weight"),
   ]);
+  const slots = rawSlots.slice().sort(compareSlots);
 
   const grouped: Record<
     string,
@@ -120,6 +136,7 @@ export async function getSlotMap() {
       id: string;
       key: string;
       name: string;
+      description: string;
       format: AdFormatKey;
       width: number;
       height: number;
@@ -157,6 +174,7 @@ export async function getSlotMap() {
       id: slot._id.toString(),
       key: slot.key,
       name: slot.name,
+      description: slot.description ?? "",
       format: slot.format,
       width: spec.width,
       height: spec.height,

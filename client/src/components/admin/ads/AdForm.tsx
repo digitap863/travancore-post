@@ -537,6 +537,34 @@ export function AdForm({ adId }: AdFormProps) {
               }}
               error={fieldErrors.slots}
             />
+
+            {selectedSlots.length > 0 && (
+              <div className="rounded-md border border-[#E5E7EB] bg-[#F9FAFB] p-3">
+                <p className="text-[12px] font-semibold uppercase tracking-wide text-[#4B5563]">
+                  Selected Slots ({selectedSlots.length})
+                </p>
+                <ul className="mt-2 space-y-1.5 text-[12.5px]">
+                  {selectedSlots.map((key) => {
+                    const slot = allSlots.find((s) => s.key === key);
+                    return (
+                      <li key={key} className="text-[#111827]">
+                        <span className="font-medium">
+                          {slot?.name ?? key}
+                        </span>{" "}
+                        <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#6B7280] border border-[#E5E7EB]">
+                          {key}
+                        </code>
+                        {slot?.description && (
+                          <span className="block text-[11.5px] text-[#6B7280]">
+                            {slot.description}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </section>
 
           {/* Section 3: Creative */}

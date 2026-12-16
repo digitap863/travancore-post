@@ -1,6 +1,7 @@
 import { type NewsItem } from "@/types/home";
 import LatestNews from "./sectionone/LatestNews";
 import AdSlot from "../ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 import TrendingNews from "./sectionone/TrendingNews";
 
 interface NewsSectionOneProps {
@@ -20,7 +21,7 @@ export default function NewsSectionOne({
           <div className="min-w-0">
             <LatestNews items={latestItems} />
             <AdSlot
-              slotKey="home-hero-below"
+              slotKey={AD_SLOTS.HOME_01}
               fallbackWidth={1000}
               fallbackHeight={184}
               fallbackMobileHidden

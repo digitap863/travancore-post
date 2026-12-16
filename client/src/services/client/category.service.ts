@@ -54,7 +54,7 @@ export async function fetchPublicCategoryTree(): Promise<FetchPublicCategoryTree
       ok: true,
       categories: json.data.categories.map((cat) => ({
         ...cat,
-        layout: cat.layout || "category-default",
+        layout: cat.layout || "category",
         subcategories: Array.isArray(cat.subcategories) ? cat.subcategories : [],
       })),
     };

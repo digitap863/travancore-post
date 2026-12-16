@@ -3,6 +3,7 @@
 import type { CategoryNews } from "@/types/home";
 import NewsRow from "./sectiontwo/NewsRow";
 import AdSlot from "../ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 
 interface NewsSectionTwoProps {
   left: CategoryNews | null;
@@ -19,7 +20,7 @@ export default function NewsSectionTwo({ left, right }: NewsSectionTwoProps) {
 
         {/* Mid wide banner */}
         <AdSlot
-          slotKey="home-mid-wide"
+          slotKey={AD_SLOTS.HOME_04}
           fallbackWidth={1352}
           fallbackHeight={169}
           fallbackMobileHidden

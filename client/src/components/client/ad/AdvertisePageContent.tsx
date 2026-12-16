@@ -61,7 +61,7 @@ export default function AdvertisePageContent() {
             Grow Your Business.
           </h2>
           <Link
-            href="/contact"
+            href="/contactus"
             className="mt-6 sm:mt-[36px] inline-flex items-center justify-center h-[36px] px-[34px] rounded-[2px] bg-[#E41E2B] hover:bg-[#c91923] transition-colors text-white text-[10px] uppercase"
           >
             Contact us

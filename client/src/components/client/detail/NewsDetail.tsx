@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiTrendingUp } from "react-icons/fi";
 import AdSlot from "@/components/client/ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 import type {
   ArticleDetailPageData,
   ArticleDetailRecommendedItem,
@@ -118,7 +119,7 @@ export default function NewsDetail({
               )}
 
               <AdSlot
-                slotKey="article-inline"
+                slotKey={AD_SLOTS.ARTICLE_02}
                 fallbackWidth={280}
                 fallbackHeight={220}
                 className="mx-auto"
@@ -187,7 +188,7 @@ export default function NewsDetail({
           <aside className="flex flex-col gap-6 min-w-0">
             {/* Top tall ad */}
             <AdSlot
-              slotKey="article-sidebar-tall"
+              slotKey={AD_SLOTS.ARTICLE_01}
               fallbackWidth={280}
               fallbackHeight={440}
               eager
@@ -256,7 +257,7 @@ export default function NewsDetail({
 
             {/* Bottom sidebar square ad */}
             <AdSlot
-              slotKey="article-sidebar-square"
+              slotKey={AD_SLOTS.ARTICLE_03}
               fallbackWidth={280}
               fallbackHeight={220}
               className="mx-auto lg:max-w-none"
@@ -266,7 +267,7 @@ export default function NewsDetail({
 
         {/* Bottom leaderboard ad */}
         <AdSlot
-          slotKey="article-bottom-wide"
+          slotKey={AD_SLOTS.ARTICLE_04}
           fallbackWidth={728}
           fallbackHeight={90}
           fallbackMobileHidden

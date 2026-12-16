@@ -1,12 +1,18 @@
+import { AD_SLOTS } from "@/constants/adSlots";
+
 export const ROWS_PER_AD = 3;
 
-export const SIDEBAR_TALL_AD_SLOT = "category-sidebar-tall";
-export const TOP_WIDE_AD_SLOT = "category-inline-wide";
-export const FLAT_GRID_AD_SLOT = "category-inline-wide-2";
+export const SIDEBAR_TALL_AD_SLOT = AD_SLOTS.CATEGORY_01;
+export const TOP_WIDE_AD_SLOT = AD_SLOTS.CATEGORY_02;
+export const FLAT_GRID_AD_SLOT = AD_SLOTS.CATEGORY_03;
+
+export const SUBCATEGORY_SQUARE_AD_SLOT = AD_SLOTS.SUBCATEGORY_01;
+export const SUBCATEGORY_BOTTOM_AD_SLOT = AD_SLOTS.SUBCATEGORY_02;
+export const SUBCATEGORY_TALL_AD_SLOT = AD_SLOTS.SUBCATEGORY_03;
 
 const SECTION_AD_SLOTS = [
-  "category-inline-wide-2",
-  "category-inline-wide-3",
+  AD_SLOTS.CATEGORY_03,
+  AD_SLOTS.CATEGORY_04,
 ] as const;
 
 export interface SectionWithAd<T> {
@@ -17,7 +23,7 @@ export interface SectionWithAd<T> {
 /**
  * Computes ad placements for visible subcategory sections.
  * Inserts a wide ad slot after every `rowsPerAd` visible sections, never after
- * the final section, cycling through category-inline-wide-2 and category-inline-wide-3.
+ * the final section, cycling through category-03 and category-04.
  */
 export function attachSectionAds<T>(
   visibleSections: T[],

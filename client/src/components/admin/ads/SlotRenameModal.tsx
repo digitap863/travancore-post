@@ -46,11 +46,16 @@ export function SlotRenameModal({
             className="h-10 w-full rounded-md border border-[#D1D5DB] px-3 text-[14px] outline-none focus:border-[#14306E]"
           />
           {editingSlot && (
-            <p className="mt-1.5 text-[12px] text-[#6B7280]">
-              Key: <code>{editingSlot.key}</code> · Layout:{" "}
-              <code>{editingSlot.layout}</code> · Format:{" "}
-              <code>{editingSlot.format}</code>
-            </p>
+            <div className="mt-2 space-y-1 text-[12px] text-[#6B7280]">
+              <p>
+                Key: <code>{editingSlot.key}</code> · Layout:{" "}
+                <code>{editingSlot.layout}</code> · Format:{" "}
+                <code>{editingSlot.format}</code>
+              </p>
+              {editingSlot.description && (
+                <p className="text-[#4B5563]">{editingSlot.description}</p>
+              )}
+            </div>
           )}
         </div>
         <div className="flex justify-end gap-2">

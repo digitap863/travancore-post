@@ -6,6 +6,7 @@ import { Subcategory } from "../../models/Subcategory.js";
 import { Tag } from "../../models/Tag.js";
 import { AppError } from "../../utils/AppError.js";
 import { daysAgoIST, todayIST } from "../../utils/date.js";
+import { cleanKeyword, normalizeSearchQuery } from "../../utils/keywords.js";
 
 const CARD_SELECT_FIELDS =
   "slug title summary coverImage category subcategory tags author publishedAt viewCount";
@@ -296,47 +297,104 @@ export async function searchPublicArticles(query: {
         total: 0,
         page: query.page,
         limit: query.limit,
+        totalPages: 1,
       };
     }
     baseFilter.category = categoryDoc._id;
   }
 
+  const normalizedQuery = normalizeSearchQuery(query.q);
+  const textSearchTerm = cleanKeyword(query.q) || query.q.trim();
   const skip = (query.page - 1) * query.limit;
 
-  // MongoDB text index on title + summary (default_language: 'none');
-  // MongoDB Atlas Search can replace this later if relevance needs tuning.
-  const textFilter = {
-    ...baseFilter,
-    $text: { $search: query.q },
-  };
-
-  const [textItems, textTotal] = await Promise.all([
-    Article.find(textFilter, { score: { $meta: "textScore" } })
-      .select(CARD_SELECT_FIELDS)
-      .sort({ score: { $meta: "textScore" }, publishedAt: -1 })
-      .skip(skip)
-      .limit(query.limit)
-      .populate("category", "name slug")
-      .populate("subcategory", "name slug")
-      .populate("tags", "name slug")
-      .populate("author", "name"),
-    Article.countDocuments(textFilter),
-  ]);
-
-  if (textTotal > 0) {
+  if (!normalizedQuery) {
     return {
-      items: textItems,
-      total: textTotal,
+      items: [],
+      total: 0,
       page: query.page,
       limit: query.limit,
+      totalPages: 1,
+    };
+  }
+
+  // Search ranking order:
+  // 1. Exact keyword matches (keywordsNormalized === normalizedQuery), newest first
+  // 2. Weighted text index matches (title 10, keywords 8, summary 3) by textScore, then newest
+  // 3. Case-insensitive regex fallback on title/summary/keywords when steps 1+2 match nothing
+  // MongoDB Atlas Search with custom Malayalam/English analyzers can replace this later.
+  const exactFilter = {
+    ...baseFilter,
+    keywordsNormalized: normalizedQuery,
+  };
+
+  const exactIdDocs = await Article.find(exactFilter)
+    .sort({ publishedAt: -1 })
+    .select("_id")
+    .lean();
+
+  const exactIds = exactIdDocs.map((d) => d._id);
+  const exactTotal = exactIds.length;
+
+  const textFilter: Record<string, unknown> = {
+    ...baseFilter,
+    ...(exactIds.length > 0 ? { _id: { $nin: exactIds } } : {}),
+    $text: { $search: textSearchTerm },
+  };
+
+  const textTotal = await Article.countDocuments(textFilter);
+  const combinedTotal = exactTotal + textTotal;
+
+  if (combinedTotal > 0) {
+    const exactPageIds =
+      skip < exactTotal ? exactIds.slice(skip, skip + query.limit) : [];
+    const remainingSlots = query.limit - exactPageIds.length;
+    const textSkip = Math.max(0, skip - exactTotal);
+
+    const [exactPageItems, textPageItems] = await Promise.all([
+      exactPageIds.length > 0
+        ? Article.find({ _id: { $in: exactPageIds } })
+            .select(CARD_SELECT_FIELDS)
+            .sort({ publishedAt: -1 })
+            .populate("category", "name slug")
+            .populate("subcategory", "name slug")
+            .populate("tags", "name slug")
+            .populate("author", "name")
+        : Promise.resolve([]),
+      remainingSlots > 0 && textTotal > 0
+        ? Article.find(textFilter, { score: { $meta: "textScore" } })
+            .select(CARD_SELECT_FIELDS)
+            .sort({ score: { $meta: "textScore" }, publishedAt: -1 })
+            .skip(textSkip)
+            .limit(remainingSlots)
+            .populate("category", "name slug")
+            .populate("subcategory", "name slug")
+            .populate("tags", "name slug")
+            .populate("author", "name")
+        : Promise.resolve([]),
+    ]);
+
+    const seenIds = new Set<string>();
+    const items = [...exactPageItems, ...textPageItems].filter((doc) => {
+      const id = doc._id.toString();
+      if (seenIds.has(id)) return false;
+      seenIds.add(id);
+      return true;
+    });
+
+    return {
+      items,
+      total: combinedTotal,
+      page: query.page,
+      limit: query.limit,
+      totalPages: Math.ceil(combinedTotal / query.limit) || 1,
     };
   }
 
   // Regex fallback for partial words and Malayalam inflection
-  const safeRegex = new RegExp(escapeRegex(query.q), "i");
+  const safeRegex = new RegExp(escapeRegex(textSearchTerm), "i");
   const regexFilter = {
     ...baseFilter,
-    $or: [{ title: safeRegex }, { summary: safeRegex }],
+    $or: [{ title: safeRegex }, { summary: safeRegex }, { keywords: safeRegex }],
   };
 
   const [regexItems, regexTotal] = await Promise.all([
@@ -357,5 +415,6 @@ export async function searchPublicArticles(query: {
     total: regexTotal,
     page: query.page,
     limit: query.limit,
+    totalPages: Math.ceil(regexTotal / query.limit) || 1,
   };
 }

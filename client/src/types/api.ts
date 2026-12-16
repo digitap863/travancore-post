@@ -7,3 +7,4 @@ export * from "./article";
 export * from "./ad";
 export * from "./podcast";
 export * from "./event";
+export * from "./contact";

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
+import { AD_LAYOUTS } from "@/constants/adSlots";
 import Footer from "@/components/client/Footer";
 import AdRow from "@/components/client/home/AdRow";
 import BusinessMediaBanner from "@/components/client/home/BusinessMediaBanner";
@@ -25,7 +26,9 @@ async function HomeFeed() {
       />
       <NewsSectionTwo left={feed.topLeft} right={feed.topRight} />
       <CarouselSection title="Local News" items={feed.localCarousel} />
-      <BusinessMediaBanner />
+      <div translate="no" className="notranslate">
+        <BusinessMediaBanner />
+      </div>
       <NewsImageGrid title="Business News" items={feed.businessGrid} />
       <NewsListGrid items={feed.mixedList} />
       <PodcastGrid
@@ -34,15 +37,17 @@ async function HomeFeed() {
         items={feed.podcastItems}
         viewAllHref="/podcasts"
       />
-      <AdRow />
-      <VideoProductionBanner />
+      <div translate="no" className="notranslate">
+        <AdRow />
+        <VideoProductionBanner />
+      </div>
     </>
   );
 }
 
 export default function Home() {
   return (
-    <AdsProvider layout="home">
+    <AdsProvider layout={AD_LAYOUTS.HOME}>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeFeed />
       </Suspense>

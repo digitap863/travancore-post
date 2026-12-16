@@ -1,6 +1,7 @@
 "use client";
 
 import AdSlot from "../ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 
 export default function AdRow() {
   return (
@@ -9,7 +10,7 @@ export default function AdRow() {
         <div className="grid grid-cols-1 lg:grid-cols-[326fr_739fr] gap-4 lg:gap-[32px]">
           {/* Left ad: 326 x 272 */}
           <AdSlot
-            slotKey="home-bottom-left"
+            slotKey={AD_SLOTS.HOME_06}
             fallbackWidth={326}
             fallbackHeight={272}
             className="max-w-[360px] mx-auto lg:max-w-none"
@@ -17,7 +18,7 @@ export default function AdRow() {
 
           {/* Right ad: 739 x 272 */}
           <AdSlot
-            slotKey="home-bottom-right"
+            slotKey={AD_SLOTS.HOME_07}
             fallbackWidth={739}
             fallbackHeight={272}
             className="lg:max-w-none"

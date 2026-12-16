@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Footer from "@/components/client/Footer";
+import GoogleTranslate from "@/components/client/GoogleTranslate";
 import Navbar from "@/components/client/Navbar";
 
 function shouldHidePublicChrome(pathname: string | null): boolean {
@@ -21,11 +22,20 @@ function shouldHidePublicChrome(pathname: string | null): boolean {
 export function PublicNavbar() {
   const pathname = usePathname();
   if (shouldHidePublicChrome(pathname)) return null;
-  return <Navbar />;
+  return (
+    <div translate="no" className="notranslate">
+      <GoogleTranslate />
+      <Navbar />
+    </div>
+  );
 }
 
 export function PublicFooter() {
   const pathname = usePathname();
   if (shouldHidePublicChrome(pathname)) return null;
-  return <Footer />;
+  return (
+    <div translate="no" className="notranslate">
+      <Footer />
+    </div>
+  );
 }

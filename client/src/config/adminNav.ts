@@ -5,9 +5,11 @@ import {
   FiFolder,
   FiGrid,
   FiHome,
+  FiMail,
   FiMap,
   FiMic,
   FiMonitor,
+  FiUsers,
 } from "react-icons/fi";
 import type { UserRole } from "@/types/api";
 
@@ -48,6 +50,18 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Events",
     path: "/admin/events",
     icon: FiCalendar,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Messages",
+    path: "/admin/messages",
+    icon: FiMail,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Users",
+    path: "/admin/users",
+    icon: FiUsers,
     allowedRoles: ["admin"],
   },
   {
