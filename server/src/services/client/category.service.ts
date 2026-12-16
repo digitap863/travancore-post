@@ -48,7 +48,7 @@ export async function getPublicCategoryTree(): Promise<CategoryTreeNode[]> {
       id: cat._id.toString(),
       name: cat.name,
       slug: cat.slug,
-      layout: cat.layout ?? "category-default",
+      layout: cat.layout ?? "category",
       showInMenu: cat.showInMenu,
       order: cat.order,
       subcategories: activeSubs,

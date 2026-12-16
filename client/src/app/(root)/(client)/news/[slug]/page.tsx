@@ -5,6 +5,7 @@ import { AdsProvider } from "@/components/client/ads/AdsProvider";
 import { ArticleViewTracker } from "@/components/client/ArticleViewTracker";
 import { ArticleDetailSkeleton } from "@/components/client/detail/ArticleDetailSkeleton";
 import NewsDetail from "@/components/client/detail/NewsDetail";
+import { AD_LAYOUTS } from "@/constants/adSlots";
 import { loadArticleDetailData } from "@/lib/articleDetail";
 
 interface ArticlePageProps {
@@ -80,7 +81,7 @@ async function ArticleDetailLoader({ params }: ArticlePageProps) {
 
   if (!data.article) {
     return (
-      <AdsProvider layout="article">
+      <AdsProvider layout={AD_LAYOUTS.ARTICLE}>
         <main className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-16 text-center text-[14px] text-[#6B7280] dark:text-[#9CA3AF]">
             Unable to load this article right now. Please try again later.
@@ -140,7 +141,7 @@ async function ArticleDetailLoader({ params }: ArticlePageProps) {
   ];
 
   return (
-    <AdsProvider layout="article" category={article.category?.slug}>
+    <AdsProvider layout={AD_LAYOUTS.ARTICLE} category={article.category?.slug}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

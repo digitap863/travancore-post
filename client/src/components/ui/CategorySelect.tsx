@@ -9,6 +9,10 @@ interface CategorySelectProps {
   subcategoryId: string;
   onCategoryChange: (categoryId: string) => void;
   onSubcategoryChange: (subcategoryId: string) => void;
+  onNamesChange?: (names: {
+    categoryName: string;
+    subcategoryName: string;
+  }) => void;
   disabled?: boolean;
   error?: string;
 }
@@ -18,6 +22,7 @@ export function CategorySelect({
   subcategoryId,
   onCategoryChange,
   onSubcategoryChange,
+  onNamesChange,
   disabled = false,
   error,
 }: CategorySelectProps) {
@@ -71,6 +76,14 @@ export function CategorySelect({
       cancelled = true;
     };
   }, [categoryId]);
+
+  useEffect(() => {
+    if (!onNamesChange) return;
+    const catName = categories.find((c) => c.id === categoryId)?.name ?? "";
+    const subName =
+      subcategories.find((s) => s.id === subcategoryId)?.name ?? "";
+    onNamesChange({ categoryName: catName, subcategoryName: subName });
+  }, [categories, subcategories, categoryId, subcategoryId, onNamesChange]);
 
   const handleCategoryChange = (nextCategoryId: string) => {
     onCategoryChange(nextCategoryId);

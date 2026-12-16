@@ -28,6 +28,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import AdSlot from "@/components/client/ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { timeAgo } from "@/lib/timeAgo";
 import { fetchLatestCategoryArticlesClient } from "@/services/client/article.service";
@@ -280,7 +281,7 @@ function Masthead({ now }: { now: Date | null }) {
           <div className="flex h-[72px] w-full min-w-0 items-center justify-center gap-1 sm:h-[147px] lg:h-[180px] lg:w-auto lg:justify-end">
             {/* Left header advertisement */}
             <AdSlot
-              slotKey="site-header-left"
+              slotKey={AD_SLOTS.SITE_01}
               fallbackWidth={568}
               fallbackHeight={180}
               fallbackMobileHidden={false}
@@ -290,7 +291,7 @@ function Masthead({ now }: { now: Date | null }) {
 
             {/* Right header advertisement */}
             <AdSlot
-              slotKey="site-header-banner"
+              slotKey={AD_SLOTS.SITE_02}
               fallbackWidth={305}
               fallbackHeight={180}
               fallbackMobileHidden={false}

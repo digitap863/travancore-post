@@ -4,6 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import AdSlot from "@/components/client/ads/AdSlot";
+import { AdsProvider } from "@/components/client/ads/AdsProvider";
+import { AD_LAYOUTS, AD_SLOTS } from "@/constants/adSlots";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { usePublicPodcastStore } from "@/stores/client/publicPodcastStore";
 
@@ -34,13 +37,22 @@ export function PodcastsListClient() {
   };
 
   return (
-    <main className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E7EA] pb-4 dark:border-[#1E293B]">
-          <h1 className="text-[24px] sm:text-[28px] font-medium uppercase tracking-[0.01em] text-[#222] dark:text-white">
-            Podcasts
-          </h1>
-        </div>
+    <AdsProvider layout={AD_LAYOUTS.PODCASTS}>
+      <main className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E7EA] pb-4 dark:border-[#1E293B]">
+            <h1 className="text-[24px] sm:text-[28px] font-medium uppercase tracking-[0.01em] text-[#222] dark:text-white">
+              Podcasts
+            </h1>
+          </div>
+
+          <AdSlot
+            slotKey={AD_SLOTS.PODCASTS_01}
+            fallbackWidth={1000}
+            fallbackHeight={93}
+            eager
+            className="mt-6 mx-auto"
+          />
 
         {error ? (
           <div className="mt-6 rounded-lg border border-[#C81E2B]/30 bg-white px-5 py-8 text-center text-[14px] text-[#C81E2B] dark:bg-[#111827]">
@@ -145,5 +157,6 @@ export function PodcastsListClient() {
         )}
       </div>
     </main>
+    </AdsProvider>
   );
 }

@@ -20,7 +20,7 @@ const categoryNameSchema = z
 export const createCategorySchema = z.object({
   name: categoryNameSchema,
   slug: slugSchema,
-  layout: z.string().trim().toLowerCase().min(1).default("category-default"),
+  layout: z.string().trim().toLowerCase().min(1).default("category"),
   showInMenu: z.boolean().default(true),
   order: z.number().int().min(0).default(0),
   isActive: z.boolean().default(true),

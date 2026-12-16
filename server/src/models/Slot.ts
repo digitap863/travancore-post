@@ -5,6 +5,7 @@ export interface ISlot extends Document {
   _id: Types.ObjectId;
   key: string;
   name: string;
+  description: string;
   layout: string;
   format: AdFormatKey;
   isActive: boolean;
@@ -26,6 +27,12 @@ const slotSchema = new Schema<ISlot>(
       type: String,
       required: true,
       trim: true,
+    },
+    description: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
     },
     layout: {
       type: String,

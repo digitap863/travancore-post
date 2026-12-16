@@ -69,6 +69,23 @@ export const searchRateLimiter = rateLimit({
 });
 
 /**
+ * Light rate limiter for admin keyword type-ahead suggestions.
+ */
+export const keywordSuggestRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many keyword suggestion requests. Please slow down.",
+    },
+  },
+});
+
+/**
  * Rate limiter for public contact form submissions (5 per IP per hour).
  */
 export const contactIpRateLimiter = rateLimit({

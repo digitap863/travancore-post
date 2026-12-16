@@ -51,7 +51,7 @@ export function ArticleFilters({
           type="search"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search articles by title…"
+          placeholder="Search articles by title or keywords…"
           aria-label="Search articles"
           className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white pl-9 pr-3 text-[13.5px] text-[#111827] outline-none transition-colors focus:border-[#14306E]"
         />

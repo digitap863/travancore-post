@@ -3,6 +3,7 @@
 import { type CategoryNews } from "@/types/home";
 import CategoryColumn from "./CategoryColumn";
 import AdSlot from "../../ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 
 interface NewsRowProps {
   left: CategoryNews | null;
@@ -21,13 +22,13 @@ export default function NewsRow({ left, right }: NewsRowProps) {
       {/* Stacked ads */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 content-start">
         <AdSlot
-          slotKey="home-sidebar-tall"
+          slotKey={AD_SLOTS.HOME_02}
           fallbackWidth={280}
           fallbackHeight={440}
           className="mx-auto lg:max-w-none"
         />
         <AdSlot
-          slotKey="home-sidebar-square"
+          slotKey={AD_SLOTS.HOME_03}
           fallbackWidth={280}
           fallbackHeight={220}
           className="mx-auto lg:max-w-none"

@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import AdSlot from "@/components/client/ads/AdSlot";
+import { AdsProvider } from "@/components/client/ads/AdsProvider";
+import { AD_LAYOUTS, AD_SLOTS } from "@/constants/adSlots";
 import { usePublicEventStore } from "@/stores/client/publicEventStore";
 
 const EVENTS_PAGE_SIZE = 9;
@@ -33,11 +36,20 @@ export default function EventsPage() {
   }, [currentPage, fetchList]);
 
   return (
-    <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 pt-6 sm:pt-[22px] pb-12 sm:pb-[40px]">
-        <h1 className="text-[24px] sm:text-[28px] leading-[34px] font-bold uppercase text-[#161A45] dark:text-white">
-          Events
-        </h1>
+    <AdsProvider layout={AD_LAYOUTS.EVENTS}>
+      <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 pt-6 sm:pt-[22px] pb-12 sm:pb-[40px]">
+          <h1 className="text-[24px] sm:text-[28px] leading-[34px] font-bold uppercase text-[#161A45] dark:text-white">
+            Events
+          </h1>
+
+          <AdSlot
+            slotKey={AD_SLOTS.EVENTS_01}
+            fallbackWidth={1000}
+            fallbackHeight={93}
+            eager
+            className="mt-6 mx-auto"
+          />
 
         {loading ? (
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 sm:gap-x-[13px] gap-y-8 sm:gap-y-[44px] mt-8 sm:mt-[44px] sm:px-[13px]">
@@ -170,5 +182,6 @@ export default function EventsPage() {
         </div>
       </div>
     </section>
+    </AdsProvider>
   );
 }

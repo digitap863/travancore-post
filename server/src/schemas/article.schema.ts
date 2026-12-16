@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeKeywords } from "../utils/keywords.js";
 
 const slugSchema = z
   .string()
@@ -23,6 +24,19 @@ const seoSchema = z.object({
   ogImage: z.string().trim().url("OG image URL must be valid").optional(),
 });
 
+const keywordsSchema = z
+  .array(z.string(), { error: "Keywords must be an array of strings" })
+  .superRefine((val, ctx) => {
+    const result = normalizeKeywords(val);
+    for (const msg of result.errors) {
+      ctx.addIssue({
+        code: "custom",
+        message: msg,
+      });
+    }
+  })
+  .transform((val) => normalizeKeywords(val).keywords);
+
 export const createArticleSchema = z.object({
   title: z
     .string()
@@ -44,6 +58,7 @@ export const createArticleSchema = z.object({
     .array(z.string().trim().min(1))
     .max(10, "Maximum 10 tags allowed")
     .default([]),
+  keywords: keywordsSchema.default([]),
   seo: seoSchema.optional(),
 });
 
@@ -70,6 +85,7 @@ export const updateArticleSchema = z.object({
     .array(z.string().trim().min(1))
     .max(10, "Maximum 10 tags allowed")
     .optional(),
+  keywords: keywordsSchema.optional(),
   seo: seoSchema.nullable().optional(),
 });
 
@@ -120,6 +136,10 @@ export const searchArticlesQuerySchema = z.object({
   category: z.string().trim().toLowerCase().min(1).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
+export const suggestArticleKeywordsQuerySchema = z.object({
+  q: z.string().trim().min(1, "Query is required").max(40),
 });
 
 export const rejectArticleSchema = z.object({

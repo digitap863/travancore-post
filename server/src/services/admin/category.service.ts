@@ -77,7 +77,7 @@ function toCategoryDTO(
     name: cat.name,
     slug: cat.slug,
     subcategories: subs,
-    layout: cat.layout ?? "category-default",
+    layout: cat.layout ?? "category",
     showInMenu: cat.showInMenu,
     order: cat.order,
     isActive: cat.isActive,
@@ -171,9 +171,9 @@ export async function createCategory(
   }
 
   const layout =
-    input.layout && input.layout !== "category-default"
+    input.layout && input.layout !== "category"
       ? await assertLayoutExists(input.layout)
-      : (input.layout ?? "category-default");
+      : (input.layout ?? "category");
 
   const category = await Category.create({
     name: input.name.trim(),

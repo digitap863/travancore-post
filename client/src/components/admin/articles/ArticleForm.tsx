@@ -10,6 +10,12 @@ import {
   MISSING_FIELD_META,
 } from "@/components/admin/articles/ArticleBanners";
 import { ArticleHistoryPanel } from "@/components/admin/articles/ArticleHistoryPanel";
+import {
+  ArticleKeywordsSection,
+  MAX_ARTICLE_KEYWORDS,
+  MAX_KEYWORD_LENGTH,
+  MIN_KEYWORD_LENGTH,
+} from "@/components/admin/articles/ArticleKeywordsSection";
 import { ArticleSeoSection } from "@/components/admin/articles/ArticleSeoSection";
 import {
   ArticleWorkflowDialogs,
@@ -49,6 +55,7 @@ interface FieldErrors {
   slug?: string;
   coverImage?: string;
   tags?: string;
+  keywords?: string;
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: string;
@@ -96,7 +103,10 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const [coverImage, setCoverImage] = useState<MediaImage | null>(null);
   const [categoryId, setCategoryId] = useState("");
   const [subcategoryId, setSubcategoryId] = useState("");
+  const [categoryName, setCategoryName] = useState("");
+  const [subcategoryName, setSubcategoryName] = useState("");
   const [tags, setTags] = useState<SelectedTag[]>([]);
+  const [keywords, setKeywords] = useState<string[]>([]);
 
   // SEO
   const [seoOpen, setSeoOpen] = useState(false);
@@ -156,6 +166,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     setCoverImage(article.coverImage ?? null);
     setCategoryId(article.category?._id ?? "");
     setSubcategoryId(article.subcategory?._id ?? "");
+    setCategoryName(article.category?.name ?? "");
+    setSubcategoryName(article.subcategory?.name ?? "");
     setTags(
       (article.tags ?? []).map((t) => ({
         id: t._id,
@@ -163,6 +175,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
         slug: t.slug,
       })),
     );
+    setKeywords(article.keywords ?? []);
     setMetaTitle(article.seo?.metaTitle ?? "");
     setMetaDescription(article.seo?.metaDescription ?? "");
     setOgImage(article.seo?.ogImage ?? "");
@@ -272,6 +285,18 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       errors.tags = "Maximum 10 tags allowed.";
     }
 
+    if (keywords.length > MAX_ARTICLE_KEYWORDS) {
+      errors.keywords = `Maximum ${MAX_ARTICLE_KEYWORDS} keywords allowed.`;
+    } else {
+      const invalidKw = keywords.find((kw) => {
+        const len = kw.trim().length;
+        return len < MIN_KEYWORD_LENGTH || len > MAX_KEYWORD_LENGTH;
+      });
+      if (invalidKw !== undefined) {
+        errors.keywords = `Keyword "${invalidKw}" must be between ${MIN_KEYWORD_LENGTH} and ${MAX_KEYWORD_LENGTH} characters.`;
+      }
+    }
+
     if (metaTitle.trim().length > 160) {
       errors.metaTitle = "Meta title must be 160 characters or fewer.";
     }
@@ -331,9 +356,11 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             category: categoryId,
             ...(subcategoryId ? { subcategory: subcategoryId } : {}),
             tags: tags.map((t) => t.id),
+            keywords,
             ...(seoPayload ? { seo: seoPayload } : {}),
           });
 
+          setKeywords(created.keywords ?? []);
           setIsDirty(false);
           showToast("Draft saved.", "success");
           router.replace(`/admin/articles/${created._id}/edit`);
@@ -350,11 +377,13 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             category: categoryId,
             subcategory: subcategoryId || null,
             tags: tags.map((t) => t.id),
+            keywords,
             seo: seoPayload ?? null,
           });
 
           setStatus(updated.status);
           setSlug(updated.slug);
+          setKeywords(updated.keywords ?? []);
           setIsDirty(false);
           setLastSavedAt(
             new Date().toLocaleTimeString([], {
@@ -380,6 +409,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
               ? { coverImage: details.coverImage[0] }
               : {}),
             ...(details.tags?.[0] ? { tags: details.tags[0] } : {}),
+            ...(details.keywords?.[0] ? { keywords: details.keywords[0] } : {}),
           }));
         }
 
@@ -409,6 +439,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       categoryId,
       subcategoryId,
       tags,
+      keywords,
       metaTitle,
       metaDescription,
       ogImage,
@@ -484,6 +515,23 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     }
     setActiveDialog(dialog);
   };
+
+  const handleCategoryNamesChange = useCallback(
+    (names: { categoryName: string; subcategoryName: string }) => {
+      setCategoryName(names.categoryName);
+      setSubcategoryName(names.subcategoryName);
+    },
+    [],
+  );
+
+  const localKeywordCandidates = useMemo(
+    () => [
+      ...tags.map((t) => t.name),
+      ...(categoryName ? [categoryName] : []),
+      ...(subcategoryName ? [subcategoryName] : []),
+    ],
+    [tags, categoryName, subcategoryName],
+  );
 
   if (loading) {
     return (
@@ -738,6 +786,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 setSubcategoryId(id);
                 setIsDirty(true);
               }}
+              onNamesChange={handleCategoryNamesChange}
               disabled={isReadOnly}
               error={fieldErrors.category}
             />
@@ -785,6 +834,18 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
               )}
             </div>
           </div>
+
+          <ArticleKeywordsSection
+            value={keywords}
+            onChange={(nextKeywords) => {
+              setKeywords(nextKeywords);
+              setFieldErrors((prev) => ({ ...prev, keywords: undefined }));
+              setIsDirty(true);
+            }}
+            disabled={isReadOnly}
+            error={fieldErrors.keywords}
+            localCandidates={localKeywordCandidates}
+          />
 
           <ArticleSeoSection
             seoOpen={seoOpen}

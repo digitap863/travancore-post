@@ -4,9 +4,9 @@ import { FiBookmark, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import AdSlot from "@/components/client/ads/AdSlot";
 import {
-  SIDEBAR_SQUARE_AD_SLOT,
-  SIDEBAR_TALL_AD_SLOT,
-  TOP_WIDE_AD_SLOT,
+  SUBCATEGORY_BOTTOM_AD_SLOT,
+  SUBCATEGORY_SQUARE_AD_SLOT,
+  SUBCATEGORY_TALL_AD_SLOT,
 } from "@/lib/category/categoryAdCadence";
 import type { SubCategoryListItem } from "@/lib/category/subCategoryData";
 
@@ -146,7 +146,7 @@ export default function SubCategoryPage({
               Advertisement
             </p>
             <AdSlot
-              slotKey={TOP_WIDE_AD_SLOT}
+              slotKey={SUBCATEGORY_BOTTOM_AD_SLOT}
               fallbackWidth={1352}
               fallbackHeight={169}
               fallbackMobileHidden
@@ -228,7 +228,7 @@ export default function SubCategoryPage({
               Advertisement
             </p>
             <AdSlot
-              slotKey={SIDEBAR_SQUARE_AD_SLOT}
+              slotKey={SUBCATEGORY_SQUARE_AD_SLOT}
               fallbackWidth={280}
               fallbackHeight={220}
               fallbackMobileHidden={false}
@@ -265,7 +265,7 @@ export default function SubCategoryPage({
           {/* Lower sidebar tall ad */}
           <div className="w-full max-w-[300px] mx-auto lg:max-w-none">
             <AdSlot
-              slotKey={SIDEBAR_TALL_AD_SLOT}
+              slotKey={SUBCATEGORY_TALL_AD_SLOT}
               fallbackWidth={280}
               fallbackHeight={440}
               fallbackMobileHidden={false}

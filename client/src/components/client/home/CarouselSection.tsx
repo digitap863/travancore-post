@@ -3,6 +3,7 @@
 import type { LocalNewsItem } from "@/types/home";
 import NewsCarousel from "./sectionthree/NewsCarousel";
 import AdSlot from "../ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 
 interface CarouselSectionProps {
   title?: string;
@@ -19,7 +20,7 @@ export default function CarouselSection({
         <NewsCarousel title={title} items={items} />
 
         <AdSlot
-          slotKey="home-mid-strip"
+          slotKey={AD_SLOTS.HOME_05}
           fallbackWidth={1000}
           fallbackHeight={93}
           className="mt-10 mx-auto"

@@ -20,6 +20,8 @@
     "migrate:subcategories": "tsx src/scripts/migrateSubcategories.ts",
     "migrate:ads": "tsx src/scripts/migrateAdsAndSlots.ts",
     "migrate:remove-bilingual": "tsx src/scripts/removeBilingual.ts",
+    "migrate:search-index": "tsx src/scripts/migrateSearchIndex.ts",
+    "migrate:slot-keys": "tsx src/scripts/migrateSlotKeys.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import {
   listAdminArticlesQuerySchema,
+  suggestArticleKeywordsQuerySchema,
   type CreateArticleBody,
   type RejectArticleBody,
   type ScheduleArticleBody,
@@ -150,6 +151,30 @@ export async function getArticleStatsHandler(
     res.status(200).json({
       success: true,
       data: { stats },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function suggestArticleKeywordsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    if (!req.user) {
+      throw new AppError("Authentication required", 401, "UNAUTHORIZED");
+    }
+
+    const parsed = suggestArticleKeywordsQuerySchema.parse(req.query);
+    const suggestions = await adminArticleService.suggestArticleKeywords(
+      parsed.q,
+    );
+
+    res.status(200).json({
+      success: true,
+      data: { suggestions },
     });
   } catch (err) {
     next(err);

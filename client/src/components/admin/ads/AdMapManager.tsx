@@ -81,19 +81,30 @@ export function AdMapManager() {
   }, [mapByLayout]);
 
   const filteredLayouts = useMemo(() => {
-    const keys =
+    const keys = (
       layouts.length > 0
         ? layouts.map((l) => l.layout)
-        : Object.keys(mapByLayout);
+        : Object.keys(mapByLayout)
+    )
+      .slice()
+      .sort((a, b) => a.localeCompare(b));
+
+    const getNum = (key: string) => {
+      const m = /-(\d+)$/.exec(key);
+      return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
+    };
 
     return keys
       .filter((l) => !layoutFilter || l === layoutFilter)
       .map((layout) => {
-        const items = (mapByLayout[layout] ?? []).filter((slot) => {
-          if (formatFilter && slot.format !== formatFilter) return false;
-          if (emptyOnly && !slot.empty) return false;
-          return true;
-        });
+        const items = (mapByLayout[layout] ?? [])
+          .filter((slot) => {
+            if (formatFilter && slot.format !== formatFilter) return false;
+            if (emptyOnly && !slot.empty) return false;
+            return true;
+          })
+          .slice()
+          .sort((a, b) => getNum(a.key) - getNum(b.key) || a.key.localeCompare(b.key));
         const meta = layouts.find((l) => l.layout === layout);
         return {
           layout,
