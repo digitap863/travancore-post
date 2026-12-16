@@ -26,7 +26,7 @@ export default function ContactSection() {
     <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8 sm:py-[50px] grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-7 items-start">
         {/* ============ Head Office ============ */}
-        <div className="relative overflow-hidden rounded-[6px] bg-gradient-to-r from-[#D9EDF5] to-[#E3E3EE] dark:from-[#0F172A] dark:to-[#1E293B] dark:border dark:border-[#334155] px-5 sm:px-7 pt-[28px] pb-[44px] min-h-[275px]">
+        <div className="relative overflow-hidden rounded-[6px] bg-gradient-to-r from-[#D9EDF5] to-[#E3E3EE] dark:from-[#0F172A] dark:to-[#1E293B] dark:border dark:border-[#334155] px-5 sm:px-7 pt-[28px] pb-8 sm:pb-[44px] sm:min-h-[275px]">
           <FiPhoneCall className="absolute right-[22px] top-[50px] w-[56px] h-[56px] text-black/[0.07] dark:text-white/[0.06]" aria-hidden="true" />
 
           <h2 className="text-[19px] leading-[26px] font-bold text-[#161A45] dark:text-white">Head Office</h2>
@@ -56,7 +56,7 @@ export default function ContactSection() {
         <div>
           <h2 className="text-[20px] leading-[28px] font-bold text-[#161A45] dark:text-white">Other Queries:</h2>
 
-          <ul className="mt-[7px] flex flex-col gap-[11px]">
+          <ul className="mt-[7px] grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-[11px]">
             {queries.map(({ Icon, title, phone, email }) => (
               <li
                 key={title}

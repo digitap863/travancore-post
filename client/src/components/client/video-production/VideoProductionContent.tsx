@@ -4,11 +4,11 @@ export default function VideoProductionContent() {
   return (
     <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 pt-8 sm:pt-[38px] pb-10 sm:pb-[30px]">
-        <h1 className="text-[24px] sm:text-[28px] leading-[34px] font-bold uppercase text-[#0B1F4B] dark:text-white tracking-[-0.01em]">
+        <h1 className="text-[22px] sm:text-[28px] leading-[30px] sm:leading-[34px] font-bold uppercase text-[#0B1F4B] dark:text-white tracking-[-0.01em]">
           Video Production – Travancore Post
         </h1>
 
-        <div className="mt-6 sm:mt-[34px] flex flex-col gap-5 sm:gap-[22px] text-justify text-[13px] sm:text-[13.5px] leading-[24px] sm:leading-[26px] font-light text-[#333] dark:text-[#CBD5E1]">
+        <div className="mt-6 sm:mt-[34px] flex flex-col gap-5 sm:gap-[22px] text-left sm:text-justify text-[13.5px] sm:text-[13.5px] leading-[24px] sm:leading-[26px] font-light text-[#333] dark:text-[#CBD5E1]">
           <p>
             Travancore Post – News 24×7 offers creative and professional video production services
             designed to help businesses, brands, institutions and individuals communicate their

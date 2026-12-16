@@ -1,12 +1,15 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FaFacebookF, FaInstagram, FaYoutube, FaWhatsapp } from "react-icons/fa";
+import {
+  getActiveLanguage,
+  switchGoogleTranslateLanguage,
+} from "@/components/client/GoogleTranslate";
 
 const mainLinks = [
-  { label: "Malayalam", href: "/" },
-  { label: "English", href: "/english" },
   { label: "E-Paper", href: "/epaper" },
   { label: "Latest News", href: "/category/latest-news" },
   { label: "Subscription", href: "/subscription" },
@@ -34,6 +37,15 @@ const socials = [
 ];
 
 export default function Footer() {
+  const lang = useSyncExternalStore(
+    (onStoreChange) => {
+      window.addEventListener("tp-lang-change", onStoreChange);
+      return () => window.removeEventListener("tp-lang-change", onStoreChange);
+    },
+    () => getActiveLanguage(),
+    () => "ml" as const,
+  );
+
   return (
     <footer className="w-full bg-[#F4F5F7] text-[#222] dark:bg-[#0B1220] dark:text-[#E5E7EB]">
       <div className="mx-auto max-w-[1170px] px-4 pt-10 sm:pt-[44px] flex flex-col items-center">
@@ -51,8 +63,36 @@ export default function Footer() {
         {/* Main links */}
         <nav aria-label="Footer main" className="mt-10 sm:mt-[52px]">
           <ul className="flex flex-wrap justify-center gap-y-2">
+            <li className="px-3 sm:px-[9px] leading-[16px]">
+              <button
+                type="button"
+                onClick={() => switchGoogleTranslateLanguage("ml")}
+                aria-pressed={lang === "ml"}
+                className={`cursor-pointer text-[13px] sm:text-[14px] transition-colors ${
+                  lang === "ml"
+                    ? "font-semibold text-[#1E6BB8] dark:text-[#60A5FA]"
+                    : "font-light text-[#333] dark:text-[#E5E7EB] hover:text-[#1E6BB8] dark:hover:text-[#60A5FA]"
+                }`}
+              >
+                Malayalam
+              </button>
+            </li>
+            <li className="px-3 sm:px-[9px] border-l border-[#333] dark:border-[#475569] leading-[16px]">
+              <button
+                type="button"
+                onClick={() => switchGoogleTranslateLanguage("en")}
+                aria-pressed={lang === "en"}
+                className={`cursor-pointer text-[13px] sm:text-[14px] transition-colors ${
+                  lang === "en"
+                    ? "font-semibold text-[#1E6BB8] dark:text-[#60A5FA]"
+                    : "font-light text-[#333] dark:text-[#E5E7EB] hover:text-[#1E6BB8] dark:hover:text-[#60A5FA]"
+                }`}
+              >
+                English
+              </button>
+            </li>
             {mainLinks.map((l) => (
-              <li key={l.label} className="px-3 sm:px-[9px] border-l border-[#333] dark:border-[#475569] first:border-l-0 leading-[16px]">
+              <li key={l.label} className="px-3 sm:px-[9px] border-l border-[#333] dark:border-[#475569] leading-[16px]">
                 <Link href={l.href} className="text-[13px] sm:text-[14px] font-light text-[#333] dark:text-[#E5E7EB] hover:text-[#1E6BB8] dark:hover:text-[#60A5FA] transition-colors">
                   {l.label}
                 </Link>

@@ -12,7 +12,7 @@ interface NewsRowProps {
 
 export default function NewsRow({ left, right }: NewsRowProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-18">
+    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-8 lg:gap-18">
       {/* Two category columns */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-x-20">
         {left ? <CategoryColumn data={left} /> : <div />}

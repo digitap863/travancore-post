@@ -24,7 +24,7 @@ export default function BusinessMediaBanner() {
       />
       <div className="absolute inset-0 bg-gradient-to-r from-[#10131A]/95 via-[#10131A]/85 to-[#10131A]/75" />
 
-      <div className="relative mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-8 lg:py-0 lg:h-[260px] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+      <div className="relative mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 py-8 lg:py-0 lg:h-[260px] flex flex-col sm:grid sm:grid-cols-2 lg:flex lg:flex-row lg:items-center lg:justify-between gap-8">
         {/* 1. Title, subtitle, button */}
         <div>
           <h2 className="text-[28px] lg:text-[30px] leading-[34px] font-bold">
