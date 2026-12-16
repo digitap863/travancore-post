@@ -169,7 +169,7 @@ export default function NewsDetail({
 
             {/* WhatsApp group banner */}
             <div className="mt-8 flex flex-col sm:flex-row items-center gap-3 sm:gap-5 bg-white dark:bg-[#111827] dark:border dark:border-[#1E293B] px-5 py-3.5 rounded-[4px]">
-              <p className="font-malayalam flex-1 text-[12px] leading-[19px] font-medium text-[#222] dark:text-[#E5E7EB]">
+              <p className="font-malayalam flex-1 text-center sm:text-left text-[12px] leading-[19px] font-medium text-[#222] dark:text-[#E5E7EB]">
                 പുതിയ ടെക്നോളജി, സയൻസ് വാർത്തകളും അപ്ഡേറ്റുകളും ഉടൻ അറിയാൻ
                 ഞങ്ങളുടെ വാട്സാപ്പ് ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യൂ
               </p>
@@ -217,14 +217,14 @@ export default function NewsDetail({
                 </p>
                 <Link
                   href={WHATSAPP_CHANNEL_URL}
-                  className="w-full mt-3 h-[28px] rounded-full bg-[#1FB36B] hover:bg-[#189a5b] transition-colors text-white text-[10px] font-semibold uppercase tracking-wide flex items-center justify-center"
+                  className="w-full max-w-[260px] lg:max-w-none mt-3 h-[28px] rounded-full bg-[#1FB36B] hover:bg-[#189a5b] transition-colors text-white text-[10px] font-semibold uppercase tracking-wide flex items-center justify-center"
                 >
                   Click to join
                 </Link>
               </div>
 
               {recommended.length > 0 && (
-                <ul className="mt-5 flex flex-col gap-3.5">
+                <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
                   {recommended.map((item) => (
                     <li key={item.id}>
                       <Link

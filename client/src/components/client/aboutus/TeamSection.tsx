@@ -17,7 +17,7 @@ export default function TeamSection() {
         </div>
 
         {/* Heading */}
-        <h2 className="mt-10 sm:mt-[54px] text-[22px] sm:text-[32px] leading-[40px] font-semibold text-[#111] dark:text-white">
+        <h2 className="mt-10 sm:mt-[54px] text-[22px] sm:text-[32px] leading-[30px] sm:leading-[40px] font-semibold text-[#111] dark:text-white">
           A Passionate Team Behind The Stories
         </h2>
 

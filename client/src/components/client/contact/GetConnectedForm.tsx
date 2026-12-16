@@ -146,7 +146,7 @@ export default function GetConnectedForm({
 
           <div className="relative grid grid-cols-1 lg:grid-cols-[540px_minmax(0,1fr)] gap-6 lg:gap-10 px-4 sm:px-6 lg:px-0 lg:pr-10 py-6 lg:py-[36px] items-center">
             {/* Image with blue to red overlay */}
-            <div className="relative w-full aspect-[4/3] lg:aspect-auto lg:h-[580px] rounded-[6px] overflow-hidden bg-neutral-700">
+            <div className="relative w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto lg:h-[580px] rounded-[6px] overflow-hidden bg-neutral-700">
               <Image
                 src="/images/temp/news1.png"
                 alt="People using their phones"

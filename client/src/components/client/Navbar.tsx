@@ -228,7 +228,7 @@ function englishDate(d: Date) {
 /* ------------------------------------------------------------------ */
 function TopBar({ now }: { now: Date | null }) {
   return (
-    <div className="bg-[#04162F] text-white">
+    <div translate="no" className="notranslate bg-[#04162F] text-white">
       <div className={`mx-auto max-w-[1400px] flex h-[30px] ${MAX_W} items-center justify-between px-4 text-[12px]`}>
         <span className="truncate">{now ? malayalamDate(now) : "\u00A0"}</span>
 
@@ -263,7 +263,7 @@ function TopBar({ now }: { now: Date | null }) {
 /* ------------------------------------------------------------------ */
 function Masthead({ now }: { now: Date | null }) {
   return (
-    <div className="bg-[#F5F6F8] dark:bg-[#0F172A]">
+    <div translate="no" className="notranslate bg-[#F5F6F8] dark:bg-[#0F172A]">
       <div className={`mx-auto ${MAX_W} px-4 pt-3 sm:pt-6`}>
         <div className="flex flex-col items-center gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
           <Link href="/" aria-label="Travancore Post home" className="shrink-0">
@@ -273,11 +273,11 @@ function Masthead({ now }: { now: Date | null }) {
               width={311}
               height={195}
               priority
-              className="h-auto w-[311px]"
+              className="h-auto w-[210px] sm:w-[270px] lg:w-[311px]"
             />
           </Link>
 
-          <div className="flex h-[96px] w-full min-w-0 items-center justify-center gap-1 sm:h-[147px] lg:h-[180px] lg:w-auto lg:justify-end">
+          <div className="flex h-[72px] w-full min-w-0 items-center justify-center gap-1 sm:h-[147px] lg:h-[180px] lg:w-auto lg:justify-end">
             {/* Left header advertisement */}
             <AdSlot
               slotKey="site-header-left"
@@ -621,7 +621,8 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
       `}</style>
 
       <div
-        className="sticky top-0 z-40 border-t border-[#E5E7EB] bg-white dark:border-[#1E293B] dark:bg-[#111827]"
+        translate="no"
+        className="notranslate sticky top-0 z-40 border-t border-[#E5E7EB] bg-white dark:border-[#1E293B] dark:bg-[#111827]"
         onMouseEnter={() => closeTimer.current && clearTimeout(closeTimer.current)}
         onMouseLeave={closeSoon}
       >
@@ -727,7 +728,7 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
 
           {/* Right: LIVE TV · theme · search · account */}
           <div
-            className="ml-auto flex shrink-0 items-center gap-4 pl-4 text-[#1F2937] dark:text-white lg:ml-0 lg:border-l lg:border-[#E5E7EB] lg:dark:border-[#1E293B] lg:pl-5"
+            className="ml-auto flex shrink-0 items-center gap-3 pl-2 text-[#1F2937] dark:text-white sm:gap-4 sm:pl-4 lg:ml-0 lg:border-l lg:border-[#E5E7EB] lg:dark:border-[#1E293B] lg:pl-5"
             onMouseEnter={closeNow}
           >
             <Link
@@ -815,15 +816,15 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
             }}
           >
             <div className={`mx-auto flex ${MAX_W} items-center justify-center px-4`}>
-              <span className="mr-4 flex shrink-0 items-center gap-1.5 py-2 text-[12px] font-semibold uppercase tracking-wide text-[#1F2937] dark:text-white">
+              <span className="mr-3 sm:mr-4 flex shrink-0 items-center gap-1.5 py-2 text-[11px] sm:text-[12px] font-semibold uppercase tracking-wide text-[#1F2937] dark:text-white">
                 <FiZap className="h-[14px] w-[14px] text-[#E53935]" />
                 Quick Links
               </span>
-              <span className="mr-5 h-4 w-px shrink-0 bg-[#E5E7EB] dark:bg-[#1E293B]" />
+              <span className="mr-3 sm:mr-5 h-4 w-px shrink-0 bg-[#E5E7EB] dark:bg-[#1E293B]" />
 
               <nav
                 aria-label="Quick links"
-                className="flex min-w-0 items-center gap-6 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+                className="flex min-w-0 items-center gap-4 sm:gap-6 overflow-x-auto [&::-webkit-scrollbar]:hidden"
                 style={{ scrollbarWidth: "none" }}
               >
                 {quickLinks
@@ -867,7 +868,8 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
 
       {/* Mobile drawer */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden ${drawerOpen ? "visible" : "invisible"}`}
+        translate="no"
+        className={`notranslate fixed inset-0 z-50 lg:hidden ${drawerOpen ? "visible" : "invisible"}`}
         aria-hidden={!drawerOpen}
       >
         <div

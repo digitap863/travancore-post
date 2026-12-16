@@ -190,14 +190,14 @@ export function SearchResults() {
                     >
                       <Link
                         href={href}
-                        className="relative shrink-0 block w-[140px] h-[105px] sm:w-[230px] sm:h-[154px] rounded-[6px] overflow-hidden bg-neutral-200 dark:bg-[#1E293B]"
+                        className="relative shrink-0 block w-[116px] h-[88px] sm:w-[230px] sm:h-[154px] rounded-[6px] overflow-hidden bg-neutral-200 dark:bg-[#1E293B]"
                       >
                         {imageUrl ? (
                           <Image
                             src={imageUrl}
                             alt={item.coverImage?.alt || item.title}
                             fill
-                            sizes="(max-width: 640px) 140px, 230px"
+                            sizes="(max-width: 640px) 116px, 230px"
                             className="object-cover"
                           />
                         ) : (

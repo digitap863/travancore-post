@@ -23,10 +23,10 @@ export function PublicNavbar() {
   const pathname = usePathname();
   if (shouldHidePublicChrome(pathname)) return null;
   return (
-    <div translate="no" className="notranslate">
+    <>
       <GoogleTranslate />
       <Navbar />
-    </div>
+    </>
   );
 }
 

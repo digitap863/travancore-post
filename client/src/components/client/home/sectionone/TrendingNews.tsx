@@ -46,7 +46,7 @@ export default function TrendingNews({
               href={`/news/${item.slug || item.id}`}
               className="flex items-start gap-3 group"
             >
-              <div className="relative w-[92px] h-[92px] shrink-0 rounded-[4px] overflow-hidden bg-neutral-200 dark:bg-[#1E293B]">
+              <div className="relative w-[76px] h-[76px] sm:w-[92px] sm:h-[92px] shrink-0 rounded-[4px] overflow-hidden bg-neutral-200 dark:bg-[#1E293B]">
                 {item.image ? (
                   <Image src={item.image} alt={item.title} fill className="object-cover" />
                 ) : (

@@ -28,8 +28,8 @@ export default function VideoServicesSection() {
     <section className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 pt-6 pb-10 sm:pb-[30px]">
         {/* Panel */}
-        <div className="rounded-[10px] bg-[#F4F5F7] dark:bg-[#111827] dark:border dark:border-[#1E293B] shadow-[0_2px_5px_rgba(0,0,0,0.22)] px-4 sm:px-[60px] py-8 sm:py-[58px]">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-[48px]">
+        <div className="rounded-[10px] bg-[#F4F5F7] dark:bg-[#111827] dark:border dark:border-[#1E293B] shadow-[0_2px_5px_rgba(0,0,0,0.22)] px-4 sm:px-8 lg:px-[60px] py-8 sm:py-[58px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-[48px]">
             {services.map(({ Icon, title, desc, points }) => (
               <div
                 key={title}

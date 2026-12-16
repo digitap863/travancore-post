@@ -77,7 +77,7 @@ export default function HeroSection() {
 
                 {/* Text block */}
                 <div className="absolute inset-y-0 left-0 flex items-center pl-4 sm:pl-[4%]">
-                    <ul className="text-center text-white font-bold text-[20px] sm:text-[42px] leading-[1.15]">
+                    <ul className="text-center text-white font-bold text-[20px] sm:text-[28px] md:text-[34px] lg:text-[42px] leading-[1.15]">
                         {LINES.map((line) => (
                             <li key={line}>{line}</li>
                         ))}
@@ -89,7 +89,7 @@ export default function HeroSection() {
             <Link
                 href="/"
                 aria-label="Travancore Post home"
-                className="absolute top-14 left-4 sm:left-[6%] z-10"
+                className="absolute top-10 sm:top-12 lg:top-14 left-4 sm:left-[6%] z-10"
             >
                 <Image
                     src="/images/logo.png"
