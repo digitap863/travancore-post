@@ -59,6 +59,7 @@ export interface Article {
   category: ArticleCategoryRef;
   subcategory?: ArticleCategoryRef;
   tags: ArticleTagRef[];
+  keywords?: string[];
   author: ArticleAuthorRef;
   status: ArticleStatus;
   reviewNote?: string;

@@ -144,6 +144,8 @@ interface Article {
   coverImage?: { url: string; publicId: string; alt: string };
   category: ObjectId;              // ref categories
   tags: ObjectId[];                // ref tags
+  keywords: string[];              // hidden search keywords (max 15, 2-40 chars each)
+  keywordsNormalized: string[];    // server-computed canonical keywords (never returned)
   author: ObjectId;                // ref users
   status: 'draft' | 'review' | 'scheduled' | 'published' | 'archived';
   reviewNote?: string;             // rejection feedback
@@ -158,7 +160,7 @@ interface Article {
 }
 ```
 
-**Indexes:** `{ slug }` unique; `{ status, publishedAt: -1 }`; `{ category, status, publishedAt: -1 }`; `{ tags }`; `{ status, scheduledAt }` for the scheduler; text index on `title` and `summary`.
+**Indexes:** `{ slug }` unique; `{ status, publishedAt: -1 }`; `{ category, status, publishedAt: -1 }`; `{ tags }`; `{ keywordsNormalized }`; `{ status, scheduledAt }` for the scheduler; weighted text index (`article_search_text`) on `title` (weight 10), `keywords` (weight 8), and `summary` (weight 3) with `default_language: 'none'`.
 
 ### categories and tags
 
@@ -276,6 +278,7 @@ Base path: `/api/v1`. All responses are JSON. Lists are paginated with `page` an
 | Method | Endpoint | Role |
 | --- | --- | --- |
 | GET, POST | `/admin/articles` | Editor, Admin |
+| GET | `/admin/articles/keywords/suggest?q=` | Editor, Admin (type-ahead keyword suggestions) |
 | GET, PATCH, DELETE | `/admin/articles/:id` | Owner or Admin |
 | POST | `/admin/articles/:id/submit` | Editor, Admin |
 | POST | `/admin/articles/:id/reject` | Admin |
@@ -317,7 +320,7 @@ Base path: `/api/v1`. All responses are JSON. Lists are paginated with `page` an
 - The site runs in Malayalam (`ml`). Translation into other languages will be added later using an external translation service.
 - Use a Malayalam-capable font (for example Noto Sans Malayalam through `next/font`) and test line height, since Malayalam script needs more vertical space.
 - Slugs: allow English (transliterated) slugs for Malayalam articles, which keeps URLs shareable and avoids encoding problems.
-- **Search:** MongoDB's built-in text index has no Malayalam language support. Start with a text index using `default_language: 'none'`, which tokenizes on whitespace, and move to Atlas Search with a custom analyzer if relevance is poor.
+- **Search:** MongoDB's built-in text index has no Malayalam language support. Articles use a weighted text index (`article_search_text`: `title` weight 10, `keywords` weight 8, `summary` weight 3) with `default_language: 'none'`, plus hidden normalized `keywordsNormalized` (NFC, lowercase, ZWJ/ZWNJ stripped; max 15 keywords, 2–40 chars each). `GET /api/v1/search` ranks results in order: (1) exact `keywordsNormalized` match, newest first; (2) weighted `$text` match by `textScore`, then newest first; (3) case-insensitive regex fallback across `title`, `summary`, and `keywords` when steps 1–2 match nothing. Atlas Search with custom analyzers can replace this later.
 
 ## 10. Ads Module (Direct Sponsors)
 

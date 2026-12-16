@@ -20,6 +20,7 @@ import { Slot, type ISlot } from "../models/Slot.js";
 import { Subcategory } from "../models/Subcategory.js";
 import { Tag } from "../models/Tag.js";
 import { User } from "../models/User.js";
+import { normalizeKeywords } from "../utils/keywords.js";
 
 const SEED_EDITOR_EMAIL = "seed.editor@travancorepost.test";
 const SEED_CLOUDINARY_PREFIX = "travancore-post/seed";
@@ -67,7 +68,66 @@ interface ArticleTemplate {
   enSlug?: string;
   enTitle?: string;
   enSummary?: string;
+  keywords?: string[];
   noCover?: boolean;
+}
+
+const SHARED_SEED_KEYWORDS_BY_CATEGORY: Record<string, string[]> = {
+  local: ["kerala local news", "civic updates", "district news"],
+  business: ["kerala business", "gold rate", "market news"],
+  kerala: ["kerala news", "state updates", "malayalam news"],
+  india: ["india news", "national updates", "policy news"],
+  politics: ["kerala politics", "assembly news", "governance"],
+  health: ["kerala health", "medical update", "public health"],
+  technology: ["malayalam tech", "digital kerala", "innovation"],
+  "movies-music": ["malayalam cinema", "mollywood", "kerala arts"],
+  crime: ["kerala police", "crime alert", "ernakulam news"],
+  ernakulam: ["kochi", "ernakulam news", "kochi metro"],
+};
+
+const EXTRA_KEYWORDS_BY_SLUG: Record<string, string[]> = {
+  "seed-local-01-bridge-repair": ["kottayam", "bridge repair", "traffic kottayam"],
+  "seed-local-02-water-supply": ["thrissur", "drinking water", "kerala water"],
+  "seed-local-03-market-modernization": ["palakkad", "market cleanup", "municipality"],
+  "seed-local-04-solar-streetlights": ["malappuram", "solar light", "grama panchayat"],
+  "seed-local-05-library-digital": ["alappuzha", "digital library", "students kerala"],
+  "seed-local-06-ferry-timetable": ["kollam", "water boat", "ferry timing"],
+  "seed-business-01-startup-export": ["kochi", "kochi startups", "export support"],
+  "seed-business-02-spice-prices": ["idukki", "cardamom price", "pepper rate"],
+  "seed-business-03-retail-payments": ["upi kerala", "qr payment", "digital retail"],
+  "seed-business-04-tourism-booking": ["monsoon tourism", "homestay kerala", "travel booking"],
+  "seed-business-05-coir-handloom": ["coir board", "handloom kerala", "cooperatives"],
+  "seed-kerala-01-monsoon-prep": ["kerala rain", "monsoon alert", "disaster control"],
+  "seed-kerala-02-rail-punctuality": ["indian railways", "trivandrum kannur", "rail passengers"],
+  "seed-kerala-03-school-science": ["kerala schools", "science lab", "higher secondary"],
+  "seed-kerala-04-waste-recycling": ["haritha karma sena", "plastic recycling"],
+  "seed-india-01-solar-grid": ["solar power", "national grid", "clean energy"],
+  "seed-india-02-highspeed-freight": ["freight corridor", "logistics india"],
+  "seed-india-03-river-conservation": ["river protection", "coastal ecology"],
+  "seed-politics-01-assembly-committee": ["niyamasabha", "assembly panel"],
+  "seed-politics-02-localbody-grant": ["local body fund", "panchayat grant"],
+  "seed-politics-03-youth-parliament": ["youth parliament", "college students"],
+  "seed-health-01-monsoon-clinic": ["fever clinic", "kerala rain", "monsoon health"],
+  "seed-health-02-telemedicine": ["telemedicine", "hills healthcare"],
+  "seed-health-03-nutrition-drive": ["anganwadi", "child nutrition"],
+  "seed-tech-01-malayalam-ai": ["malayalam ai", "speech recognition", "open source"],
+  "seed-tech-02-cyber-safety": ["cyber safety", "online fraud", "phishing alert"],
+  "seed-tech-03-rural-fiber": ["kfon", "rural broadband", "e governance"],
+  "seed-movies-01-film-festival": ["iffk", "indie film", "short films"],
+  "seed-movies-02-classical-fusion": ["malayalam music", "fusion album"],
+  "seed-movies-03-theatre-sound": ["cinema theatre", "dolby sound"],
+  "seed-crime-01-traffic-cameras": ["ai camera", "highway traffic", "motor vehicles"],
+  "seed-crime-02-cyber-cell": ["cyber cell", "job scam", "kochi"],
+  "seed-ernakulam-01-metro-feeder": ["kochi", "feeder bus", "metro station"],
+  "seed-ernakulam-02-marine-drive": ["kochi", "marine drive", "marine drive walkway"],
+};
+
+function buildSeedKeywords(slug: string, categorySlug: string): string[] {
+  const raw = [
+    ...(EXTRA_KEYWORDS_BY_SLUG[slug] ?? [slug.replace(/^seed-/, "").replace(/-/g, " ")]),
+    ...(SHARED_SEED_KEYWORDS_BY_CATEGORY[categorySlug] ?? ["kerala news"]),
+  ];
+  return normalizeKeywords(raw).keywords.slice(0, 6);
 }
 
 const ML_ARTICLE_SPECS: ArticleTemplate[] = [
@@ -1148,6 +1208,7 @@ async function runSeed(): Promise<void> {
     const updatedAt = new Date(publishedAt.getTime() - 5 * 60 * 1000);
     const viewCount = 50 + Math.floor(Math.random() * 4951);
     const coverImage = spec.noCover ? undefined : coverPool[i % coverPool.length];
+    const seedKeywords = buildSeedKeywords(spec.slug, spec.categorySlug);
 
     await Article.findOneAndUpdate(
       { slug: spec.slug },
@@ -1162,6 +1223,7 @@ async function runSeed(): Promise<void> {
           category: catId,
           ...(subcategoryId ? { subcategory: subcategoryId } : {}),
           tags: tagSlice,
+          keywords: seedKeywords,
           author: seedUser._id,
           status: "published",
           publishedAt,
@@ -1194,6 +1256,7 @@ async function runSeed(): Promise<void> {
     const { body, bodyHtml } = buildArticleBody(mlTitle, spec.mlSummary, false);
     const coverImage = coverPool[(i + 4) % coverPool.length];
     const tomorrow = new Date(now + 24 * 60 * 60 * 1000);
+    const seedKeywords = buildSeedKeywords(spec.slug, spec.categorySlug);
 
     await Article.findOneAndUpdate(
       { slug: spec.slug },
@@ -1207,6 +1270,7 @@ async function runSeed(): Promise<void> {
           coverImage,
           category: catId,
           tags: [tagIds[i % tagIds.length]!],
+          keywords: seedKeywords,
           author: seedUser._id,
           status: spec.status,
           ...(spec.scheduledTomorrow ? { scheduledAt: tomorrow } : {}),

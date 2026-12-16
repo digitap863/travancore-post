@@ -11,10 +11,12 @@ import {
   restoreArticleHandler,
   scheduleArticleHandler,
   submitArticleHandler,
+  suggestArticleKeywordsHandler,
   unscheduleArticleHandler,
   updateArticleHandler,
 } from "../../controllers/admin/article.controller.js";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
+import { keywordSuggestRateLimiter } from "../../middleware/rateLimit.js";
 import { validateBody } from "../../middleware/validate.js";
 import {
   createArticleSchema,
@@ -27,11 +29,24 @@ const router = Router();
 
 router.use(requireAuth, requireRole("admin", "editor"));
 
-router.post("/", validateBody(createArticleSchema), createArticleHandler);
+router.post(
+  "/",
+  validateBody(createArticleSchema, { keywordErrorStatus: 422 }),
+  createArticleHandler,
+);
 router.get("/", listAdminArticlesHandler);
 router.get("/stats", getArticleStatsHandler);
+router.get(
+  "/keywords/suggest",
+  keywordSuggestRateLimiter,
+  suggestArticleKeywordsHandler,
+);
 router.get("/:id", getAdminArticleHandler);
-router.patch("/:id", validateBody(updateArticleSchema), updateArticleHandler);
+router.patch(
+  "/:id",
+  validateBody(updateArticleSchema, { keywordErrorStatus: 422 }),
+  updateArticleHandler,
+);
 router.delete("/:id", deleteArticleHandler);
 
 // Publishing workflow

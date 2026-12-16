@@ -22,7 +22,10 @@ function hasOperatorKey(value: unknown): boolean {
 /**
  * Validates request body against a Zod schema and rejects MongoDB operator keys.
  */
-export function validateBody<T>(schema: ZodType<T>) {
+export function validateBody<T>(
+  schema: ZodType<T>,
+  options?: { keywordErrorStatus?: number },
+) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (hasOperatorKey(req.body)) {
       next(new AppError("Invalid input keys", 400, "INVALID_INPUT"));
@@ -31,6 +34,24 @@ export function validateBody<T>(schema: ZodType<T>) {
 
     const result = schema.safeParse(req.body);
     if (!result.success) {
+      if (options?.keywordErrorStatus) {
+        const details = result.error.flatten().fieldErrors as Record<
+          string,
+          string[] | undefined
+        >;
+        const keywordMsg = details.keywords?.[0];
+        if (keywordMsg) {
+          next(
+            new AppError(
+              keywordMsg,
+              options.keywordErrorStatus,
+              "VALIDATION_ERROR",
+              details,
+            ),
+          );
+          return;
+        }
+      }
       next(result.error);
       return;
     }

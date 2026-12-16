@@ -138,6 +138,7 @@ export async function createArticle(
     category: categoryId,
     ...(subcategoryId ? { subcategory: subcategoryId } : {}),
     tags: tagIds,
+    keywords: input.keywords,
     author: new mongoose.Types.ObjectId(currentUser.id),
     status: "draft",
     ...(input.seo ? { seo: input.seo } : {}),
@@ -172,14 +173,15 @@ export async function listArticles(
   }
   if (query.search) {
     const escaped = query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    filter.title = new RegExp(escaped, "i");
+    const regex = new RegExp(escaped, "i");
+    filter.$or = [{ title: regex }, { keywords: regex }];
   }
 
   const skip = (query.page - 1) * query.limit;
 
   const [items, total] = await Promise.all([
     Article.find(filter)
-      .select("-body -bodyHtml -statusHistory")
+      .select("-body -bodyHtml -statusHistory -keywords -keywordsNormalized")
       .sort(query.sort)
       .skip(skip)
       .limit(query.limit)
@@ -293,6 +295,9 @@ export async function updateArticle(
   if (input.tags !== undefined) {
     article.tags = await validateActiveTags(input.tags);
   }
+  if (input.keywords !== undefined) {
+    article.keywords = input.keywords;
+  }
 
   if (input.title !== undefined) {
     article.title = input.title;
@@ -315,11 +320,60 @@ export async function updateArticle(
 
   await article.save();
 
+  const hasDisplayFieldChange =
+    input.title !== undefined ||
+    input.summary !== undefined ||
+    input.slug !== undefined ||
+    input.body !== undefined ||
+    input.bodyHtml !== undefined ||
+    input.coverImage !== undefined ||
+    input.category !== undefined ||
+    input.subcategory !== undefined ||
+    input.tags !== undefined ||
+    input.seo !== undefined;
+
   const updated = await populateArticleQuery(Article.findById(article._id));
-  if (updated && updated.status === "published") {
+  if (updated && updated.status === "published" && hasDisplayFieldChange) {
     void revalidateArticle(updated);
   }
   return updated;
+}
+
+export async function suggestArticleKeywords(rawQuery: string): Promise<string[]> {
+  const escaped = rawQuery.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!escaped) return [];
+
+  const containsRegex = new RegExp(escaped, "i");
+  const prefixRegex = new RegExp(`^${escaped}`, "i");
+
+  const rows = await Article.aggregate<{
+    _id: string;
+    keyword: string;
+    count: number;
+    startsWith: number;
+  }>([
+    { $match: { keywords: containsRegex } },
+    { $unwind: "$keywords" },
+    { $match: { keywords: containsRegex } },
+    {
+      $group: {
+        _id: { $toLower: "$keywords" },
+        keyword: { $first: "$keywords" },
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $addFields: {
+        startsWith: {
+          $cond: [{ $regexMatch: { input: "$keyword", regex: prefixRegex } }, 1, 0],
+        },
+      },
+    },
+    { $sort: { startsWith: -1, count: -1, keyword: 1 } },
+    { $limit: 10 },
+  ]);
+
+  return rows.map((row) => row.keyword);
 }
 
 export async function deleteArticle(

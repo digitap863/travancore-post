@@ -28,6 +28,7 @@ export interface CreateArticlePayload {
   category: string;
   subcategory?: string | null;
   tags: string[];
+  keywords?: string[];
   seo?: ArticleSeo;
 }
 
@@ -41,6 +42,7 @@ export interface UpdateArticlePayload {
   category?: string;
   subcategory?: string | null;
   tags?: string[];
+  keywords?: string[];
   seo?: ArticleSeo | null;
 }
 
@@ -105,6 +107,19 @@ export const articleService = {
       throw new Error(data.error?.message || "Failed to load article stats");
     }
     return data.data.stats;
+  },
+
+  async suggestKeywords(q: string): Promise<string[]> {
+    const trimmed = q.trim();
+    if (!trimmed) return [];
+    const { data } = await api.get<ApiResponse<{ suggestions: string[] }>>(
+      "/admin/articles/keywords/suggest",
+      { params: { q: trimmed } },
+    );
+    if (!data.success || !Array.isArray(data.data?.suggestions)) {
+      return [];
+    }
+    return data.data.suggestions;
   },
 
   async submit(id: string): Promise<Article> {
