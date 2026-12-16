@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { FiSearch } from "react-icons/fi";
 import AdSlot from "@/components/client/ads/AdSlot";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
+import { AD_LAYOUTS, AD_SLOTS } from "@/constants/adSlots";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { timeAgo } from "@/lib/timeAgo";
 import { usePublicCategoryStore } from "@/stores/client/publicCategoryStore";
@@ -75,13 +76,13 @@ export function SearchResults() {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <AdsProvider layout="search">
+    <AdsProvider layout={AD_LAYOUTS.SEARCH}>
       <main className="w-full bg-[#F4F5F7] dark:bg-[#0B1220]">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-6 sm:py-8">
           {/* Top strip ad */}
           <div className="mb-6 flex justify-center">
             <AdSlot
-              slotKey="search-top-strip"
+              slotKey={AD_SLOTS.SEARCH_01}
               fallbackWidth={1000}
               fallbackHeight={93}
               eager

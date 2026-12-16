@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import AdSlot from "@/components/client/ads/AdSlot";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
+import { AD_LAYOUTS, AD_SLOTS } from "@/constants/adSlots";
 import { fetchPublicPodcastBySlug } from "@/services/client/podcast.service";
 
 async function PodcastDetailContent({
@@ -23,7 +24,7 @@ async function PodcastDetailContent({
         <div className="grid grid-cols-1 lg:grid-cols-[160px_minmax(0,1fr)_160px] gap-6 items-start">
           <aside className="hidden lg:block lg:sticky lg:top-28">
             <AdSlot
-              slotKey="podcast-sidebar-left"
+              slotKey={AD_SLOTS.PODCAST_01}
               fallbackWidth={160}
               fallbackHeight={600}
               eager
@@ -80,7 +81,7 @@ async function PodcastDetailContent({
 
           <aside className="hidden lg:block lg:sticky lg:top-28">
             <AdSlot
-              slotKey="podcast-sidebar-right"
+              slotKey={AD_SLOTS.PODCAST_02}
               fallbackWidth={160}
               fallbackHeight={600}
               eager
@@ -97,7 +98,7 @@ export default function PodcastDetailPage(props: {
   searchParams: Promise<{ lang?: string }>;
 }) {
   return (
-    <AdsProvider layout="podcast">
+    <AdsProvider layout={AD_LAYOUTS.PODCAST}>
       <Suspense
         fallback={
           <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-8">

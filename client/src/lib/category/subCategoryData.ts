@@ -82,7 +82,7 @@ function buildNotFoundResult(
       id: "",
       name: formatSlugFallback(categorySlug),
       slug: categorySlug,
-      layout: "category-default",
+      layout: "category",
     },
     subCategory: {
       id: "",
@@ -144,7 +144,7 @@ export async function loadSubCategoryPageData(
     id: categorySlug,
     name: formatSlugFallback(categorySlug),
     slug: categorySlug,
-    layout: "category-default",
+    layout: "category",
     showInMenu: true,
     order: 0,
     subcategories: [],
@@ -167,7 +167,7 @@ export async function loadSubCategoryPageData(
       id: category.id,
       name: category.name,
       slug: category.slug,
-      layout: category.layout || "category-default",
+      layout: category.layout || "category",
     },
     subCategory: {
       id: subCategory.id,

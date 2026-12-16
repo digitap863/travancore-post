@@ -22,7 +22,48 @@ export function computeAdState(ad: Pick<IAd, "status" | "startDate" | "endDate">
   return "live";
 }
 
-function toAdDTO(ad: IAd) {
+export interface AdSlotSummary {
+  key: string;
+  name: string;
+  description: string;
+  layout: string;
+  format: AdFormatKey;
+  width: number;
+  height: number;
+  isActive: boolean;
+}
+
+async function loadSlotDetailsMap(
+  ads: Pick<IAd, "slots">[],
+): Promise<Map<string, AdSlotSummary>> {
+  const keys = Array.from(new Set(ads.flatMap((ad) => ad.slots)));
+  const map = new Map<string, AdSlotSummary>();
+  if (keys.length === 0) return map;
+
+  const docs = await Slot.find({ key: { $in: keys } }).select(
+    "key name description layout format isActive",
+  );
+  for (const slot of docs) {
+    const spec = getAdFormatSpec(slot.format);
+    map.set(slot.key, {
+      key: slot.key,
+      name: slot.name,
+      description: slot.description ?? "",
+      layout: slot.layout,
+      format: slot.format,
+      width: spec.width,
+      height: spec.height,
+      isActive: slot.isActive,
+    });
+  }
+  return map;
+}
+
+function toAdDTO(ad: IAd, slotMap?: Map<string, AdSlotSummary>) {
+  const slotDetails = ad.slots
+    .map((key) => slotMap?.get(key))
+    .filter((s): s is AdSlotSummary => Boolean(s));
+
   return {
     id: ad._id.toString(),
     advertiserName: ad.advertiserName,
@@ -31,6 +72,7 @@ function toAdDTO(ad: IAd) {
     ...(ad.mobileCreative ? { mobileCreative: ad.mobileCreative } : {}),
     targetUrl: ad.targetUrl,
     slots: ad.slots,
+    slotDetails,
     targeting: {
       layouts: ad.targeting.layouts,
       categories: ad.targeting.categories,
@@ -256,7 +298,8 @@ export async function createAd(
     createdBy: new mongoose.Types.ObjectId(currentUser.id),
   });
 
-  return toAdDTO(created);
+  const slotMap = await loadSlotDetailsMap([created]);
+  return toAdDTO(created, slotMap);
 }
 
 export async function listAds(query: {
@@ -292,8 +335,9 @@ export async function listAds(query: {
     Ad.countDocuments(filter),
   ]);
 
+  const slotMap = await loadSlotDetailsMap(items);
   return {
-    items: items.map(toAdDTO),
+    items: items.map((item) => toAdDTO(item, slotMap)),
     pagination: {
       page: query.page,
       limit: query.limit,
@@ -314,7 +358,8 @@ export async function getAdById(id: string) {
     throw new AppError("Ad not found", 404, "NOT_FOUND");
   }
 
-  return toAdDTO(ad);
+  const slotMap = await loadSlotDetailsMap([ad]);
+  return toAdDTO(ad, slotMap);
 }
 
 export async function updateAd(id: string, input: UpdateAdBody) {

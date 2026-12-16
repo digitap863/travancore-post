@@ -26,6 +26,11 @@ export function SlotCard({ slot }: { slot: SlotMapItem }) {
             <code className="mt-0.5 block font-mono text-[11.5px] text-[#6B7280]">
               {slot.key}
             </code>
+            {slot.description && (
+              <p className="mt-1 text-[12px] leading-snug text-[#6B7280]">
+                {slot.description}
+              </p>
+            )}
           </div>
           {!slot.isActive && (
             <span className="rounded bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#6B7280]">

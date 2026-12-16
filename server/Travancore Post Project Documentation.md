@@ -326,15 +326,13 @@ Base path: `/api/v1`. All responses are JSON. Lists are paginated with `page` an
 
 Because ads are the main revenue source, this is a first-class module rather than an add-on.
 
-### Placement slots
+### Placement slots & naming scheme
 
-| Slot | Suggested size | Where it appears |
-| --- | --- | --- |
-| header-banner | 728x90 / 970x90 | Top of every page |
-| sidebar-top | 300x250 | Top of the sidebar on article and category pages |
-| sidebar-bottom | 300x250 | Lower in the sidebar |
-| in-article | 300x250 / responsive | Inside the article body, after a paragraph |
-| footer-banner | 728x90 | Above the footer |
+Slots follow `<layout>-<nn>` (`^[a-z]+(-[a-z]+)*-\d{2}$`), numbered sequentially from `01` in reading order within each layout. Numbers are permanent (never renumbered or reused); retired slots are marked `isActive: false`.
+
+Supported layouts: `site`, `home`, `category` (formerly `category-default`), `subcategory`, `tag`, `article`, `search`, `podcasts`, `podcast`, `events`.
+
+Every slot carries a developer-managed `description` (read-only for admins), `format` (from `AD_FORMATS`), `order`, and `isActive` flag. See `README.md` for the full slot-by-layout and format tables.
 
 ### Behavior
 

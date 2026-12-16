@@ -20,6 +20,7 @@ export interface AdSlot {
   id: string;
   key: string;
   name: string;
+  description?: string;
   layout: string;
   format: AdFormatKey;
   width: number;
@@ -54,6 +55,7 @@ export interface SlotMapItem {
   id: string;
   key: string;
   name: string;
+  description?: string;
   format: AdFormatKey;
   width: number;
   height: number;
@@ -78,6 +80,17 @@ export interface AdTargeting {
   categories: ArticleCategoryRef[] | string[];
 }
 
+export interface AdSlotSummary {
+  key: string;
+  name: string;
+  description: string;
+  layout: string;
+  format: AdFormatKey;
+  width: number;
+  height: number;
+  isActive: boolean;
+}
+
 export interface Ad {
   id: string;
   advertiserName: string;
@@ -86,6 +99,7 @@ export interface Ad {
   mobileCreative?: AdCreative;
   targetUrl: string;
   slots: string[];
+  slotDetails?: AdSlotSummary[];
   targeting: AdTargeting;
   startDate: string;
   endDate: string;

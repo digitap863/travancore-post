@@ -64,17 +64,20 @@ export function SlotsManager() {
     [slots],
   );
 
-  const filteredSlots = useMemo(
-    () =>
-      slots
-        .filter((s) => !layoutFilter || s.layout === layoutFilter)
-        .sort((a, b) =>
-          a.layout === b.layout
-            ? a.order - b.order
-            : a.layout.localeCompare(b.layout),
-        ),
-    [slots, layoutFilter],
-  );
+  const filteredSlots = useMemo(() => {
+    const getNum = (key: string) => {
+      const m = /-(\d+)$/.exec(key);
+      return m ? Number(m[1]) : Number.MAX_SAFE_INTEGER;
+    };
+    return slots
+      .filter((s) => !layoutFilter || s.layout === layoutFilter)
+      .sort((a, b) => {
+        if (a.layout !== b.layout) return a.layout.localeCompare(b.layout);
+        const nDiff = getNum(a.key) - getNum(b.key);
+        if (nDiff !== 0) return nDiff;
+        return a.order - b.order;
+      });
+  }, [slots, layoutFilter]);
 
   const slotsByLayout = useMemo(() => {
     const map = new Map<string, AdSlot[]>();
@@ -172,9 +175,16 @@ export function SlotsManager() {
   const columns: TableColumn<AdSlot>[] = [
     {
       key: "name",
-      header: "Name",
+      header: "Name & Description",
       render: (row) => (
-        <span className="font-medium text-[#111827]">{row.name}</span>
+        <div className="max-w-xs">
+          <div className="font-medium text-[#111827]">{row.name}</div>
+          {row.description && (
+            <p className="mt-0.5 text-[12px] leading-snug text-[#6B7280]">
+              {row.description}
+            </p>
+          )}
+        </div>
       ),
     },
     {

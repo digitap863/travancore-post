@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
 import SubCategoryPage from "@/components/client/subCategory/SubCategoryPage";
 import { SubCategorySkeleton } from "@/components/client/subCategory/SubCategorySkeleton";
+import { AD_LAYOUTS } from "@/constants/adSlots";
 import { loadSubCategoryPageData } from "@/lib/category/subCategoryData";
 
 interface SubCategoryRouteProps {
@@ -122,7 +123,7 @@ async function SubCategoryPageLoader({
   };
 
   return (
-    <AdsProvider layout={data.category.layout} category={data.category.slug}>
+    <AdsProvider layout={AD_LAYOUTS.SUBCATEGORY} category={data.category.slug}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

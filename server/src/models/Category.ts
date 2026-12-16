@@ -34,7 +34,7 @@ const categorySchema = new Schema<ICategory>(
     },
     layout: {
       type: String,
-      default: "category-default",
+      default: "category",
       lowercase: true,
       trim: true,
     },

@@ -1103,7 +1103,7 @@ async function runSeed(): Promise<void> {
       const created = await Category.create({
         name: cat.en,
         slug: cat.slug,
-        layout: "category-default",
+        layout: "category",
         showInMenu: true,
         order: cat.order,
         isActive: true,
@@ -1341,7 +1341,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Site Header Banner",
       advertiserName: "Sample Resort",
-      slotKey: "site-header-banner",
+      slotKey: "site-02",
       bgHex: "#14306E",
       weight: 1,
       status: "active",
@@ -1352,7 +1352,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Hero Below",
       advertiserName: "Sample Realty",
-      slotKey: "home-hero-below",
+      slotKey: "home-01",
       bgHex: "#991B1B",
       weight: 1,
       status: "active",
@@ -1363,7 +1363,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Sidebar Tall",
       advertiserName: "Sample Media",
-      slotKey: "home-sidebar-tall",
+      slotKey: "home-02",
       bgHex: "#0F766E",
       weight: 1,
       status: "active",
@@ -1374,7 +1374,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Sidebar Square A",
       advertiserName: "Sample Resort",
-      slotKey: "home-sidebar-square",
+      slotKey: "home-03",
       bgHex: "#1D4ED8",
       labelSuffix: "A (w:1)",
       weight: 1,
@@ -1386,7 +1386,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Sidebar Square B (Weighted)",
       advertiserName: "Sample Realty",
-      slotKey: "home-sidebar-square",
+      slotKey: "home-03",
       bgHex: "#B45309",
       labelSuffix: "B (w:3)",
       weight: 3,
@@ -1398,7 +1398,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Home Mid Wide",
       advertiserName: "Sample Media",
-      slotKey: "home-mid-wide",
+      slotKey: "home-04",
       bgHex: "#4338CA",
       weight: 1,
       status: "active",
@@ -1407,9 +1407,9 @@ async function runSeed(): Promise<void> {
       stateBucket: "live",
     },
     {
-      title: "SEED - Home Business Top",
+      title: "SEED - Category Below Hero Billboard",
       advertiserName: "Sample Realty",
-      slotKey: "home-business-top",
+      slotKey: "category-02",
       bgHex: "#047857",
       weight: 1,
       status: "active",
@@ -1420,7 +1420,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Site Footer Banner",
       advertiserName: "Sample Resort",
-      slotKey: "site-footer-banner",
+      slotKey: "site-03",
       bgHex: "#1E293B",
       weight: 1,
       status: "active",
@@ -1428,11 +1428,11 @@ async function runSeed(): Promise<void> {
       endDate: in30Days,
       stateBucket: "live",
     },
-    // Mobile creative test on search-top-strip (leaves home-mid-strip & home-podcast-top empty)
+    // Mobile creative test on search-01 (leaves home-05, podcasts-01, events-01 empty)
     {
       title: "SEED - Search Top Strip (Desktop + Mobile)",
       advertiserName: "Sample Media",
-      slotKey: "search-top-strip",
+      slotKey: "search-01",
       bgHex: "#7C2D12",
       weight: 1,
       status: "active",
@@ -1445,7 +1445,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Business Category Sidebar Square",
       advertiserName: "Sample Realty",
-      slotKey: "category-sidebar-square",
+      slotKey: "subcategory-01",
       bgHex: "#0369A1",
       labelSuffix: "BUSINESS ONLY",
       weight: 1,
@@ -1458,7 +1458,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Article Sidebar Square",
       advertiserName: "Sample Media",
-      slotKey: "article-sidebar-square",
+      slotKey: "article-03",
       bgHex: "#6D28D9",
       labelSuffix: "ARTICLE",
       weight: 1,
@@ -1471,7 +1471,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Paused Campaign",
       advertiserName: "Sample Resort",
-      slotKey: "article-inline",
+      slotKey: "article-02",
       bgHex: "#4B5563",
       labelSuffix: "PAUSED",
       weight: 1,
@@ -1483,7 +1483,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Ended Campaign",
       advertiserName: "Sample Realty",
-      slotKey: "article-inline",
+      slotKey: "article-02",
       bgHex: "#374151",
       labelSuffix: "ENDED",
       weight: 1,
@@ -1495,7 +1495,7 @@ async function runSeed(): Promise<void> {
     {
       title: "SEED - Scheduled Next Week Campaign",
       advertiserName: "Sample Media",
-      slotKey: "article-bottom-wide",
+      slotKey: "article-04",
       bgHex: "#1D4ED8",
       labelSuffix: "SCHEDULED",
       weight: 1,

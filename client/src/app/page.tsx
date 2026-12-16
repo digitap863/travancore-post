@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
+import { AD_LAYOUTS } from "@/constants/adSlots";
 import Footer from "@/components/client/Footer";
 import AdRow from "@/components/client/home/AdRow";
 import BusinessMediaBanner from "@/components/client/home/BusinessMediaBanner";
@@ -46,7 +47,7 @@ async function HomeFeed() {
 
 export default function Home() {
   return (
-    <AdsProvider layout="home">
+    <AdsProvider layout={AD_LAYOUTS.HOME}>
       <Suspense fallback={<HomeSkeleton />}>
         <HomeFeed />
       </Suspense>

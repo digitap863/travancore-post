@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FiShare2 } from "react-icons/fi";
 import { type ListGridItem } from "@/types/home";
 import AdSlot from "../ads/AdSlot";
+import { AD_SLOTS } from "@/constants/adSlots";
 
 interface NewsListGridProps {
   items: ListGridItem[];
@@ -83,7 +84,7 @@ export default function NewsListGrid({ items }: NewsListGridProps) {
       </div>
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
         <AdSlot
-          slotKey="site-footer-banner"
+          slotKey={AD_SLOTS.SITE_03}
           fallbackWidth={1352}
           fallbackHeight={169}
           fallbackMobileHidden
