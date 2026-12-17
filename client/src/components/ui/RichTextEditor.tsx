@@ -6,9 +6,9 @@ import LinkExtension from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import Underline from "@tiptap/extension-underline";
 import Youtube from "@tiptap/extension-youtube";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FiBold,
   FiImage,
@@ -34,12 +34,139 @@ interface RichTextEditorProps {
   error?: string;
 }
 
+const STRIPPED_PASTE_ATTRS = [
+  "style",
+  "class",
+  "id",
+  "color",
+  "face",
+  "size",
+  "bgcolor",
+  "align",
+  "lang",
+  "dir",
+];
+
+function unwrapElement(el: Element): void {
+  const parent = el.parentNode;
+  if (!parent) return;
+  while (el.firstChild) {
+    parent.insertBefore(el.firstChild, el);
+  }
+  parent.removeChild(el);
+}
+
+/**
+ * Normalizes pasted Word/website HTML: removes inline styles, fonts, colors,
+ * classes, and MS Office list artifacts while keeping semantic lists/marks.
+ */
+function cleanPastedHtml(html: string): string {
+  if (typeof DOMParser === "undefined") return html;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const { body } = doc;
+
+  body.querySelectorAll("style, meta, script, link, title").forEach((el) => {
+    el.remove();
+  });
+
+  // Remove MS Word hidden bullet/number marker spans before stripping style attrs
+  body.querySelectorAll("span").forEach((span) => {
+    const style = span.getAttribute("style") ?? "";
+    if (/mso-list\s*:\s*ignore/i.test(style)) {
+      span.remove();
+    }
+  });
+
+  // Convert desktop MS Word MsoListParagraph blocks into semantic <ul> lists
+  const wordParagraphs = Array.from(
+    body.querySelectorAll("p[class*='MsoListParagraph']"),
+  );
+  for (let i = 0; i < wordParagraphs.length; i += 1) {
+    const first = wordParagraphs[i];
+    if (!first || !first.parentNode) continue;
+    const ul = doc.createElement("ul");
+    first.parentNode.insertBefore(ul, first);
+
+    let curr: Element | null = first;
+    while (
+      curr &&
+      curr.tagName === "P" &&
+      /MsoListParagraph/i.test(curr.getAttribute("class") ?? "")
+    ) {
+      const nextEl: Element | null = curr.nextElementSibling;
+      const li = doc.createElement("li");
+      const p = doc.createElement("p");
+      while (curr.firstChild) {
+        p.appendChild(curr.firstChild);
+      }
+      li.appendChild(p);
+      ul.appendChild(li);
+      curr.remove();
+      curr = nextEl;
+    }
+  }
+
+  // Unwrap <font> and <span> tags so pasted colors/font families cannot survive
+  body.querySelectorAll("font, span").forEach(unwrapElement);
+
+  body.querySelectorAll("*").forEach((el) => {
+    for (const attr of STRIPPED_PASTE_ATTRS) {
+      el.removeAttribute(attr);
+    }
+    for (const { name } of Array.from(el.attributes)) {
+      if (name.startsWith("data-") || name.startsWith("aria-")) {
+        el.removeAttribute(name);
+      }
+    }
+  });
+
+  return body.innerHTML;
+}
+
+function moveFocusOutsideEditor(
+  editorRoot: HTMLElement,
+  backwards: boolean,
+): void {
+  const selector =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const all = Array.from(document.querySelectorAll<HTMLElement>(selector)).filter(
+    (el) =>
+      !editorRoot.contains(el) &&
+      (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0),
+  );
+
+  if (backwards) {
+    for (let i = all.length - 1; i >= 0; i -= 1) {
+      const candidate = all[i]!;
+      if (
+        candidate.compareDocumentPosition(editorRoot) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+      ) {
+        candidate.focus();
+        return;
+      }
+    }
+  } else {
+    for (const candidate of all) {
+      if (
+        editorRoot.compareDocumentPosition(candidate) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+      ) {
+        candidate.focus();
+        return;
+      }
+    }
+  }
+  editorRoot.blur();
+}
+
 export function RichTextEditor({
   initialContent,
   readOnly = false,
   onChange,
   error,
 }: RichTextEditorProps) {
+  const escapeFocusRef = useRef(false);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
 
@@ -55,6 +182,8 @@ export function RichTextEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3, 4] },
+        link: false,
+        underline: false,
       }),
       Underline,
       LinkExtension.configure({
@@ -94,8 +223,75 @@ export function RichTextEditor({
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm sm:prose-base max-w-none min-h-[340px] px-4 py-3 outline-none text-[#111827] font-ml",
+          "article-content article-content--light article-editor font-malayalam",
       },
+      transformPastedHTML: cleanPastedHtml,
+      handleKeyDown: (view, event) => {
+        if (event.key === "Escape") {
+          escapeFocusRef.current = true;
+          return true;
+        }
+        if (event.key === "Tab" && escapeFocusRef.current) {
+          escapeFocusRef.current = false;
+          event.preventDefault();
+          moveFocusOutsideEditor(view.dom, event.shiftKey);
+          return true;
+        }
+        escapeFocusRef.current = false;
+        return false;
+      },
+      handleDOMEvents: {
+        mousedown: () => {
+          escapeFocusRef.current = false;
+          return false;
+        },
+        blur: () => {
+          escapeFocusRef.current = false;
+          return false;
+        },
+      },
+    },
+  });
+
+  const editorState = useEditorState({
+    editor,
+    selector: ({ editor: ed }) => {
+      if (!ed) {
+        return {
+          heading2: false,
+          heading3: false,
+          heading4: false,
+          bold: false,
+          italic: false,
+          underline: false,
+          strike: false,
+          bulletList: false,
+          orderedList: false,
+          blockquote: false,
+          link: false,
+          canUndo: false,
+          canRedo: false,
+          characters: 0,
+          words: 0,
+        };
+      }
+      return {
+        heading2: ed.isActive("heading", { level: 2 }),
+        heading3: ed.isActive("heading", { level: 3 }),
+        heading4: ed.isActive("heading", { level: 4 }),
+        bold: ed.isActive("bold"),
+        italic: ed.isActive("italic"),
+        underline: ed.isActive("underline"),
+        strike: ed.isActive("strike"),
+        bulletList: ed.isActive("bulletList"),
+        orderedList: ed.isActive("orderedList"),
+        blockquote: ed.isActive("blockquote"),
+        link: ed.isActive("link"),
+        canUndo: ed.can().undo(),
+        canRedo: ed.can().redo(),
+        characters: ed.storage.characterCount.characters(),
+        words: ed.storage.characterCount.words(),
+      };
     },
   });
 
@@ -160,13 +356,13 @@ export function RichTextEditor({
         : "text-[#374151] hover:bg-[#F3F4F6] hover:text-[#111827]"
     }`;
 
-  const characters = editor?.storage.characterCount.characters() ?? 0;
-  const words = editor?.storage.characterCount.words() ?? 0;
+  const characters = editorState?.characters ?? 0;
+  const words = editorState?.words ?? 0;
 
   return (
     <div className="space-y-1.5">
       <div
-        className={`overflow-hidden rounded-lg border bg-white ${
+        className={`overflow-hidden rounded-lg border bg-white transition-colors focus-within:border-[#14306E] focus-within:ring-2 focus-within:ring-[#14306E]/20 ${
           error ? "border-[#C81E2B]" : "border-[#D1D5DB]"
         }`}
       >
@@ -182,7 +378,13 @@ export function RichTextEditor({
                 disabled={!editor}
                 title={`Heading ${level}`}
                 className={btnClass(
-                  Boolean(editor?.isActive("heading", { level })),
+                  Boolean(
+                    level === 2
+                      ? editorState?.heading2
+                      : level === 3
+                        ? editorState?.heading3
+                        : editorState?.heading4,
+                  ),
                 )}
               >
                 H{level}
@@ -197,7 +399,7 @@ export function RichTextEditor({
               disabled={!editor}
               title="Bold"
               aria-label="Bold"
-              className={btnClass(Boolean(editor?.isActive("bold")))}
+              className={btnClass(Boolean(editorState?.bold))}
             >
               <FiBold className="h-4 w-4" />
             </button>
@@ -207,7 +409,7 @@ export function RichTextEditor({
               disabled={!editor}
               title="Italic"
               aria-label="Italic"
-              className={btnClass(Boolean(editor?.isActive("italic")))}
+              className={btnClass(Boolean(editorState?.italic))}
             >
               <FiItalic className="h-4 w-4" />
             </button>
@@ -217,7 +419,7 @@ export function RichTextEditor({
               disabled={!editor}
               title="Underline"
               aria-label="Underline"
-              className={btnClass(Boolean(editor?.isActive("underline")))}
+              className={btnClass(Boolean(editorState?.underline))}
             >
               <FiUnderline className="h-4 w-4" />
             </button>
@@ -227,7 +429,7 @@ export function RichTextEditor({
               disabled={!editor}
               title="Strikethrough"
               aria-label="Strikethrough"
-              className={btnClass(Boolean(editor?.isActive("strike")))}
+              className={btnClass(Boolean(editorState?.strike))}
             >
               <span className="line-through">S</span>
             </button>
@@ -240,7 +442,7 @@ export function RichTextEditor({
               disabled={!editor}
               title="Bullet list"
               aria-label="Bullet list"
-              className={btnClass(Boolean(editor?.isActive("bulletList")))}
+              className={btnClass(Boolean(editorState?.bulletList))}
             >
               <FiList className="h-4 w-4" />
             </button>
@@ -250,7 +452,7 @@ export function RichTextEditor({
               disabled={!editor}
               title="Numbered list"
               aria-label="Numbered list"
-              className={btnClass(Boolean(editor?.isActive("orderedList")))}
+              className={btnClass(Boolean(editorState?.orderedList))}
             >
               1.
             </button>
@@ -260,7 +462,7 @@ export function RichTextEditor({
               disabled={!editor}
               title="Blockquote"
               aria-label="Blockquote"
-              className={btnClass(Boolean(editor?.isActive("blockquote")))}
+              className={btnClass(Boolean(editorState?.blockquote))}
             >
               &ldquo;
             </button>
@@ -285,7 +487,7 @@ export function RichTextEditor({
               disabled={!editor}
               title="Insert link"
               aria-label="Insert link"
-              className={btnClass(Boolean(editor?.isActive("link")))}
+              className={btnClass(Boolean(editorState?.link))}
             >
               <FiLink className="h-4 w-4" />
             </button>
@@ -318,7 +520,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => editor?.chain().focus().undo().run()}
-              disabled={!editor?.can().undo()}
+              disabled={!editorState?.canUndo}
               title="Undo"
               aria-label="Undo"
               className={btnClass(false)}
@@ -328,7 +530,7 @@ export function RichTextEditor({
             <button
               type="button"
               onClick={() => editor?.chain().focus().redo().run()}
-              disabled={!editor?.can().redo()}
+              disabled={!editorState?.canRedo}
               title="Redo"
               aria-label="Redo"
               className={btnClass(false)}

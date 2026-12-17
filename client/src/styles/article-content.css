@@ -1,0 +1,215 @@
+@layer components {
+  /* Shared article body typography and formatting used across the reader page,
+     admin preview tab, and TipTap rich text editor. */
+  .article-content {
+    font-family: var(--font-noto-sans-malayalam), var(--font-montserrat), sans-serif;
+    font-size: 14.5px;
+    line-height: 26px;
+    color: #444444;
+    word-break: break-word;
+  }
+
+  .article-content > * + * {
+    margin-top: 1rem;
+  }
+
+  .article-content p {
+    margin: 0;
+  }
+
+  .article-content h2 {
+    margin-top: 1.5rem;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.375;
+    color: #111111;
+  }
+
+  .article-content h3 {
+    margin-top: 1.25rem;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.375;
+    color: #111111;
+  }
+
+  .article-content h4 {
+    margin-top: 1rem;
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #111111;
+  }
+
+  .article-content > h2:first-child,
+  .article-content > h3:first-child,
+  .article-content > h4:first-child {
+    margin-top: 0;
+  }
+
+  .article-content ul {
+    list-style-type: disc;
+    padding-left: 1.5em;
+  }
+
+  .article-content ol {
+    list-style-type: decimal;
+    padding-left: 1.5em;
+  }
+
+  .article-content ul ul {
+    list-style-type: circle;
+  }
+
+  .article-content ul ul ul {
+    list-style-type: square;
+  }
+
+  .article-content ol ol {
+    list-style-type: lower-alpha;
+  }
+
+  .article-content ol ol ol {
+    list-style-type: lower-roman;
+  }
+
+  .article-content li + li {
+    margin-top: 0.375rem;
+  }
+
+  .article-content li > p {
+    margin: 0;
+  }
+
+  .article-content li > p + p {
+    margin-top: 0.375rem;
+  }
+
+  .article-content li > ul,
+  .article-content li > ol {
+    margin-top: 0.375rem;
+  }
+
+  .article-content blockquote {
+    border-left: 4px solid #1e6bb8;
+    padding-left: 1rem;
+    font-style: italic;
+    color: #333333;
+  }
+
+  .article-content blockquote > * + * {
+    margin-top: 0.5rem;
+  }
+
+  .article-content hr {
+    border: 0;
+    border-top: 1px solid #e6e7ea;
+    margin: 1.5rem 0;
+  }
+
+  .article-content a {
+    color: #1e6bb8;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .article-content strong {
+    font-weight: 700;
+  }
+
+  .article-content em {
+    font-style: italic;
+  }
+
+  .article-content u {
+    text-decoration: underline;
+  }
+
+  .article-content s {
+    text-decoration: line-through;
+  }
+
+  .article-content img {
+    margin: 1rem 0;
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  .article-content figure {
+    margin: 1rem 0;
+  }
+
+  .article-content figcaption {
+    margin-top: 0.375rem;
+    text-align: center;
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .article-content div[data-youtube-video] {
+    margin: 1rem 0;
+    width: 100%;
+  }
+
+  .article-content iframe {
+    margin: 1rem 0;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 0;
+    display: block;
+  }
+
+  .article-content div[data-youtube-video] > iframe {
+    margin: 0;
+  }
+
+  /* Reader dark mode (admin editor and preview opt out via .article-content--light) */
+  .dark .article-content:not(.article-content--light) {
+    color: #cbd5e1;
+  }
+
+  .dark .article-content:not(.article-content--light) h2,
+  .dark .article-content:not(.article-content--light) h3,
+  .dark .article-content:not(.article-content--light) h4 {
+    color: #ffffff;
+  }
+
+  .dark .article-content:not(.article-content--light) a {
+    color: #60a5fa;
+  }
+
+  .dark .article-content:not(.article-content--light) blockquote {
+    color: #e5e7eb;
+  }
+
+  .dark .article-content:not(.article-content--light) hr {
+    border-top-color: #1e293b;
+  }
+
+  /* Admin TipTap / ProseMirror editor area */
+  .article-editor.ProseMirror {
+    min-height: 340px;
+    padding: 0.75rem 1rem;
+    outline: none;
+    color: #111827;
+    caret-color: #14306e;
+  }
+
+  .article-editor.ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    color: #9ca3af;
+    pointer-events: none;
+    height: 0;
+  }
+
+  .article-editor.ProseMirror img.ProseMirror-selectednode,
+  .article-editor.ProseMirror div[data-youtube-video].ProseMirror-selectednode {
+    outline: 2px solid #14306e;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}

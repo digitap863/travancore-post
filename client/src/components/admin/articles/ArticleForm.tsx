@@ -468,6 +468,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const runWorkflowAction = async (
     action: () => Promise<Article>,
     successMessage: string,
+    redirectToList = false,
   ) => {
     if (!articleId || workflowBusy) return;
     setWorkflowBusy(true);
@@ -477,6 +478,9 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       populateFromArticle(updated);
       setActiveDialog(null);
       showToast(successMessage, "success");
+      if (redirectToList) {
+        router.push("/admin/articles");
+      }
     } catch (err) {
       const code = getApiErrorCode(err);
       if (code === "INCOMPLETE_ARTICLE") {
@@ -719,7 +723,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             </div>
           ) : (
             /* Preview tab */
-            <article className="font-ml space-y-4">
+            <article className="font-malayalam space-y-4">
               {coverImage?.url && (
                 <div className="overflow-hidden rounded-lg bg-[#F3F4F6]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -740,7 +744,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
               )}
               <hr className="border-[#E5E7EB]" />
               <div
-                className="prose prose-base max-w-none text-[#111827]"
+                className="article-content article-content--light font-malayalam"
                 dangerouslySetInnerHTML={{
                   __html: bodyHtml || "<p>No content yet.</p>",
                 }}
@@ -902,6 +906,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
           void runWorkflowAction(
             () => articleService.publish(articleId!),
             "Article published.",
+            true,
           )
         }
         onConfirmUnschedule={() =>
