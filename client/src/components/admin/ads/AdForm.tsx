@@ -30,7 +30,6 @@ import {
 } from "@/services/adminApi";
 import type {
   Ad,
-  AdLayoutSummary,
   AdSlot,
   Category,
   MediaImage,
@@ -63,7 +62,6 @@ export function AdForm({ adId }: AdFormProps) {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [allSlots, setAllSlots] = useState<AdSlot[]>([]);
-  const [allLayouts, setAllLayouts] = useState<AdLayoutSummary[]>([]);
   const [allCategories, setAllCategories] = useState<Category[]>([]);
 
   // Form fields
@@ -76,7 +74,6 @@ export function AdForm({ adId }: AdFormProps) {
   const [creative, setCreative] = useState<MediaImage | null>(null);
   const [mobileCreative, setMobileCreative] = useState<MediaImage | null>(null);
 
-  const [targetLayouts, setTargetLayouts] = useState<string[]>([]);
   const [targetCategories, setTargetCategories] = useState<string[]>([]);
 
   const [startDateInput, setStartDateInput] = useState(() =>
@@ -98,7 +95,6 @@ export function AdForm({ adId }: AdFormProps) {
     setSelectedSlots(ad.slots);
     setCreative(ad.creative);
     setMobileCreative(ad.mobileCreative ?? null);
-    setTargetLayouts(ad.targeting.layouts ?? []);
     setTargetCategories(
       (ad.targeting.categories ?? []).map((c) =>
         typeof c === "string" ? c : c._id,
@@ -123,7 +119,6 @@ export function AdForm({ adId }: AdFormProps) {
 
     Promise.all([
       slotService.list(),
-      slotService.listLayouts(),
       categoryService.list(),
       adId
         ? adService.getById(adId)
@@ -131,10 +126,9 @@ export function AdForm({ adId }: AdFormProps) {
           ? adService.getById(duplicateId)
           : Promise.resolve(null),
     ])
-      .then(([slotsRes, layoutsRes, catsRes, adRes]) => {
+      .then(([slotsRes, catsRes, adRes]) => {
         if (cancelled) return;
         setAllSlots(slotsRes);
-        setAllLayouts(layoutsRes);
         setAllCategories(catsRes.sort((a, b) => a.order - b.order));
         if (adRes) {
           applyAdToForm(adRes, Boolean(duplicateId));
@@ -246,7 +240,7 @@ export function AdForm({ adId }: AdFormProps) {
         targetUrl: targetUrl.trim(),
         slots: selectedSlots,
         targeting: {
-          layouts: targetLayouts,
+          layouts: [],
           categories: targetCategories,
         },
         startDate: startIso,
@@ -633,13 +627,8 @@ export function AdForm({ adId }: AdFormProps) {
           </section>
 
           <AdTargetingSection
-            allLayouts={allLayouts}
             allCategories={allCategories}
-            targetLayouts={targetLayouts}
             targetCategories={targetCategories}
-            onToggleLayout={(layout) =>
-              toggleItem(targetLayouts, layout, setTargetLayouts)
-            }
             onToggleCategory={(categoryId) =>
               toggleItem(targetCategories, categoryId, setTargetCategories)
             }
@@ -703,7 +692,6 @@ export function AdForm({ adId }: AdFormProps) {
             selectedSlots={selectedSlotObjects}
             creative={creative}
             mobileCreative={mobileCreative}
-            targetLayouts={targetLayouts}
             targetCategories={targetCategories}
             allCategories={allCategories}
             startDateInput={startDateInput}

@@ -9,7 +9,7 @@ import apiRouter from "./routes/index.js";
 
 const app = express();
 
-app.use(helmet());
+app.use(helmet()); 
 app.use(
   cors({
     origin: env.CLIENT_URL,

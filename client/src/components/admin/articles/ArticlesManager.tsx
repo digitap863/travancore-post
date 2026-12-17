@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   FiAlertCircle,
   FiEdit2,
+  FiEye,
   FiFileText,
   FiPlus,
   FiRefreshCw,
@@ -203,6 +204,16 @@ export function ArticlesManager() {
             </p>
           )}
         </div>
+      ),
+    },
+    {
+      key: "views",
+      header: "Views",
+      render: (row) => (
+        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12.5px] font-semibold text-[#14306E]">
+          <FiEye className="h-3.5 w-3.5" />
+          {(row.viewCount ?? 0).toLocaleString("en-IN")}
+        </span>
       ),
     },
     {
