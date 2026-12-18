@@ -2,8 +2,6 @@ import type { UserRole } from "./auth";
 import type { MediaImage } from "./media";
 
 export type ArticleStatus =
-  | "draft"
-  | "review"
   | "scheduled"
   | "published"
   | "archived";
@@ -40,8 +38,6 @@ export interface ArticleStatusHistoryEntry {
 }
 
 export interface ArticleStats {
-  draft: number;
-  review: number;
   scheduled: number;
   published: number;
   archived: number;
@@ -56,13 +52,14 @@ export interface Article {
   body?: Record<string, unknown>;
   bodyHtml?: string;
   coverImage?: MediaImage;
+  youtubeUrl?: string;
+  youtubeVideoId?: string;
   category: ArticleCategoryRef;
   subcategory?: ArticleCategoryRef;
   tags: ArticleTagRef[];
   keywords?: string[];
   author: ArticleAuthorRef;
   status: ArticleStatus;
-  reviewNote?: string;
   scheduledAt?: string;
   publishedAt?: string;
   archivedAt?: string;

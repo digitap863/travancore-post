@@ -134,7 +134,7 @@ export async function getPublicArticleBySlug(slug: string) {
     publishedAt: { $lte: now },
   })
     .select(
-      "slug title summary body bodyHtml coverImage category subcategory tags author seo publishedAt viewCount",
+      "slug title summary body bodyHtml coverImage youtubeUrl youtubeVideoId category subcategory tags author seo publishedAt viewCount",
     )
     .populate("category", "name slug")
     .populate("subcategory", "name slug")

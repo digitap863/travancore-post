@@ -7,8 +7,6 @@ import {
 import type { Article, ArticleStats, PaginationMeta } from "@/types/api";
 
 const EMPTY_STATS: ArticleStats = {
-  draft: 0,
-  review: 0,
   scheduled: 0,
   published: 0,
   archived: 0,
@@ -29,12 +27,8 @@ interface ArticleStoreState {
   loading: boolean;
   error: string | null;
 
-  waitingForReview: Article[];
-  loadingDashboard: boolean;
-
   fetchArticles: (params?: ListArticlesParams) => Promise<void>;
   fetchStats: () => Promise<void>;
-  fetchDashboard: (isAdmin: boolean) => Promise<void>;
   deleteArticle: (id: string, params?: ListArticlesParams) => Promise<void>;
 }
 
@@ -44,8 +38,6 @@ export const useArticleStore = create<ArticleStoreState>((set, get) => ({
   pagination: DEFAULT_PAGINATION,
   loading: true,
   error: null,
-  waitingForReview: [],
-  loadingDashboard: true,
 
   fetchArticles: async (params) => {
     set({ loading: true, error: null });
@@ -70,31 +62,6 @@ export const useArticleStore = create<ArticleStoreState>((set, get) => ({
       set({ stats });
     } catch {
       // Keep previous stats on background refresh failure
-    }
-  },
-
-  fetchDashboard: async (isAdmin: boolean) => {
-    set({ loadingDashboard: true });
-    try {
-      const [stats, reviewRes] = await Promise.all([
-        articleService.getStats(),
-        isAdmin
-          ? articleService.list({
-              status: "review",
-              sort: "updatedAt",
-              limit: 5,
-              page: 1,
-            })
-          : Promise.resolve(null),
-      ]);
-
-      set({
-        stats,
-        waitingForReview: reviewRes ? reviewRes.items : [],
-        loadingDashboard: false,
-      });
-    } catch {
-      set({ loadingDashboard: false });
     }
   },
 

@@ -387,25 +387,27 @@ interface AdminTestArticleSpec {
 
 const ADMIN_TEST_ARTICLES: AdminTestArticleSpec[] = [
   {
-    slug: "seed-draft-01-coastal-tourism",
+    slug: "seed-scheduled-02-coastal-tourism",
     categorySlug: "local",
-    status: "draft",
-    mlTitle: "തീരദേശ വിനോദസഞ്ചാര കേന്ദ്രങ്ങളിൽ ശുചിത്വവും സുരക്ഷാ ക്രമീകരണങ്ങളും വർദ്ധിപ്പിക്കാനുള്ള കരട് പദ്ധതി തയ്യാറായി",
-    mlSummary: "കരട് അവലോകനത്തിനായി തയ്യാറാക്കിയ പ്രാദേശിക ടൂറിസം റിപ്പോർട്ട്.",
+    status: "scheduled",
+    scheduledTomorrow: true,
+    mlTitle: "തീരദേശ വിനോദസഞ്ചാര കേന്ദ്രങ്ങളിൽ ശുചിത്വവും സുരക്ഷാ ക്രമീകരണങ്ങളും വർദ്ധിപ്പിക്കാനുള്ള പദ്ധതി തയ്യാറായി",
+    mlSummary: "നാളെ പ്രസിദ്ധീകരിക്കുന്നതിനായി ഷെഡ്യൂൾ ചെയ്ത പ്രാദേശിക ടൂറിസം റിപ്പോർട്ട്.",
   },
   {
-    slug: "seed-draft-02-startup-mentoring",
+    slug: "seed-scheduled-03-startup-mentoring",
     categorySlug: "business",
-    status: "draft",
+    status: "scheduled",
+    scheduledTomorrow: true,
     mlTitle: "കോളേജ് ഇൻകുബേഷൻ സെന്ററുകളിലെ വിദ്യാർത്ഥികൾക്കായി വ്യവസായ വിദഗ്ധരുടെ മെന്ററിംഗ് പരമ്പര ആരംഭിക്കുന്നു",
-    mlSummary: "സാങ്കേതിക സംരംഭകത്വം പ്രോത്സാഹിപ്പിക്കുന്നതിനുള്ള കരട് വാർത്ത.",
+    mlSummary: "സാങ്കേതിക സംരംഭകത്വം പ്രോത്സാഹിപ്പിക്കുന്നതിനായി ഷെഡ്യൂൾ ചെയ്ത വാർത്ത.",
   },
   {
-    slug: "seed-review-01-smart-irrigation",
+    slug: "seed-archived-02-smart-irrigation",
     categorySlug: "kerala",
-    status: "review",
+    status: "archived",
     mlTitle: "കാർഷിക മേഖലയിൽ ജലസേചനം കാര്യക്ഷമമാക്കാൻ സെൻസർ അധിഷ്ഠിത സ്മാർട്ട് കൃഷി രീതി പരീക്ഷിക്കുന്നു",
-    mlSummary: "അഡ്മിൻ പരിശോധനയ്ക്കായി സമർപ്പിച്ച കാർഷിക സാങ്കേതിക വാർത്ത.",
+    mlSummary: "ആർക്കൈവ് ചെയ്ത കാർഷിക സാങ്കേതിക വാർത്ത.",
   },
   {
     slug: "seed-scheduled-01-science-expo",
@@ -1167,8 +1169,6 @@ async function runSeed(): Promise<void> {
   const now = Date.now();
   const articleCountsByStatus: Record<ArticleStatus, number> = {
     published: 0,
-    draft: 0,
-    review: 0,
     scheduled: 0,
     archived: 0,
   };
@@ -1275,18 +1275,15 @@ async function runSeed(): Promise<void> {
           status: spec.status,
           ...(spec.scheduledTomorrow ? { scheduledAt: tomorrow } : {}),
           ...(spec.status === "archived" ? { archivedAt: new Date(now) } : {}),
-          statusHistory:
-            spec.status === "draft"
-              ? []
-              : [
-                  {
-                    from: "draft",
-                    to: spec.status,
-                    by: seedUser._id,
-                    at: new Date(now),
-                    note: `Seeded ${spec.status} article`,
-                  },
-                ],
+          statusHistory: [
+            {
+              from: "published",
+              to: spec.status,
+              by: seedUser._id,
+              at: new Date(now),
+              note: `Seeded ${spec.status} article`,
+            },
+          ],
           viewCount: 0,
         },
       },
@@ -1756,7 +1753,7 @@ async function runSeed(): Promise<void> {
     { item: "Tags", details: `upserted=${SEED_TAGS.length}` },
     {
       item: "Articles (by status)",
-      details: `published=${articleCountsByStatus.published}, draft=${articleCountsByStatus.draft}, review=${articleCountsByStatus.review}, scheduled=${articleCountsByStatus.scheduled}, archived=${articleCountsByStatus.archived}`,
+      details: `published=${articleCountsByStatus.published}, scheduled=${articleCountsByStatus.scheduled}, archived=${articleCountsByStatus.archived}`,
     },
     {
       item: "Events (by status)",

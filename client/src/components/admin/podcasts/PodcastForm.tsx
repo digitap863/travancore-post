@@ -569,11 +569,10 @@ export function PodcastForm({ podcastId }: PodcastFormProps) {
                   setIsDirty(true);
                 }}
                 placeholder="e.g. Guy Hawkins"
-                className={`h-10 w-full rounded-md border px-3 text-[14px] outline-none focus:border-[#14306E] ${
-                  fieldErrors.podcasterName
-                    ? "border-[#C81E2B]"
-                    : "border-[#D1D5DB]"
-                }`}
+                className={`h-10 w-full rounded-md border px-3 text-[14px] outline-none focus:border-[#14306E] ${fieldErrors.podcasterName
+                  ? "border-[#C81E2B]"
+                  : "border-[#D1D5DB]"
+                  }`}
               />
               {fieldErrors.podcasterName && (
                 <p className="mt-1 text-[12px] text-[#C81E2B]">
@@ -599,11 +598,10 @@ export function PodcastForm({ podcastId }: PodcastFormProps) {
                   setIsDirty(true);
                 }}
                 placeholder="e.g. Dr. Kavitha Menon"
-                className={`h-10 w-full rounded-md border px-3 text-[14px] outline-none focus:border-[#14306E] ${
-                  fieldErrors.guestName
-                    ? "border-[#C81E2B]"
-                    : "border-[#D1D5DB]"
-                }`}
+                className={`h-10 w-full rounded-md border px-3 text-[14px] outline-none focus:border-[#14306E] ${fieldErrors.guestName
+                  ? "border-[#C81E2B]"
+                  : "border-[#D1D5DB]"
+                  }`}
               />
               <p className="mt-1 text-[11.5px] text-[#6B7280]">
                 Small line shown above the title on the small cards.
@@ -639,11 +637,10 @@ export function PodcastForm({ podcastId }: PodcastFormProps) {
                 setIsDirty(true);
               }}
               placeholder="Episode notes (shown with line breaks, no HTML)..."
-              className={`font-ml w-full rounded-md border px-3 py-2 text-[14px] outline-none focus:border-[#14306E] ${
-                fieldErrors.description
-                  ? "border-[#C81E2B]"
-                  : "border-[#D1D5DB]"
-              }`}
+              className={`font-ml w-full rounded-md border px-3 py-2 text-[14px] outline-none focus:border-[#14306E] ${fieldErrors.description
+                ? "border-[#C81E2B]"
+                : "border-[#D1D5DB]"
+                }`}
             />
             {fieldErrors.description && (
               <p className="mt-1 text-[12px] text-[#C81E2B]">
@@ -706,9 +703,8 @@ export function PodcastForm({ podcastId }: PodcastFormProps) {
                   setIsDirty(true);
                 }}
                 placeholder="Leave empty to auto-generate (podcast-...)"
-                className={`h-9 w-full rounded-md border px-3 font-mono text-[13px] outline-none focus:border-[#14306E] disabled:bg-[#F3F4F6] ${
-                  fieldErrors.slug ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-                }`}
+                className={`h-9 w-full rounded-md border px-3 font-mono text-[13px] outline-none focus:border-[#14306E] disabled:bg-[#F3F4F6] ${fieldErrors.slug ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                  }`}
               />
               {hasBeenPublished && (
                 <p className="mt-1 text-[11.5px] text-[#6B7280]">

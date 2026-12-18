@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiTrendingUp } from "react-icons/fi";
 import AdSlot from "@/components/client/ads/AdSlot";
+import { ArticleHeroMedia } from "@/components/client/detail/ArticleHeroMedia";
 import { AD_SLOTS } from "@/constants/adSlots";
 import type {
   ArticleDetailPageData,
@@ -82,20 +83,13 @@ export default function NewsDetail({
               {article.title}
             </h1>
 
-            {article.heroImage && (
-              <div className="mt-4">
-                <div className="relative w-full aspect-[455/267] rounded-[6px] overflow-hidden bg-neutral-300 dark:bg-[#1E293B]">
-                  <Image
-                    src={article.heroImage}
-                    alt={article.heroImageAlt}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 960px"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-            )}
+            <ArticleHeroMedia
+              title={article.title}
+              heroImage={article.heroImage}
+              heroImageAlt={article.heroImageAlt}
+              youtubeUrl={article.youtubeUrl}
+              youtubeVideoId={article.youtubeVideoId}
+            />
 
             {/* Body HTML + in-article ad */}
             <div className="mt-5 flex flex-col gap-5">

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizeKeywords } from "../utils/keywords.js";
+import { parseYoutubeUrl } from "../utils/youtube.js";
 
 const slugSchema = z
   .string()
@@ -37,6 +38,41 @@ const keywordsSchema = z
   })
   .transform((val) => normalizeKeywords(val).keywords);
 
+const optionalYoutubeUrlCreateSchema = z
+  .string()
+  .trim()
+  .superRefine((val, ctx) => {
+    if (!val) return;
+    try {
+      parseYoutubeUrl(val);
+    } catch (err) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          err instanceof Error ? err.message : "Enter a valid YouTube URL",
+      });
+    }
+  })
+  .optional();
+
+const optionalYoutubeUrlUpdateSchema = z
+  .string()
+  .trim()
+  .nullable()
+  .superRefine((val, ctx) => {
+    if (!val) return;
+    try {
+      parseYoutubeUrl(val);
+    } catch (err) {
+      ctx.addIssue({
+        code: "custom",
+        message:
+          err instanceof Error ? err.message : "Enter a valid YouTube URL",
+      });
+    }
+  })
+  .optional();
+
 export const createArticleSchema = z.object({
   title: z
     .string()
@@ -52,6 +88,7 @@ export const createArticleSchema = z.object({
   body: z.record(z.string(), z.unknown()),
   bodyHtml: z.string().min(1, "Article body HTML is required"),
   coverImage: coverImageSchema.optional(),
+  youtubeUrl: optionalYoutubeUrlCreateSchema,
   category: z.string().trim().min(1, "Category is required"),
   subcategory: z.string().trim().min(1).nullable().optional(),
   tags: z
@@ -60,6 +97,14 @@ export const createArticleSchema = z.object({
     .default([]),
   keywords: keywordsSchema.default([]),
   seo: seoSchema.optional(),
+  status: z.enum(["published", "scheduled"]).default("published"),
+  scheduledAt: z
+    .string()
+    .trim()
+    .refine((val) => !Number.isNaN(Date.parse(val)), {
+      message: "scheduledAt must be a valid ISO date string",
+    })
+    .optional(),
 });
 
 export const updateArticleSchema = z.object({
@@ -79,6 +124,7 @@ export const updateArticleSchema = z.object({
   body: z.record(z.string(), z.unknown()).optional(),
   bodyHtml: z.string().min(1, "Article body HTML cannot be empty").optional(),
   coverImage: coverImageSchema.nullable().optional(),
+  youtubeUrl: optionalYoutubeUrlUpdateSchema,
   category: z.string().trim().min(1, "Category cannot be empty").optional(),
   subcategory: z.string().trim().min(1).nullable().optional(),
   tags: z
@@ -91,7 +137,7 @@ export const updateArticleSchema = z.object({
 
 export const listAdminArticlesQuerySchema = z.object({
   status: z
-    .enum(["draft", "review", "scheduled", "published", "archived"])
+    .enum(["scheduled", "published", "archived"])
     .optional(),
   category: z.string().trim().min(1).optional(),
   tag: z.string().trim().min(1).optional(),
@@ -142,14 +188,6 @@ export const suggestArticleKeywordsQuerySchema = z.object({
   q: z.string().trim().min(1, "Query is required").max(40),
 });
 
-export const rejectArticleSchema = z.object({
-  note: z
-    .string()
-    .trim()
-    .min(1, "Rejection note is required")
-    .max(500, "Rejection note must be 500 characters or fewer"),
-});
-
 export const scheduleArticleSchema = z.object({
   scheduledAt: z
     .string()
@@ -167,5 +205,4 @@ export const scheduleArticleSchema = z.object({
 
 export type CreateArticleBody = z.infer<typeof createArticleSchema>;
 export type UpdateArticleBody = z.infer<typeof updateArticleSchema>;
-export type RejectArticleBody = z.infer<typeof rejectArticleSchema>;
 export type ScheduleArticleBody = z.infer<typeof scheduleArticleSchema>;

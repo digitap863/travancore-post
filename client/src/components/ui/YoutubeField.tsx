@@ -12,6 +12,10 @@ import type { YoutubePreview } from "@/types/podcast";
 
 interface YoutubeFieldProps {
   id?: string;
+  label?: string;
+  required?: boolean;
+  disabled?: boolean;
+  entityLabel?: string;
   value: string;
   videoId?: string;
   canUseTitle?: boolean;
@@ -25,6 +29,10 @@ interface YoutubeFieldProps {
 
 export function YoutubeField({
   id = "podcast-youtube-url",
+  label = "YouTube Link",
+  required = true,
+  disabled = false,
+  entityLabel = "podcast",
   value,
   videoId,
   canUseTitle = true,
@@ -43,7 +51,14 @@ export function YoutubeField({
 
   const fetchPreview = async (rawUrl: string) => {
     const trimmed = rawUrl.trim();
-    if (!trimmed || fetching) return;
+    if (!trimmed) {
+      setPreview(null);
+      setPreviewWarning(null);
+      setInvalidUrlError(null);
+      lastFetchedUrl.current = "";
+      return;
+    }
+    if (fetching) return;
     if (trimmed === lastFetchedUrl.current && (preview || previewWarning)) {
       return;
     }
@@ -62,7 +77,7 @@ export function YoutubeField({
       const code = getApiErrorCode(err);
       const msg = getApiErrorMessage(
         err,
-        "Could not fetch YouTube details. You can still save the podcast manually.",
+        `Could not fetch YouTube details. You can still save the ${entityLabel} manually.`,
       );
       if (code === "INVALID_YOUTUBE_URL") {
         setInvalidUrlError(msg);
@@ -83,7 +98,7 @@ export function YoutubeField({
         htmlFor={id}
         className="block text-[13px] font-medium text-[#374151]"
       >
-        YouTube Link <span className="text-[#C81E2B]">*</span>
+        {label} {required && <span className="text-[#C81E2B]">*</span>}
       </label>
 
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -92,20 +107,28 @@ export function YoutubeField({
           <input
             id={id}
             type="url"
+            disabled={disabled}
             value={value}
             onChange={(e) => {
-              onChange(e.target.value);
+              const nextVal = e.target.value;
+              onChange(nextVal);
               setInvalidUrlError(null);
+              if (!nextVal.trim()) {
+                setPreview(null);
+                setPreviewWarning(null);
+                lastFetchedUrl.current = "";
+              }
             }}
             onBlur={(e) => void fetchPreview(e.target.value)}
             onPaste={(e) => {
+              if (disabled) return;
               const pasted = e.clipboardData.getData("text");
               if (pasted) {
                 setTimeout(() => void fetchPreview(pasted), 0);
               }
             }}
             placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
-            className={`h-10 w-full rounded-md border bg-white pl-9 pr-3 text-[14px] text-[#111827] outline-none focus:border-[#14306E] ${
+            className={`h-10 w-full rounded-md border bg-white pl-9 pr-3 text-[14px] text-[#111827] outline-none focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
               displayedError ? "border-[#C81E2B]" : "border-[#D1D5DB]"
             }`}
           />
@@ -114,7 +137,7 @@ export function YoutubeField({
           type="button"
           variant="secondary"
           isLoading={fetching}
-          disabled={!value.trim()}
+          disabled={disabled || !value.trim()}
           onClick={() => {
             lastFetchedUrl.current = "";
             void fetchPreview(value);
@@ -143,7 +166,9 @@ export function YoutubeField({
       {previewWarning && (
         <div className="flex items-start gap-2 rounded-md border border-[#F59E0B]/40 bg-[#FFFBEB] px-3 py-2 text-[12.5px] text-[#92400E]">
           <FiAlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{previewWarning} (You can still save this podcast.)</span>
+          <span>
+            {previewWarning} (You can still save this {entityLabel}.)
+          </span>
         </div>
       )}
 

@@ -14,14 +14,6 @@ import { daysAgoIST, todayIST } from "../../utils/date.js";
 import { getArticleStats } from "./article.service.js";
 import { getAdminContactStats } from "./contact.service.js";
 
-export interface DashboardReviewItem {
-  id: string;
-  title: string;
-  authorName: string;
-  categoryName: string;
-  updatedAt: Date;
-}
-
 export interface DashboardTopArticle {
   id: string;
   title: string;
@@ -90,8 +82,6 @@ export interface DashboardSystemStats {
 
 export interface DashboardStatsResponse {
   articles: {
-    draft: number;
-    review: number;
     scheduled: number;
     published: number;
     archived: number;
@@ -99,7 +89,6 @@ export interface DashboardStatsResponse {
   };
   views: DashboardViewsStats;
   topArticles: DashboardTopArticle[];
-  waitingForReview: DashboardReviewItem[];
   system: DashboardSystemStats | null;
 }
 
@@ -288,7 +277,7 @@ export async function getDashboardStats(
   const today = todayIST();
   const sevenDaysAgo = daysAgoIST(6);
 
-  const [articles, views, topRaw, reviewRaw, system] = await Promise.all([
+  const [articles, views, topRaw, system] = await Promise.all([
     getArticleStats(currentUser),
     getViewStats(articleMatch, today, sevenDaysAgo, isEditor),
     Article.find({ ...articleMatch, status: "published" })
@@ -297,15 +286,6 @@ export async function getDashboardStats(
       .select("title slug viewCount publishedAt category")
       .populate("category", "name")
       .lean(),
-    isAdmin
-      ? Article.find({ status: "review" })
-          .sort({ updatedAt: -1 })
-          .limit(5)
-          .select("title updatedAt author category")
-          .populate("author", "name")
-          .populate("category", "name")
-          .lean()
-      : Promise.resolve([]),
     isAdmin ? getAdminSystemStats(today) : Promise.resolve(null),
   ]);
 
@@ -321,23 +301,10 @@ export async function getDashboardStats(
     };
   });
 
-  const waitingForReview: DashboardReviewItem[] = reviewRaw.map((doc) => {
-    const author = doc.author as unknown as { name?: string } | null;
-    const cat = doc.category as unknown as { name?: string } | null;
-    return {
-      id: doc._id.toString(),
-      title: doc.title,
-      authorName: author?.name ?? "Unknown",
-      categoryName: cat?.name ?? "Uncategorized",
-      updatedAt: doc.updatedAt,
-    };
-  });
-
   return {
     articles,
     views,
     topArticles,
-    waitingForReview,
     system,
   };
 }

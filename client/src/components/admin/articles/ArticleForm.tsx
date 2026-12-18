@@ -21,13 +21,16 @@ import {
   ArticleWorkflowDialogs,
   type WorkflowDialogType,
 } from "@/components/admin/articles/ArticleWorkflowDialogs";
+import { ArticleHeroMedia } from "@/components/client/detail/ArticleHeroMedia";
 import { Button } from "@/components/ui/Button";
 import { CategorySelect } from "@/components/ui/CategorySelect";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { RichTextEditor } from "@/components/ui/RichTextEditor";
 import { TagSelect, type SelectedTag } from "@/components/ui/TagSelect";
 import { useToastStore } from "@/components/ui/Toast";
+import { YoutubeField } from "@/components/ui/YoutubeField";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
+import { extractYoutubeVideoId } from "@/lib/youtube";
 import {
   articleService,
   getApiErrorCode,
@@ -54,6 +57,7 @@ interface FieldErrors {
   category?: string;
   slug?: string;
   coverImage?: string;
+  youtubeUrl?: string;
   tags?: string;
   keywords?: string;
   metaTitle?: string;
@@ -84,7 +88,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   );
 
   // Article fields
-  const [status, setStatus] = useState<ArticleStatus>("draft");
+  const [status, setStatus] = useState<ArticleStatus>("published");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [slug, setSlug] = useState("");
@@ -101,6 +105,10 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const [editorKey, setEditorKey] = useState(0);
 
   const [coverImage, setCoverImage] = useState<MediaImage | null>(null);
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [youtubeVideoId, setYoutubeVideoId] = useState<string | undefined>(
+    undefined,
+  );
   const [categoryId, setCategoryId] = useState("");
   const [subcategoryId, setSubcategoryId] = useState("");
   const [categoryName, setCategoryName] = useState("");
@@ -115,9 +123,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const [ogImage, setOgImage] = useState("");
 
   // Workflow
-  const [reviewNote, setReviewNote] = useState<string | null>(null);
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
-  const [publishedAt, setPublishedAt] = useState<string | null>(null);
   const [statusHistory, setStatusHistory] = useState<
     ArticleStatusHistoryEntry[]
   >([]);
@@ -136,14 +142,11 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   const isReadOnly = useMemo(() => {
     if (permissionMessage) return true;
-    if (isEditMode && currentUser?.role === "editor" && status !== "draft") {
-      return true;
-    }
-    if (isEditMode && isAdmin && status !== "draft" && status !== "published") {
+    if (isEditMode && status === "archived") {
       return true;
     }
     return false;
-  }, [permissionMessage, isEditMode, currentUser?.role, isAdmin, status]);
+  }, [permissionMessage, isEditMode, status]);
 
   const isSlugReadOnly = isReadOnly || status === "published";
 
@@ -164,6 +167,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     setEditorKey((k) => k + 1);
 
     setCoverImage(article.coverImage ?? null);
+    setYoutubeUrl(article.youtubeUrl ?? "");
+    setYoutubeVideoId(article.youtubeVideoId);
     setCategoryId(article.category?._id ?? "");
     setSubcategoryId(article.subcategory?._id ?? "");
     setCategoryName(article.category?.name ?? "");
@@ -179,9 +184,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     setMetaTitle(article.seo?.metaTitle ?? "");
     setMetaDescription(article.seo?.metaDescription ?? "");
     setOgImage(article.seo?.ogImage ?? "");
-    setReviewNote(article.reviewNote ?? null);
     setScheduledAt(article.scheduledAt ?? null);
-    setPublishedAt(article.publishedAt ?? null);
     setStatusHistory(article.statusHistory ?? []);
     setMissingFields([]);
     setIsDirty(false);
@@ -201,9 +204,9 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
         .then((article) => {
           if (cancelled) return;
           populateFromArticle(article);
-          if (currentUser?.role === "editor" && article.status !== "draft") {
+          if (currentUser?.role === "editor" && article.status === "archived") {
             setPermissionMessage(
-              `This article is currently "${article.status}" and is locked for editors. Only admins can edit non-draft articles.`,
+              "Archived articles cannot be edited by editors.",
             );
           }
         })
@@ -281,6 +284,11 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       errors.coverImage = "Alt text is required when a cover image is set.";
     }
 
+    if (youtubeUrl.trim() && !extractYoutubeVideoId(youtubeUrl)) {
+      errors.youtubeUrl =
+        "Enter a valid YouTube link (watch?v=, youtu.be/, /shorts/, /embed/, or /live/).";
+    }
+
     if (tags.length > 10) {
       errors.tags = "Maximum 10 tags allowed.";
     }
@@ -329,73 +337,80 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     };
   };
 
-  const saveArticle = useCallback(
-    async (isAutosave = false) => {
-      if (saving || isReadOnly) return;
-      if (!isAutosave && !validateForm()) {
+  const handleIncompleteArticleError = useCallback((err: unknown): boolean => {
+    if (getApiErrorCode(err) !== "INCOMPLETE_ARTICLE") {
+      return false;
+    }
+    const details = getApiErrorDetails<{ missingFields?: string[] }>(err);
+    const missing = details?.missingFields ?? [];
+    setMissingFields(missing);
+    setActiveDialog(null);
+    const firstKey = missing[0];
+    const targetId = firstKey
+      ? MISSING_FIELD_META[firstKey]?.elementId
+      : undefined;
+    if (targetId) {
+      setActiveTab("write");
+      setTimeout(() => {
+        document
+          .getElementById(targetId)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 50);
+    }
+    return true;
+  }, []);
+
+  const createArticleWithStatus = useCallback(
+    async (
+      targetStatus: "published" | "scheduled",
+      scheduleIso?: string,
+    ): Promise<boolean> => {
+      if (!validateForm()) {
         showToast("Please fix the highlighted errors.", "error");
-        return;
+        return false;
       }
-      if (isAutosave && !articleId) return;
 
       setSaving(true);
+      setMissingFields([]);
       try {
         const seoPayload = buildSeoPayload();
         const trimmedSlug = slug.trim().toLowerCase();
+        const trimmedYoutubeUrl = youtubeUrl.trim();
 
-        if (!articleId) {
-          const created = await articleService.create({
-            title: title.trim(),
-            summary: summary.trim(),
-            ...(trimmedSlug ? { slug: trimmedSlug } : {}),
-            body,
-            bodyHtml,
-            ...(coverImage
-              ? { coverImage: { ...coverImage, alt: coverImage.alt.trim() } }
-              : {}),
-            category: categoryId,
-            ...(subcategoryId ? { subcategory: subcategoryId } : {}),
-            tags: tags.map((t) => t.id),
-            keywords,
-            ...(seoPayload ? { seo: seoPayload } : {}),
-          });
+        const created = await articleService.create({
+          title: title.trim(),
+          summary: summary.trim(),
+          ...(trimmedSlug ? { slug: trimmedSlug } : {}),
+          body,
+          bodyHtml,
+          ...(coverImage
+            ? { coverImage: { ...coverImage, alt: coverImage.alt.trim() } }
+            : {}),
+          ...(trimmedYoutubeUrl ? { youtubeUrl: trimmedYoutubeUrl } : {}),
+          category: categoryId,
+          ...(subcategoryId ? { subcategory: subcategoryId } : {}),
+          tags: tags.map((t) => t.id),
+          keywords,
+          ...(seoPayload ? { seo: seoPayload } : {}),
+          status: targetStatus,
+          ...(targetStatus === "scheduled" && scheduleIso
+            ? { scheduledAt: scheduleIso }
+            : {}),
+        });
 
-          setKeywords(created.keywords ?? []);
-          setIsDirty(false);
-          showToast("Draft saved.", "success");
-          router.replace(`/admin/articles/${created._id}/edit`);
-        } else {
-          const updated = await articleService.update(articleId, {
-            title: title.trim(),
-            summary: summary.trim(),
-            ...(!isSlugReadOnly && trimmedSlug ? { slug: trimmedSlug } : {}),
-            body,
-            bodyHtml,
-            coverImage: coverImage
-              ? { ...coverImage, alt: coverImage.alt.trim() }
-              : null,
-            category: categoryId,
-            subcategory: subcategoryId || null,
-            tags: tags.map((t) => t.id),
-            keywords,
-            seo: seoPayload ?? null,
-          });
-
-          setStatus(updated.status);
-          setSlug(updated.slug);
-          setKeywords(updated.keywords ?? []);
-          setIsDirty(false);
-          setLastSavedAt(
-            new Date().toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-          );
-          if (!isAutosave) {
-            showToast("Draft saved.", "success");
-          }
-        }
+        setKeywords(created.keywords ?? []);
+        setIsDirty(false);
+        setActiveDialog(null);
+        showToast(
+          targetStatus === "scheduled"
+            ? "Article scheduled."
+            : "Article published.",
+          "success",
+        );
+        router.push("/admin/articles");
+        return true;
       } catch (err) {
+        handleIncompleteArticleError(err);
         const details = getApiFieldErrors(err);
         if (details) {
           setFieldErrors((prev) => ({
@@ -408,34 +423,28 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             ...(details.coverImage?.[0]
               ? { coverImage: details.coverImage[0] }
               : {}),
+            ...(details.youtubeUrl?.[0]
+              ? { youtubeUrl: details.youtubeUrl[0] }
+              : {}),
             ...(details.tags?.[0] ? { tags: details.tags[0] } : {}),
             ...(details.keywords?.[0] ? { keywords: details.keywords[0] } : {}),
           }));
         }
-
-        const msg = getApiErrorMessage(err, "Failed to save article.");
-        if (getApiErrorCode(err) === "ARTICLE_LOCKED") {
-          setPermissionMessage(msg);
-        }
-        if (!isAutosave) {
-          showToast(msg, "error");
-        }
+        showToast(getApiErrorMessage(err, "Failed to save article."), "error");
+        return false;
       } finally {
         setSaving(false);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      saving,
-      isReadOnly,
-      articleId,
       title,
       summary,
       slug,
-      isSlugReadOnly,
       body,
       bodyHtml,
       coverImage,
+      youtubeUrl,
       categoryId,
       subcategoryId,
       tags,
@@ -443,19 +452,114 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       metaTitle,
       metaDescription,
       ogImage,
+      handleIncompleteArticleError,
     ],
   );
 
-  // Autosave every 60s when editing an unlocked draft
-  useEffect(() => {
-    if (!articleId || isReadOnly || !isDirty) return;
+  const saveArticle = useCallback(async () => {
+    if (saving || isReadOnly) return;
 
-    const timer = setInterval(() => {
-      void saveArticle(true);
-    }, 60_000);
+    if (!articleId) {
+      await createArticleWithStatus("published");
+      return;
+    }
 
-    return () => clearInterval(timer);
-  }, [articleId, isReadOnly, isDirty, saveArticle]);
+    if (!validateForm()) {
+      showToast("Please fix the highlighted errors.", "error");
+      return;
+    }
+
+    setSaving(true);
+    setMissingFields([]);
+    try {
+      const seoPayload = buildSeoPayload();
+      const trimmedSlug = slug.trim().toLowerCase();
+      const trimmedYoutubeUrl = youtubeUrl.trim();
+
+      const updated = await articleService.update(articleId, {
+        title: title.trim(),
+        summary: summary.trim(),
+        ...(!isSlugReadOnly && trimmedSlug ? { slug: trimmedSlug } : {}),
+        body,
+        bodyHtml,
+        coverImage: coverImage
+          ? { ...coverImage, alt: coverImage.alt.trim() }
+          : null,
+        youtubeUrl: trimmedYoutubeUrl || null,
+        category: categoryId,
+        subcategory: subcategoryId || null,
+        tags: tags.map((t) => t.id),
+        keywords,
+        seo: seoPayload ?? null,
+      });
+
+      setStatus(updated.status);
+      setSlug(updated.slug);
+      setYoutubeUrl(updated.youtubeUrl ?? "");
+      setYoutubeVideoId(updated.youtubeVideoId);
+      setKeywords(updated.keywords ?? []);
+      setIsDirty(false);
+      setLastSavedAt(
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      );
+      showToast("Changes saved.", "success");
+      router.push("/admin/articles");
+    } catch (err) {
+      handleIncompleteArticleError(err);
+      const details = getApiFieldErrors(err);
+      if (details) {
+        setFieldErrors((prev) => ({
+          ...prev,
+          ...(details.title?.[0] ? { title: details.title[0] } : {}),
+          ...(details.summary?.[0] ? { summary: details.summary[0] } : {}),
+          ...(details.bodyHtml?.[0] ? { bodyHtml: details.bodyHtml[0] } : {}),
+          ...(details.category?.[0] ? { category: details.category[0] } : {}),
+          ...(details.slug?.[0] ? { slug: details.slug[0] } : {}),
+          ...(details.coverImage?.[0]
+            ? { coverImage: details.coverImage[0] }
+            : {}),
+          ...(details.youtubeUrl?.[0]
+            ? { youtubeUrl: details.youtubeUrl[0] }
+            : {}),
+          ...(details.tags?.[0] ? { tags: details.tags[0] } : {}),
+          ...(details.keywords?.[0] ? { keywords: details.keywords[0] } : {}),
+        }));
+      }
+
+      const msg = getApiErrorMessage(err, "Failed to save article.");
+      if (getApiErrorCode(err) === "ARTICLE_LOCKED") {
+        setPermissionMessage(msg);
+      }
+      showToast(msg, "error");
+    } finally {
+      setSaving(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    saving,
+    isReadOnly,
+    articleId,
+    createArticleWithStatus,
+    handleIncompleteArticleError,
+    title,
+    summary,
+    slug,
+    isSlugReadOnly,
+    body,
+    bodyHtml,
+    coverImage,
+    youtubeUrl,
+    categoryId,
+    subcategoryId,
+    tags,
+    keywords,
+    metaTitle,
+    metaDescription,
+    ogImage,
+  ]);
 
   const refreshCurrentArticle = useCallback(
     async (id: string) => {
@@ -482,25 +586,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
         router.push("/admin/articles");
       }
     } catch (err) {
-      const code = getApiErrorCode(err);
-      if (code === "INCOMPLETE_ARTICLE") {
-        const details = getApiErrorDetails<{ missingFields?: string[] }>(err);
-        const missing = details?.missingFields ?? [];
-        setMissingFields(missing);
-        setActiveDialog(null);
-        const firstKey = missing[0];
-        const targetId = firstKey
-          ? MISSING_FIELD_META[firstKey]?.elementId
-          : undefined;
-        if (targetId) {
-          setActiveTab("write");
-          setTimeout(() => {
-            document
-              .getElementById(targetId)
-              ?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }, 50);
-        }
-      } else {
+      if (!handleIncompleteArticleError(err)) {
         setActiveDialog(null);
       }
       showToast(getApiErrorMessage(err, "Action failed."), "error");
@@ -509,13 +595,16 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     }
   };
 
-  const handleOpenWorkflowDialog = async (dialog: WorkflowDialogType) => {
+  const handleOpenWorkflowDialog = (dialog: WorkflowDialogType) => {
     if (!articleId) {
-      showToast("Please save the draft first.", "info");
+      if (dialog === "schedule") {
+        if (!validateForm()) {
+          showToast("Please fix the highlighted errors.", "error");
+          return;
+        }
+        setActiveDialog("schedule");
+      }
       return;
-    }
-    if (isDirty && !isReadOnly) {
-      await saveArticle(false);
     }
     setActiveDialog(dialog);
   };
@@ -578,18 +667,15 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
         lastSavedAt={lastSavedAt}
         saving={saving}
         workflowBusy={workflowBusy}
-        onSaveDraft={() => void saveArticle(false)}
-        onOpenDialog={(dialog) => void handleOpenWorkflowDialog(dialog)}
+        onSave={() => void saveArticle()}
+        onOpenDialog={(dialog) => handleOpenWorkflowDialog(dialog)}
       />
 
       <ArticleBanners
         isEditMode={isEditMode}
-        isAdmin={isAdmin}
         status={status}
-        reviewNote={reviewNote}
         permissionMessage={permissionMessage}
         scheduledAt={scheduledAt}
-        publishedAt={publishedAt}
         missingFields={missingFields}
         onSwitchToWriteTab={() => setActiveTab("write")}
       />
@@ -609,11 +695,10 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 role="tab"
                 aria-selected={activeTab === "write"}
                 onClick={() => setActiveTab("write")}
-                className={`cursor-pointer rounded px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-                  activeTab === "write"
-                    ? "bg-[#14306E] text-white"
-                    : "text-[#4B5563] hover:text-[#111827]"
-                }`}
+                className={`cursor-pointer rounded px-3.5 py-1.5 text-[13px] font-medium transition-colors ${activeTab === "write"
+                  ? "bg-[#14306E] text-white"
+                  : "text-[#4B5563] hover:text-[#111827]"
+                  }`}
               >
                 Write
               </button>
@@ -622,11 +707,10 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 role="tab"
                 aria-selected={activeTab === "preview"}
                 onClick={() => setActiveTab("preview")}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
-                  activeTab === "preview"
-                    ? "bg-[#14306E] text-white"
-                    : "text-[#4B5563] hover:text-[#111827]"
-                }`}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded px-3.5 py-1.5 text-[13px] font-medium transition-colors ${activeTab === "preview"
+                  ? "bg-[#14306E] text-white"
+                  : "text-[#4B5563] hover:text-[#111827]"
+                  }`}
               >
                 <FiEye className="h-3.5 w-3.5" />
                 Preview
@@ -657,9 +741,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
                   placeholder="വാർത്തയുടെ തലക്കെട്ട്…"
-                  className={`font-ml h-11 w-full rounded-md border bg-white px-3.5 text-[15px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
-                    fieldErrors.title ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-                  }`}
+                  className={`font-ml h-11 w-full rounded-md border bg-white px-3.5 text-[15px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${fieldErrors.title ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                    }`}
                 />
                 {fieldErrors.title && (
                   <p className="mt-1 text-[12.5px] text-[#C81E2B]">
@@ -692,9 +775,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                     setIsDirty(true);
                   }}
                   placeholder="വാർത്തയുടെ ചുരുക്കം…"
-                  className={`font-ml w-full rounded-md border bg-white px-3.5 py-2.5 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
-                    fieldErrors.summary ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-                  }`}
+                  className={`font-ml w-full rounded-md border bg-white px-3.5 py-2.5 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${fieldErrors.summary ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                    }`}
                 />
                 {fieldErrors.summary && (
                   <p className="mt-1 text-[12.5px] text-[#C81E2B]">
@@ -724,16 +806,21 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
           ) : (
             /* Preview tab */
             <article className="font-malayalam space-y-4">
-              {coverImage?.url && (
-                <div className="overflow-hidden rounded-lg bg-[#F3F4F6]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={buildCloudinaryUrl(coverImage.url, { width: 1200 })}
-                    alt={coverImage.alt || title}
-                    className="max-h-80 w-full object-cover"
-                  />
-                </div>
-              )}
+              <ArticleHeroMedia
+                title={title || "Untitled article"}
+                heroImage={
+                  coverImage?.url
+                    ? buildCloudinaryUrl(coverImage.url, { width: 1200 })
+                    : ""
+                }
+                heroImageAlt={coverImage?.alt || title || "Article cover image"}
+                youtubeUrl={youtubeUrl.trim() || null}
+                youtubeVideoId={
+                  extractYoutubeVideoId(youtubeUrl) ?? youtubeVideoId ?? null
+                }
+                priority={false}
+                forceLight
+              />
               <h1 className="text-[26px] font-bold leading-snug text-[#111827]">
                 {title || "Untitled article"}
               </h1>
@@ -775,6 +862,33 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 {fieldErrors.coverImage}
               </p>
             )}
+          </div>
+
+          {/* Optional YouTube Video Link */}
+          <div
+            id="article-youtube-section"
+            className="rounded-lg border border-[#E5E7EB] bg-white p-5"
+          >
+            <YoutubeField
+              id="article-youtube-url"
+              label="YouTube Video Link (optional)"
+              required={false}
+              disabled={isReadOnly}
+              entityLabel="article"
+              value={youtubeUrl}
+              videoId={extractYoutubeVideoId(youtubeUrl) ?? youtubeVideoId}
+              canUseTitle={false}
+              onChange={(val) => {
+                setYoutubeUrl(val);
+                setYoutubeVideoId(extractYoutubeVideoId(val) ?? undefined);
+                setFieldErrors((prev) => ({ ...prev, youtubeUrl: undefined }));
+                setIsDirty(true);
+              }}
+              onPreviewFetched={(preview) => {
+                setYoutubeVideoId(preview.videoId);
+              }}
+              error={fieldErrors.youtubeUrl}
+            />
           </div>
 
           {/* Taxonomy & Slug */}
@@ -882,26 +996,19 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
       <ArticleWorkflowDialogs
         activeDialog={activeDialog}
-        isLoading={workflowBusy}
+        isLoading={workflowBusy || saving}
         onClose={() => setActiveDialog(null)}
-        onConfirmSubmit={() =>
+        onConfirmSchedule={(iso) => {
+          if (!articleId) {
+            void createArticleWithStatus("scheduled", iso);
+            return;
+          }
           void runWorkflowAction(
-            () => articleService.submit(articleId!),
-            "Article submitted for review.",
-          )
-        }
-        onConfirmReject={(note) =>
-          void runWorkflowAction(
-            () => articleService.reject(articleId!, note),
-            "Article sent back to draft.",
-          )
-        }
-        onConfirmSchedule={(iso) =>
-          void runWorkflowAction(
-            () => articleService.schedule(articleId!, iso),
+            () => articleService.schedule(articleId, iso),
             "Article scheduled.",
-          )
-        }
+            true,
+          );
+        }}
         onConfirmPublish={() =>
           void runWorkflowAction(
             () => articleService.publish(articleId!),
@@ -909,22 +1016,18 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             true,
           )
         }
-        onConfirmUnschedule={() =>
-          void runWorkflowAction(
-            () => articleService.unschedule(articleId!),
-            "Schedule cancelled. Article moved to draft.",
-          )
-        }
         onConfirmArchive={() =>
           void runWorkflowAction(
             () => articleService.archive(articleId!),
             "Article archived.",
+            true,
           )
         }
         onConfirmRestore={() =>
           void runWorkflowAction(
             () => articleService.restore(articleId!),
-            "Article restored to draft.",
+            "Article restored and published.",
+            true,
           )
         }
       />

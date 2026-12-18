@@ -1,6 +1,4 @@
 export interface DashboardArticleStats {
-  draft: number;
-  review: number;
   scheduled: number;
   published: number;
   archived: number;
@@ -20,14 +18,6 @@ export interface DashboardTopArticle {
   categoryName: string;
   viewCount: number;
   publishedAt: string | null;
-}
-
-export interface DashboardReviewItem {
-  id: string;
-  title: string;
-  authorName: string;
-  categoryName: string;
-  updatedAt: string;
 }
 
 export interface DashboardSystemStats {
@@ -85,6 +75,5 @@ export interface DashboardStatsResponse {
   articles: DashboardArticleStats;
   views: DashboardViewsStats;
   topArticles: DashboardTopArticle[];
-  waitingForReview: DashboardReviewItem[];
   system: DashboardSystemStats | null;
 }

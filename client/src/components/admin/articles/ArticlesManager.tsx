@@ -270,7 +270,7 @@ export function ArticlesManager() {
           <p className="mt-0.5 text-[13.5px] text-[#6B7280]">
             {isAdmin
               ? "Manage all newsroom articles."
-              : "Create and manage your own draft articles."}
+              : "Create and manage your own articles."}
           </p>
         </div>
         <Link href="/admin/articles/new">
@@ -281,7 +281,6 @@ export function ArticlesManager() {
       <ArticleStatusTabs
         stats={stats}
         statusFilter={statusFilter}
-        isAdmin={isAdmin}
         onSelectStatus={(nextStatus) => {
           setStatusFilter(nextStatus);
           setPage(1);
@@ -396,7 +395,9 @@ export function ArticlesManager() {
         title="Delete article"
         message={
           deletingArticle
-            ? `Are you sure you want to delete "${deletingArticle.title}"? This action cannot be undone.`
+            ? deletingArticle.status === "published"
+              ? `"${deletingArticle.title}" is currently published. Deleting it will permanently remove it from the site and cannot be undone.`
+              : `Are you sure you want to delete "${deletingArticle.title}"? This action cannot be undone.`
             : ""
         }
         confirmLabel="Delete"

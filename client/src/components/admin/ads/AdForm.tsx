@@ -231,11 +231,11 @@ export function AdForm({ adId }: AdFormProps) {
         creative: { ...creative!, alt: creative!.alt.trim() },
         ...(hasMobileSize && mobileCreative?.url
           ? {
-              mobileCreative: {
-                ...mobileCreative,
-                alt: mobileCreative.alt.trim(),
-              },
-            }
+            mobileCreative: {
+              ...mobileCreative,
+              alt: mobileCreative.alt.trim(),
+            },
+          }
           : {}),
         targetUrl: targetUrl.trim(),
         slots: selectedSlots,

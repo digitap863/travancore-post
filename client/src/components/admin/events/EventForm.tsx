@@ -137,10 +137,10 @@ export function EventForm({ eventId }: EventFormProps) {
       setCoverImage(
         ev.coverImage
           ? {
-              url: ev.coverImage.url,
-              publicId: ev.coverImage.publicId,
-              alt: ev.coverImage.alt,
-            }
+            url: ev.coverImage.url,
+            publicId: ev.coverImage.publicId,
+            alt: ev.coverImage.alt,
+          }
           : null,
       );
       setEventDate(nextEventDate);
@@ -319,10 +319,10 @@ export function EventForm({ eventId }: EventFormProps) {
     const trimmedTitle = title.trim();
     const coverPayload = coverImage
       ? {
-          url: coverImage.url,
-          publicId: coverImage.publicId,
-          alt: coverImage.alt?.trim() || trimmedTitle,
-        }
+        url: coverImage.url,
+        publicId: coverImage.publicId,
+        alt: coverImage.alt?.trim() || trimmedTitle,
+      }
       : null;
 
     return {
@@ -642,9 +642,8 @@ export function EventForm({ eventId }: EventFormProps) {
               value={title}
               onChange={(e) => handleTitleChange(e.target.value)}
               placeholder="ഇവന്റിന്റെ തലക്കെട്ട് അല്ലെങ്കിൽ Event Title..."
-              className={`font-malayalam h-10 w-full rounded-md border bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${
-                fieldErrors.title ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-              }`}
+              className={`font-malayalam h-10 w-full rounded-md border bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${fieldErrors.title ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                }`}
             />
             {fieldErrors.title && (
               <p className="mt-1 text-[12px] text-[#C81E2B]">
@@ -684,9 +683,8 @@ export function EventForm({ eventId }: EventFormProps) {
                   ? "Enter an English slug (or leave blank for event-...)"
                   : "Auto-generated from title (e.g. kochi-summit-2026)"
               }
-              className={`h-10 w-full rounded-md border bg-white px-3 font-mono text-[13px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${
-                fieldErrors.slug ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-              }`}
+              className={`h-10 w-full rounded-md border bg-white px-3 font-mono text-[13px] text-[#111827] outline-none transition-colors focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] ${fieldErrors.slug ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                }`}
             />
             {hasBeenPublished ? (
               <p className="mt-1 text-[12px] text-[#6B7280]">
@@ -717,9 +715,9 @@ export function EventForm({ eventId }: EventFormProps) {
                 setCoverImage(
                   val
                     ? {
-                        ...val,
-                        alt: val.alt?.trim() ? val.alt : title.trim(),
-                      }
+                      ...val,
+                      alt: val.alt?.trim() ? val.alt : title.trim(),
+                    }
                     : null,
                 );
                 setMissingFields((prev) =>
@@ -766,9 +764,8 @@ export function EventForm({ eventId }: EventFormProps) {
                   );
                   setIsDirty(true);
                 }}
-                className={`h-10 w-full rounded-md border bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${
-                  fieldErrors.eventDate ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-                }`}
+                className={`h-10 w-full rounded-md border bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${fieldErrors.eventDate ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                  }`}
               />
               {fieldErrors.eventDate && (
                 <p className="mt-1 text-[12px] text-[#C81E2B]">
@@ -796,9 +793,8 @@ export function EventForm({ eventId }: EventFormProps) {
                   setEndDate(e.target.value);
                   setIsDirty(true);
                 }}
-                className={`h-10 w-full rounded-md border bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${
-                  fieldErrors.endDate ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-                }`}
+                className={`h-10 w-full rounded-md border bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${fieldErrors.endDate ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                  }`}
               />
               {fieldErrors.endDate && (
                 <p className="mt-1 text-[12px] text-[#C81E2B]">
@@ -843,9 +839,8 @@ export function EventForm({ eventId }: EventFormProps) {
                 setIsDirty(true);
               }}
               placeholder="Event details (plain text, line breaks preserved)..."
-              className={`font-malayalam w-full rounded-md border bg-white px-3 py-2 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${
-                fieldErrors.description ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-              }`}
+              className={`font-malayalam w-full rounded-md border bg-white px-3 py-2 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${fieldErrors.description ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                }`}
             />
             {fieldErrors.description && (
               <p className="mt-1 text-[12px] text-[#C81E2B]">
@@ -872,9 +867,8 @@ export function EventForm({ eventId }: EventFormProps) {
                   setIsDirty(true);
                 }}
                 placeholder="https://example.com/event-page"
-                className={`h-10 flex-1 rounded-md border bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${
-                  fieldErrors.linkUrl ? "border-[#C81E2B]" : "border-[#D1D5DB]"
-                }`}
+                className={`h-10 flex-1 rounded-md border bg-white px-3 text-[14px] text-[#111827] outline-none transition-colors focus:border-[#14306E] ${fieldErrors.linkUrl ? "border-[#C81E2B]" : "border-[#D1D5DB]"
+                  }`}
               />
               <Button
                 type="button"

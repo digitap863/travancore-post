@@ -11,6 +11,8 @@ export interface PublicArticleCard {
   title: string;
   summary: string;
   coverImage?: MediaImage | null;
+  youtubeUrl?: string | null;
+  youtubeVideoId?: string | null;
   category: {
     name: string;
     slug: string;
@@ -29,6 +31,8 @@ interface RawPublicArticle {
   title: string;
   summary: string;
   coverImage?: MediaImage | null;
+  youtubeUrl?: string | null;
+  youtubeVideoId?: string | null;
   category: {
     name: string;
     slug: string;
@@ -283,6 +287,8 @@ export interface PublicArticleDetail {
   summary: string;
   bodyHtml: string;
   coverImage?: MediaImage | null;
+  youtubeUrl?: string | null;
+  youtubeVideoId?: string | null;
   category: {
     name: string;
     slug: string;
@@ -309,6 +315,8 @@ export interface PublicArticleDetail {
 
 interface RawPublicArticleDetail extends RawPublicArticle {
   bodyHtml?: string;
+  youtubeUrl?: string;
+  youtubeVideoId?: string;
   tags?: { name: string; slug: string }[];
   author?: { name: string } | null;
   seo?: {
@@ -372,6 +380,8 @@ export async function fetchPublicArticleBySlug(
         summary: raw.summary,
         bodyHtml: raw.bodyHtml ?? "",
         coverImage: raw.coverImage ?? null,
+        youtubeUrl: raw.youtubeUrl ?? null,
+        youtubeVideoId: raw.youtubeVideoId ?? null,
         category: raw.category,
         subcategory: raw.subcategory ?? null,
         tags: Array.isArray(raw.tags) ? raw.tags : [],

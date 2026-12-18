@@ -3,7 +3,6 @@ import {
   listAdminArticlesQuerySchema,
   suggestArticleKeywordsQuerySchema,
   type CreateArticleBody,
-  type RejectArticleBody,
   type ScheduleArticleBody,
   type UpdateArticleBody,
 } from "../../schemas/article.schema.js";
@@ -181,54 +180,6 @@ export async function suggestArticleKeywordsHandler(
   }
 }
 
-export async function submitArticleHandler(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
-  try {
-    if (!req.user) {
-      throw new AppError("Authentication required", 401, "UNAUTHORIZED");
-    }
-
-    const article = await adminArticleService.submitArticle(
-      String(req.params.id),
-      req.user,
-    );
-    res.status(200).json({
-      success: true,
-      data: { article },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function rejectArticleHandler(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
-  try {
-    if (!req.user) {
-      throw new AppError("Authentication required", 401, "UNAUTHORIZED");
-    }
-
-    const { note } = req.body as RejectArticleBody;
-    const article = await adminArticleService.rejectArticle(
-      String(req.params.id),
-      note,
-      req.user,
-    );
-    res.status(200).json({
-      success: true,
-      data: { article },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
 export async function scheduleArticleHandler(
   req: Request,
   res: Response,
@@ -265,29 +216,6 @@ export async function publishArticleHandler(
     }
 
     const article = await adminArticleService.publishArticle(
-      String(req.params.id),
-      req.user,
-    );
-    res.status(200).json({
-      success: true,
-      data: { article },
-    });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function unscheduleArticleHandler(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): Promise<void> {
-  try {
-    if (!req.user) {
-      throw new AppError("Authentication required", 401, "UNAUTHORIZED");
-    }
-
-    const article = await adminArticleService.unscheduleArticle(
       String(req.params.id),
       req.user,
     );

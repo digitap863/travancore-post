@@ -19,7 +19,6 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
-import { formatKolkataDateTime } from "@/lib/dateFormat";
 import { dashboardService, getApiErrorMessage } from "@/services/adminApi";
 import { useAuthStore } from "@/stores/admin/authStore";
 import type { DashboardStatsResponse } from "@/types/api";
@@ -91,8 +90,6 @@ export function Dashboard() {
   };
 
   const articles = data?.articles ?? {
-    draft: 0,
-    review: 0,
     scheduled: 0,
     published: 0,
     archived: 0,
@@ -100,7 +97,6 @@ export function Dashboard() {
   };
   const views = data?.views ?? { total: 0, today: 0, last7Days: 0 };
   const topArticles = data?.topArticles ?? [];
-  const waitingReview = data?.waitingForReview ?? [];
   const system = data?.system ?? null;
 
   const kpiCards: KpiCard[] =
@@ -115,14 +111,14 @@ export function Dashboard() {
             accent: "border-t-[#14306E]",
           },
           {
-            label: "Waiting for Review",
-            value: articles.review,
-            subtitle: `${fmt(articles.draft)} drafts · ${fmt(articles.scheduled)} scheduled`,
+            label: "Scheduled Articles",
+            value: articles.scheduled,
+            subtitle: `${fmt(articles.total)} total · ${fmt(articles.archived)} archived`,
             href: "/admin/articles",
             icon: FiClock,
             accent:
-              articles.review > 0
-                ? "border-t-[#F59E0B]"
+              articles.scheduled > 0
+                ? "border-t-[#2563EB]"
                 : "border-t-[#6B7280]",
           },
           {
@@ -161,9 +157,9 @@ export function Dashboard() {
             accent: "border-t-[#16A34A]",
           },
           {
-            label: "Drafts & Review",
-            value: articles.draft + articles.review,
-            subtitle: `${fmt(articles.draft)} drafts · ${fmt(articles.review)} in review`,
+            label: "Scheduled Articles",
+            value: articles.scheduled,
+            subtitle: `${fmt(articles.archived)} archived`,
             href: "/admin/articles",
             icon: FiClock,
             accent: "border-t-[#F59E0B]",
@@ -310,68 +306,8 @@ export function Dashboard() {
             })}
       </div>
 
-      {/* Work Queues & Top Articles */}
-      <div
-        className={`grid grid-cols-1 gap-5 ${isAdmin ? "lg:grid-cols-2" : ""}`}
-      >
-        {/* Admin: Waiting for review */}
-        {isAdmin && (
-          <div className="rounded-lg border border-[#E5E7EB] bg-white shadow-xs">
-            <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <FiClock className="h-4 w-4 text-[#92400E]" />
-                <h3 className="text-[15px] font-semibold text-[#111827]">
-                  Waiting for Review
-                </h3>
-              </div>
-              <Link
-                href="/admin/articles"
-                className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#14306E] hover:underline"
-              >
-                View all <FiArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            {loading ? (
-              <div className="divide-y divide-[#E5E7EB] p-4">
-                {Array.from({ length: 3 }).map((_, idx) => (
-                  <div key={idx} className="py-3">
-                    <div className="h-4 w-64 animate-pulse rounded bg-[#E5E7EB]" />
-                  </div>
-                ))}
-              </div>
-            ) : waitingReview.length === 0 ? (
-              <div className="flex flex-col items-center justify-center px-5 py-10 text-center text-[13.5px] text-[#6B7280]">
-                <FiFileText className="mb-2 h-6 w-6 text-[#9CA3AF]" />
-                No articles waiting for review.
-              </div>
-            ) : (
-              <ul className="divide-y divide-[#E5E7EB]">
-                {waitingReview.map((article) => (
-                  <li key={article.id}>
-                    <Link
-                      href={`/admin/articles/${article.id}/edit`}
-                      className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#F9FAFB]"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="font-ml truncate text-[14px] font-medium text-[#111827]">
-                          {article.title}
-                        </p>
-                        <p className="mt-0.5 text-[12px] text-[#6B7280]">
-                          By {article.authorName} · {article.categoryName}
-                        </p>
-                      </div>
-                      <span className="whitespace-nowrap text-[12px] text-[#6B7280]">
-                        {formatKolkataDateTime(article.updatedAt)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-
+      {/* Top Articles */}
+      <div className="grid grid-cols-1 gap-5">
         {/* Top Articles by Views */}
         <div className="rounded-lg border border-[#E5E7EB] bg-white shadow-xs">
           <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5">

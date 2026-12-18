@@ -14,6 +14,7 @@ import {
   generateArticleSlug,
   sanitizeArticleHtml,
 } from "../../utils/article.js";
+import { parseYoutubeUrl } from "../../utils/youtube.js";
 import { revalidateArticle } from "../revalidate.service.js";
 
 export interface ListAdminArticlesQuery {
@@ -127,6 +128,45 @@ export async function createArticle(
 
   const slug = await ensureUniqueArticleSlug(baseSlug);
   const cleanHtml = sanitizeArticleHtml(input.bodyHtml);
+  const targetStatus = input.status ?? "published";
+
+  assertArticleComplete({
+    title: input.title,
+    summary: input.summary,
+    bodyHtml: cleanHtml,
+    category: categoryId,
+    coverImage: input.coverImage,
+  });
+
+  let scheduledDate: Date | undefined;
+  if (targetStatus === "scheduled") {
+    if (!input.scheduledAt) {
+      throw new AppError(
+        "scheduledAt is required when scheduling an article",
+        400,
+        "INVALID_SCHEDULE_TIME",
+      );
+    }
+    scheduledDate = new Date(input.scheduledAt);
+    const minScheduleTime = Date.now() + 2 * 60 * 1000;
+    if (
+      Number.isNaN(scheduledDate.getTime()) ||
+      scheduledDate.getTime() < minScheduleTime
+    ) {
+      throw new AppError(
+        "scheduledAt must be at least 2 minutes in the future",
+        400,
+        "INVALID_SCHEDULE_TIME",
+      );
+    }
+  }
+
+  const trimmedYoutubeUrl = input.youtubeUrl?.trim() || "";
+  const youtubeVideoId = trimmedYoutubeUrl
+    ? parseYoutubeUrl(trimmedYoutubeUrl)
+    : undefined;
+  const now = new Date();
+  const actorId = new mongoose.Types.ObjectId(currentUser.id);
 
   const created = await Article.create({
     slug,
@@ -135,16 +175,26 @@ export async function createArticle(
     body: input.body,
     bodyHtml: cleanHtml,
     ...(input.coverImage ? { coverImage: input.coverImage } : {}),
+    ...(trimmedYoutubeUrl
+      ? { youtubeUrl: trimmedYoutubeUrl, youtubeVideoId }
+      : {}),
     category: categoryId,
     ...(subcategoryId ? { subcategory: subcategoryId } : {}),
     tags: tagIds,
     keywords: input.keywords,
-    author: new mongoose.Types.ObjectId(currentUser.id),
-    status: "draft",
+    author: actorId,
+    status: targetStatus,
+    ...(targetStatus === "published"
+      ? { publishedAt: now }
+      : { scheduledAt: scheduledDate }),
     ...(input.seo ? { seo: input.seo } : {}),
   });
 
-  return populateArticleQuery(Article.findById(created._id));
+  const populated = await populateArticleQuery(Article.findById(created._id));
+  if (populated && populated.status === "published") {
+    void revalidateArticle(populated);
+  }
+  return populated;
 }
 
 export async function listArticles(
@@ -248,9 +298,9 @@ export async function updateArticle(
         "FORBIDDEN",
       );
     }
-    if (article.status !== "draft") {
+    if (article.status === "archived") {
       throw new AppError(
-        "Editors can only edit articles while status is draft",
+        "Archived articles cannot be edited by editors",
         403,
         "ARTICLE_LOCKED",
       );
@@ -314,6 +364,16 @@ export async function updateArticle(
   if (input.coverImage !== undefined) {
     article.coverImage = input.coverImage ?? undefined;
   }
+  if (input.youtubeUrl !== undefined) {
+    const trimmedYoutubeUrl = input.youtubeUrl?.trim() ?? "";
+    if (!trimmedYoutubeUrl) {
+      article.youtubeUrl = undefined;
+      article.youtubeVideoId = undefined;
+    } else {
+      article.youtubeVideoId = parseYoutubeUrl(trimmedYoutubeUrl);
+      article.youtubeUrl = trimmedYoutubeUrl;
+    }
+  }
   if (input.seo !== undefined) {
     article.seo = input.seo ?? undefined;
   }
@@ -327,6 +387,7 @@ export async function updateArticle(
     input.body !== undefined ||
     input.bodyHtml !== undefined ||
     input.coverImage !== undefined ||
+    input.youtubeUrl !== undefined ||
     input.category !== undefined ||
     input.subcategory !== undefined ||
     input.tags !== undefined ||
@@ -382,38 +443,41 @@ export async function deleteArticle(
 ): Promise<void> {
   assertValidObjectId(id);
 
-  const article = await Article.findById(id).select("author status");
+  const article = await Article.findById(id)
+    .select("author status slug category")
+    .populate("category", "slug");
   if (!article) {
     throw new AppError("Article not found", 404, "NOT_FOUND");
   }
 
-  if (currentUser.role === "editor") {
-    if (!article.author.equals(currentUser.id)) {
-      throw new AppError(
-        "You can only delete your own articles",
-        403,
-        "FORBIDDEN",
-      );
-    }
-    if (article.status !== "draft") {
-      throw new AppError(
-        "Editors can only delete draft articles",
-        403,
-        "ARTICLE_LOCKED",
-      );
-    }
-  } else if (article.status !== "draft" && article.status !== "archived") {
+  if (
+    currentUser.role === "editor" &&
+    !article.author.equals(currentUser.id)
+  ) {
     throw new AppError(
-      "Only draft or archived articles can be deleted. Archive or unschedule the article first.",
-      409,
-      "CANNOT_DELETE_ARTICLE",
+      "You can only delete your own articles",
+      403,
+      "FORBIDDEN",
     );
   }
 
   await Article.deleteOne({ _id: article._id });
+
+  if (article.status === "published") {
+    void revalidateArticle({
+      slug: article.slug,
+      category: article.category,
+    });
+  }
 }
 
-function assertArticleComplete(article: IArticle): void {
+function assertArticleComplete(article: {
+  title?: string | undefined;
+  summary?: string | undefined;
+  bodyHtml?: string | undefined;
+  category?: unknown;
+  coverImage?: { url?: string | undefined; alt?: string | undefined } | undefined;
+}): void {
   const missingFields: string[] = [];
 
   if (!article.title?.trim()) {
@@ -450,118 +514,6 @@ function assertArticleComplete(article: IArticle): void {
   }
 }
 
-export async function submitArticle(
-  id: string,
-  currentUser: AuthenticatedUser,
-) {
-  assertValidObjectId(id);
-
-  const article = await Article.findById(id);
-  if (!article) {
-    throw new AppError("Article not found", 404, "NOT_FOUND");
-  }
-
-  if (
-    currentUser.role === "editor" &&
-    !article.author.equals(currentUser.id)
-  ) {
-    throw new AppError(
-      "You can only submit your own articles",
-      403,
-      "FORBIDDEN",
-    );
-  }
-
-  if (article.status !== "draft") {
-    throw new AppError(
-      `Cannot submit an article with status "${article.status}". Only draft articles can be submitted.`,
-      409,
-      "INVALID_TRANSITION",
-    );
-  }
-
-  assertArticleComplete(article);
-
-  const updated = await populateArticleQuery(
-    Article.findOneAndUpdate(
-      { _id: article._id, status: "draft" },
-      {
-        $set: { status: "review" },
-        $unset: { reviewNote: "" },
-        $push: {
-          statusHistory: {
-            from: "draft",
-            to: "review",
-            by: new mongoose.Types.ObjectId(currentUser.id),
-            at: new Date(),
-          },
-        },
-      },
-      { new: true },
-    ),
-  );
-
-  if (!updated) {
-    throw new AppError(
-      "Article status changed concurrently. Please refresh and try again.",
-      409,
-      "INVALID_TRANSITION",
-    );
-  }
-
-  return updated;
-}
-
-export async function rejectArticle(
-  id: string,
-  note: string,
-  currentUser: AuthenticatedUser,
-) {
-  assertValidObjectId(id);
-
-  const article = await Article.findById(id);
-  if (!article) {
-    throw new AppError("Article not found", 404, "NOT_FOUND");
-  }
-
-  if (article.status !== "review") {
-    throw new AppError(
-      `Cannot reject an article with status "${article.status}". Only articles in review can be rejected.`,
-      409,
-      "INVALID_TRANSITION",
-    );
-  }
-
-  const updated = await populateArticleQuery(
-    Article.findOneAndUpdate(
-      { _id: article._id, status: "review" },
-      {
-        $set: { status: "draft", reviewNote: note },
-        $push: {
-          statusHistory: {
-            from: "review",
-            to: "draft",
-            by: new mongoose.Types.ObjectId(currentUser.id),
-            at: new Date(),
-            note,
-          },
-        },
-      },
-      { new: true },
-    ),
-  );
-
-  if (!updated) {
-    throw new AppError(
-      "Article status changed concurrently. Please refresh and try again.",
-      409,
-      "INVALID_TRANSITION",
-    );
-  }
-
-  return updated;
-}
-
 export async function scheduleArticle(
   id: string,
   scheduledAtIso: string,
@@ -587,9 +539,9 @@ export async function scheduleArticle(
     throw new AppError("Article not found", 404, "NOT_FOUND");
   }
 
-  if (article.status !== "review" && article.status !== "draft") {
+  if (article.status !== "scheduled" && article.status !== "published") {
     throw new AppError(
-      `Cannot schedule an article with status "${article.status}". Only draft or review articles can be scheduled.`,
+      `Cannot schedule an article with status "${article.status}". Only scheduled or published articles can be scheduled.`,
       409,
       "INVALID_TRANSITION",
     );
@@ -603,6 +555,7 @@ export async function scheduleArticle(
       { _id: article._id, status: expectedStatus },
       {
         $set: { status: "scheduled", scheduledAt: scheduledDate },
+        $unset: { publishedAt: "" },
         $push: {
           statusHistory: {
             from: expectedStatus,
@@ -624,6 +577,10 @@ export async function scheduleArticle(
     );
   }
 
+  if (expectedStatus === "published") {
+    void revalidateArticle(updated);
+  }
+
   return updated;
 }
 
@@ -638,9 +595,20 @@ export async function publishArticle(
     throw new AppError("Article not found", 404, "NOT_FOUND");
   }
 
-  if (article.status !== "review" && article.status !== "draft") {
+  if (
+    currentUser.role === "editor" &&
+    !article.author.equals(currentUser.id)
+  ) {
     throw new AppError(
-      `Cannot publish an article with status "${article.status}". Only draft or review articles can be published.`,
+      "You can only publish your own articles",
+      403,
+      "FORBIDDEN",
+    );
+  }
+
+  if (article.status !== "scheduled") {
+    throw new AppError(
+      `Cannot publish an article with status "${article.status}". Only scheduled articles can be published.`,
       409,
       "INVALID_TRANSITION",
     );
@@ -649,10 +617,9 @@ export async function publishArticle(
   assertArticleComplete(article);
 
   const now = new Date();
-  const expectedStatus = article.status;
   const updated = await populateArticleQuery(
     Article.findOneAndUpdate(
-      { _id: article._id, status: expectedStatus },
+      { _id: article._id, status: "scheduled" },
       {
         $set: {
           status: "published",
@@ -661,7 +628,7 @@ export async function publishArticle(
         $unset: { scheduledAt: "", archivedAt: "" },
         $push: {
           statusHistory: {
-            from: expectedStatus,
+            from: "scheduled",
             to: "published",
             by: new mongoose.Types.ObjectId(currentUser.id),
             at: now,
@@ -681,55 +648,6 @@ export async function publishArticle(
   }
 
   void revalidateArticle(updated);
-  return updated;
-}
-
-export async function unscheduleArticle(
-  id: string,
-  currentUser: AuthenticatedUser,
-) {
-  assertValidObjectId(id);
-
-  const article = await Article.findById(id);
-  if (!article) {
-    throw new AppError("Article not found", 404, "NOT_FOUND");
-  }
-
-  if (article.status !== "scheduled") {
-    throw new AppError(
-      `Cannot unschedule an article with status "${article.status}". Only scheduled articles can be unscheduled.`,
-      409,
-      "INVALID_TRANSITION",
-    );
-  }
-
-  const updated = await populateArticleQuery(
-    Article.findOneAndUpdate(
-      { _id: article._id, status: "scheduled" },
-      {
-        $set: { status: "draft" },
-        $unset: { scheduledAt: "" },
-        $push: {
-          statusHistory: {
-            from: "scheduled",
-            to: "draft",
-            by: new mongoose.Types.ObjectId(currentUser.id),
-            at: new Date(),
-          },
-        },
-      },
-      { new: true },
-    ),
-  );
-
-  if (!updated) {
-    throw new AppError(
-      "Article status changed concurrently. Please refresh and try again.",
-      409,
-      "INVALID_TRANSITION",
-    );
-  }
-
   return updated;
 }
 
@@ -802,18 +720,22 @@ export async function restoreArticle(
     );
   }
 
+  const now = new Date();
   const updated = await populateArticleQuery(
     Article.findOneAndUpdate(
       { _id: article._id, status: "archived" },
       {
-        $set: { status: "draft" },
+        $set: {
+          status: "published",
+          publishedAt: article.publishedAt ?? now,
+        },
         $unset: { archivedAt: "" },
         $push: {
           statusHistory: {
             from: "archived",
-            to: "draft",
+            to: "published",
             by: new mongoose.Types.ObjectId(currentUser.id),
-            at: new Date(),
+            at: now,
           },
         },
       },
@@ -829,6 +751,7 @@ export async function restoreArticle(
     );
   }
 
+  void revalidateArticle(updated);
   return updated;
 }
 
@@ -847,8 +770,6 @@ export async function getArticleStats(currentUser: AuthenticatedUser) {
   ]);
 
   const counts = {
-    draft: 0,
-    review: 0,
     scheduled: 0,
     published: 0,
     archived: 0,
@@ -856,7 +777,9 @@ export async function getArticleStats(currentUser: AuthenticatedUser) {
   };
 
   for (const row of rows) {
-    counts[row._id] = row.count;
+    if (row._id in counts) {
+      counts[row._id] = row.count;
+    }
     counts.total += row.count;
   }
 
