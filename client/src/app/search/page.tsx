@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SearchResults } from "@/components/client/search/SearchResults";
+
+export const metadata: Metadata = {
+  title: "Search – Travancore Post",
+};
 
 export default function SearchPage() {
   return (

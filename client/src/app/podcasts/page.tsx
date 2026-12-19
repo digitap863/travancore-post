@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PodcastsListClient } from "@/components/client/podcasts/PodcastsListClient";
+
+export const metadata: Metadata = {
+  title: "Podcasts – Travancore Post",
+};
 
 export default function PodcastsPage() {
   return (
