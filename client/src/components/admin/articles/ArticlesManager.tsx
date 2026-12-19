@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   FiAlertCircle,
   FiEdit2,
+  FiEye,
   FiFileText,
   FiPlus,
   FiRefreshCw,
@@ -206,6 +207,16 @@ export function ArticlesManager() {
       ),
     },
     {
+      key: "views",
+      header: "Views",
+      render: (row) => (
+        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12.5px] font-semibold text-[#14306E]">
+          <FiEye className="h-3.5 w-3.5" />
+          {(row.viewCount ?? 0).toLocaleString("en-IN")}
+        </span>
+      ),
+    },
+    {
       key: "updatedAt",
       header: "Updated",
       render: (row) => (
@@ -259,7 +270,7 @@ export function ArticlesManager() {
           <p className="mt-0.5 text-[13.5px] text-[#6B7280]">
             {isAdmin
               ? "Manage all newsroom articles."
-              : "Create and manage your own draft articles."}
+              : "Create and manage your own articles."}
           </p>
         </div>
         <Link href="/admin/articles/new">
@@ -270,7 +281,6 @@ export function ArticlesManager() {
       <ArticleStatusTabs
         stats={stats}
         statusFilter={statusFilter}
-        isAdmin={isAdmin}
         onSelectStatus={(nextStatus) => {
           setStatusFilter(nextStatus);
           setPage(1);
@@ -385,7 +395,9 @@ export function ArticlesManager() {
         title="Delete article"
         message={
           deletingArticle
-            ? `Are you sure you want to delete "${deletingArticle.title}"? This action cannot be undone.`
+            ? deletingArticle.status === "published"
+              ? `"${deletingArticle.title}" is currently published. Deleting it will permanently remove it from the site and cannot be undone.`
+              : `Are you sure you want to delete "${deletingArticle.title}"? This action cannot be undone.`
             : ""
         }
         confirmLabel="Delete"

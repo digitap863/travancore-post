@@ -9,8 +9,6 @@ import type {
 
 const STATUS_OPTIONS: { value: "" | ArticleStatus; label: string }[] = [
   { value: "", label: "All statuses" },
-  { value: "draft", label: "Draft" },
-  { value: "review", label: "Review" },
   { value: "scheduled", label: "Scheduled" },
   { value: "published", label: "Published" },
   { value: "archived", label: "Archived" },

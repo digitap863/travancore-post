@@ -14,7 +14,6 @@ interface AdPreviewProps {
   selectedSlots: AdSlot[];
   creative: MediaImage | null;
   mobileCreative: MediaImage | null;
-  targetLayouts: string[];
   targetCategories: string[];
   allCategories: Category[];
   startDateInput: string;
@@ -25,7 +24,6 @@ export function AdPreview({
   selectedSlots,
   creative,
   mobileCreative,
-  targetLayouts,
   targetCategories,
   allCategories,
   startDateInput,
@@ -145,14 +143,6 @@ export function AdPreview({
               : selectedSlots
                   .map((s) => `${s.layout}: ${s.name}`)
                   .join(", ")}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-medium text-[#6B7280]">Layouts</dt>
-          <dd className="mt-0.5 text-[#111827]">
-            {targetLayouts.length === 0
-              ? "Every layout the slot is on"
-              : targetLayouts.join(", ")}
           </dd>
         </div>
         <div>

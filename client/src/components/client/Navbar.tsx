@@ -68,12 +68,6 @@ const ANIM_MS = 260;
 /* ------------------------------------------------------------------ */
 /* Data (edit these)                                                   */
 /* ------------------------------------------------------------------ */
-const AD_BANNER = {
-  src: "/images/temp/ramad.png",
-  alt: "Advertisement",
-  href: "/advertise",
-};
-
 // Categories are managed via usePublicCategoryStore (Zustand)
 
 const MORE_ITEMS = [
@@ -263,6 +257,25 @@ function TopBar({ now }: { now: Date | null }) {
 /* 2. Masthead: logo + company banner + ad + date                      */
 /* ------------------------------------------------------------------ */
 function Masthead({ now }: { now: Date | null }) {
+  const adAnchorRef = useRef<HTMLDivElement | null>(null);
+  const [isPinned, setIsPinned] = useState(false);
+
+  useEffect(() => {
+    const el = adAnchorRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        setIsPinned(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { threshold: 0 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div translate="no" className="notranslate bg-[#F5F6F8] dark:bg-[#0F172A]">
       <div className={`mx-auto ${MAX_W} px-4 pt-3 sm:pt-6`}>
@@ -289,15 +302,25 @@ function Masthead({ now }: { now: Date | null }) {
               className="h-full min-w-0 rounded-lg lg:w-[568px]"
             />
 
-            {/* Right header advertisement */}
-            <AdSlot
-              slotKey={AD_SLOTS.SITE_02}
-              fallbackWidth={305}
-              fallbackHeight={180}
-              fallbackMobileHidden={false}
-              eager
-              className="h-full shrink-0 rounded-lg"
-            />
+            {/* Right header advertisement (persists at top-right while scrolling on desktop) */}
+            <div ref={adAnchorRef} className="h-full shrink-0 lg:w-[305px]">
+              <div
+                className={
+                  isPinned
+                    ? "h-full lg:fixed lg:right-4 lg:top-[92px] lg:z-30 lg:h-[180px] lg:w-[305px] lg:rounded-lg lg:bg-white lg:shadow-xl lg:ring-1 lg:ring-black/10 dark:lg:bg-[#0F172A] dark:lg:ring-white/10"
+                    : "h-full"
+                }
+              >
+                <AdSlot
+                  slotKey={AD_SLOTS.SITE_02}
+                  fallbackWidth={305}
+                  fallbackHeight={180}
+                  fallbackMobileHidden={false}
+                  eager
+                  className="h-full w-full rounded-lg"
+                />
+              </div>
+            </div>
           </div>
         </div>
 

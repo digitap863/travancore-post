@@ -1,17 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { FiArrowLeft, FiRotateCcw, FiSave, FiSend } from "react-icons/fi";
+import { FiArrowLeft, FiCalendar, FiRotateCcw, FiSave, FiSend } from "react-icons/fi";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { ArticleStatus } from "@/types/api";
 
 export type ArticleWorkflowDialogType =
-  | "submit"
-  | "reject"
   | "schedule"
   | "publish"
-  | "unschedule"
   | "archive"
   | "restore";
 
@@ -23,7 +20,7 @@ interface ArticleActionBarProps {
   lastSavedAt: string | null;
   saving: boolean;
   workflowBusy: boolean;
-  onSaveDraft: () => void;
+  onSave: () => void;
   onOpenDialog: (dialog: ArticleWorkflowDialogType) => void;
 }
 
@@ -35,7 +32,7 @@ export function ArticleActionBar({
   lastSavedAt,
   saving,
   workflowBusy,
-  onSaveDraft,
+  onSave,
   onOpenDialog,
 }: ArticleActionBarProps) {
   return (
@@ -52,7 +49,7 @@ export function ArticleActionBar({
         <h2 className="text-[17px] font-semibold text-[#111827]">
           {isEditMode ? "Edit article" : "New article"}
         </h2>
-        <StatusBadge status={status} />
+        {isEditMode && <StatusBadge status={status} />}
         {lastSavedAt && (
           <span className="text-[12px] text-[#6B7280]">
             Saved at {lastSavedAt}
@@ -62,107 +59,52 @@ export function ArticleActionBar({
 
       <div className="flex flex-wrap items-center gap-2.5">
         {!isEditMode && (
-          <Button
-            leftIcon={<FiSave className="h-4 w-4" />}
-            isLoading={saving}
-            disabled={isReadOnly || workflowBusy}
-            onClick={onSaveDraft}
-          >
-            Save draft
-          </Button>
-        )}
-
-        {isEditMode && !isAdmin && status === "draft" && (
           <>
-            <Button
-              variant="secondary"
-              leftIcon={<FiSave className="h-4 w-4" />}
-              isLoading={saving}
-              disabled={workflowBusy}
-              onClick={onSaveDraft}
-            >
-              Save draft
-            </Button>
+            {isAdmin && (
+              <Button
+                variant="secondary"
+                leftIcon={<FiCalendar className="h-4 w-4" />}
+                disabled={isReadOnly || saving || workflowBusy}
+                onClick={() => onOpenDialog("schedule")}
+              >
+                Schedule
+              </Button>
+            )}
             <Button
               leftIcon={<FiSend className="h-4 w-4" />}
-              disabled={saving || workflowBusy}
-              onClick={() => onOpenDialog("submit")}
-            >
-              Submit for review
-            </Button>
-          </>
-        )}
-
-        {isEditMode && isAdmin && status === "draft" && (
-          <>
-            <Button
-              variant="secondary"
-              leftIcon={<FiSave className="h-4 w-4" />}
               isLoading={saving}
-              disabled={workflowBusy}
-              onClick={onSaveDraft}
-            >
-              Save draft
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={saving || workflowBusy}
-              onClick={() => onOpenDialog("submit")}
-            >
-              Submit for review
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={saving || workflowBusy}
-              onClick={() => onOpenDialog("schedule")}
-            >
-              Schedule
-            </Button>
-            <Button
-              disabled={saving || workflowBusy}
-              onClick={() => onOpenDialog("publish")}
+              disabled={isReadOnly || workflowBusy}
+              onClick={onSave}
             >
               Publish
             </Button>
           </>
         )}
 
-        {isEditMode && isAdmin && status === "review" && (
-          <>
-            <Button
-              variant="danger"
-              disabled={workflowBusy}
-              onClick={() => onOpenDialog("reject")}
-            >
-              Send back
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={workflowBusy}
-              onClick={() => onOpenDialog("schedule")}
-            >
-              Schedule
-            </Button>
-            <Button
-              disabled={workflowBusy}
-              onClick={() => onOpenDialog("publish")}
-            >
-              Approve and publish
-            </Button>
-          </>
-        )}
-
-        {isEditMode && isAdmin && status === "scheduled" && (
+        {isEditMode && status === "scheduled" && (
           <>
             <Button
               variant="secondary"
+              leftIcon={<FiSave className="h-4 w-4" />}
+              isLoading={saving}
               disabled={workflowBusy}
-              onClick={() => onOpenDialog("unschedule")}
+              onClick={onSave}
             >
-              Unschedule
+              Save changes
             </Button>
+            {isAdmin && (
+              <Button
+                variant="secondary"
+                leftIcon={<FiCalendar className="h-4 w-4" />}
+                disabled={saving || workflowBusy}
+                onClick={() => onOpenDialog("schedule")}
+              >
+                Reschedule
+              </Button>
+            )}
             <Button
-              disabled={workflowBusy}
+              leftIcon={<FiSend className="h-4 w-4" />}
+              disabled={saving || workflowBusy}
               onClick={() => onOpenDialog("publish")}
             >
               Publish now
@@ -170,24 +112,26 @@ export function ArticleActionBar({
           </>
         )}
 
-        {isEditMode && isAdmin && status === "published" && (
+        {isEditMode && status === "published" && (
           <>
             <Button
               variant="secondary"
               leftIcon={<FiSave className="h-4 w-4" />}
               isLoading={saving}
               disabled={workflowBusy}
-              onClick={onSaveDraft}
+              onClick={onSave}
             >
               Save changes
             </Button>
-            <Button
-              variant="danger"
-              disabled={saving || workflowBusy}
-              onClick={() => onOpenDialog("archive")}
-            >
-              Archive
-            </Button>
+            {isAdmin && (
+              <Button
+                variant="danger"
+                disabled={saving || workflowBusy}
+                onClick={() => onOpenDialog("archive")}
+              >
+                Archive
+              </Button>
+            )}
           </>
         )}
 
@@ -197,7 +141,7 @@ export function ArticleActionBar({
             disabled={workflowBusy}
             onClick={() => onOpenDialog("restore")}
           >
-            Restore to draft
+            Restore &amp; publish
           </Button>
         )}
       </div>

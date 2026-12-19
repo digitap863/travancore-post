@@ -3,8 +3,6 @@ import { env } from "../config/env.js";
 import { cleanKeyword, normalizeKeywords } from "../utils/keywords.js";
 
 export type ArticleStatus =
-  | "draft"
-  | "review"
   | "scheduled"
   | "published"
   | "archived";
@@ -37,6 +35,8 @@ export interface IArticle extends Document {
   body: Record<string, unknown>;
   bodyHtml: string;
   coverImage?: ICoverImage | undefined;
+  youtubeUrl?: string | undefined;
+  youtubeVideoId?: string | undefined;
   category: Types.ObjectId;
   subcategory?: Types.ObjectId | undefined;
   tags: Types.ObjectId[];
@@ -44,7 +44,6 @@ export interface IArticle extends Document {
   keywordsNormalized: string[];
   author: Types.ObjectId;
   status: ArticleStatus;
-  reviewNote?: string | undefined;
   scheduledAt?: Date | undefined;
   publishedAt?: Date | undefined;
   archivedAt?: Date | undefined;
@@ -77,12 +76,12 @@ const statusHistorySchema = new Schema<IStatusHistoryEntry>(
   {
     from: {
       type: String,
-      enum: ["draft", "review", "scheduled", "published", "archived"],
+      enum: ["scheduled", "published", "archived"],
       required: true,
     },
     to: {
       type: String,
-      enum: ["draft", "review", "scheduled", "published", "archived"],
+      enum: ["scheduled", "published", "archived"],
       required: true,
     },
     by: {
@@ -119,20 +118,31 @@ const articleSchema = new Schema<IArticle>(
     },
     summary: {
       type: String,
-      required: true,
+      required: false,
+      default: "",
       trim: true,
       maxlength: 300,
     },
     body: {
       type: Schema.Types.Mixed,
-      required: true,
+      required: false,
+      default: { type: "doc", content: [{ type: "paragraph" }] },
     },
     bodyHtml: {
       type: String,
-      required: true,
+      required: false,
+      default: "",
     },
     coverImage: {
       type: coverImageSchema,
+    },
+    youtubeUrl: {
+      type: String,
+      trim: true,
+    },
+    youtubeVideoId: {
+      type: String,
+      trim: true,
     },
     category: {
       type: Schema.Types.ObjectId,
@@ -182,13 +192,9 @@ const articleSchema = new Schema<IArticle>(
     },
     status: {
       type: String,
-      enum: ["draft", "review", "scheduled", "published", "archived"],
-      default: "draft",
+      enum: ["scheduled", "published", "archived"],
+      default: "published",
       required: true,
-    },
-    reviewNote: {
-      type: String,
-      trim: true,
     },
     scheduledAt: {
       type: Date,

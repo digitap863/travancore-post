@@ -20,16 +20,19 @@ export interface ListArticlesParams {
 
 export interface CreateArticlePayload {
   title: string;
-  summary: string;
+  summary?: string;
   slug?: string;
-  body: Record<string, unknown>;
-  bodyHtml: string;
+  body?: Record<string, unknown>;
+  bodyHtml?: string;
   coverImage?: MediaImage;
+  youtubeUrl?: string;
   category: string;
   subcategory?: string | null;
   tags: string[];
   keywords?: string[];
   seo?: ArticleSeo;
+  status?: "published" | "scheduled";
+  scheduledAt?: string;
 }
 
 export interface UpdateArticlePayload {
@@ -39,6 +42,7 @@ export interface UpdateArticlePayload {
   body?: Record<string, unknown>;
   bodyHtml?: string;
   coverImage?: MediaImage | null;
+  youtubeUrl?: string | null;
   category?: string;
   subcategory?: string | null;
   tags?: string[];
@@ -122,27 +126,6 @@ export const articleService = {
     return data.data.suggestions;
   },
 
-  async submit(id: string): Promise<Article> {
-    const { data } = await api.post<ApiResponse<{ article: Article }>>(
-      `/admin/articles/${id}/submit`,
-    );
-    if (!data.success || !data.data?.article) {
-      throw new Error(data.error?.message || "Failed to submit article");
-    }
-    return data.data.article;
-  },
-
-  async reject(id: string, note: string): Promise<Article> {
-    const { data } = await api.post<ApiResponse<{ article: Article }>>(
-      `/admin/articles/${id}/reject`,
-      { note },
-    );
-    if (!data.success || !data.data?.article) {
-      throw new Error(data.error?.message || "Failed to send article back");
-    }
-    return data.data.article;
-  },
-
   async schedule(id: string, scheduledAt: string): Promise<Article> {
     const { data } = await api.post<ApiResponse<{ article: Article }>>(
       `/admin/articles/${id}/schedule`,
@@ -160,16 +143,6 @@ export const articleService = {
     );
     if (!data.success || !data.data?.article) {
       throw new Error(data.error?.message || "Failed to publish article");
-    }
-    return data.data.article;
-  },
-
-  async unschedule(id: string): Promise<Article> {
-    const { data } = await api.post<ApiResponse<{ article: Article }>>(
-      `/admin/articles/${id}/unschedule`,
-    );
-    if (!data.success || !data.data?.article) {
-      throw new Error(data.error?.message || "Failed to unschedule article");
     }
     return data.data.article;
   },

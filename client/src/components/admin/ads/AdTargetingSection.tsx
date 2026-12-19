@@ -1,22 +1,16 @@
 "use client";
 
-import type { AdLayoutSummary, Category } from "@/types/api";
+import type { Category } from "@/types/api";
 
 interface AdTargetingSectionProps {
-  allLayouts: AdLayoutSummary[];
   allCategories: Category[];
-  targetLayouts: string[];
   targetCategories: string[];
-  onToggleLayout: (layout: string) => void;
   onToggleCategory: (categoryId: string) => void;
 }
 
 export function AdTargetingSection({
-  allLayouts,
   allCategories,
-  targetLayouts,
   targetCategories,
-  onToggleLayout,
   onToggleCategory,
 }: AdTargetingSectionProps) {
   return (
@@ -28,34 +22,6 @@ export function AdTargetingSection({
         <p className="mt-0.5 text-[12.5px] text-[#6B7280]">
           Leave empty for no restriction.
         </p>
-      </div>
-
-      {/* Layouts */}
-      <div>
-        <p className="mb-2 text-[13px] font-medium text-[#374151]">Layouts</p>
-        <div className="flex flex-wrap gap-2">
-          {allLayouts.map((l) => {
-            const checked = targetLayouts.includes(l.layout);
-            return (
-              <label
-                key={l.layout}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-[12.5px] font-medium ${
-                  checked
-                    ? "border-[#14306E] bg-[#14306E]/10 text-[#14306E]"
-                    : "border-[#D1D5DB] bg-white text-[#374151]"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => onToggleLayout(l.layout)}
-                  className="h-3.5 w-3.5 accent-[#14306E]"
-                />
-                {l.layout}
-              </label>
-            );
-          })}
-        </div>
       </div>
 
       {/* Categories */}

@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { formatKolkataDate } from "@/lib/dateFormat";
+import { extractYoutubeVideoId } from "@/lib/youtube";
 import {
   fetchPublicArticleBySlug,
   fetchPublicArticlesPage,
@@ -37,6 +38,8 @@ export interface ArticleDetailPageData {
     bodyHtml: string;
     heroImage: string;
     heroImageAlt: string;
+    youtubeUrl: string | null;
+    youtubeVideoId: string | null;
     category: { name: string; slug: string };
     subcategory: { name: string; slug: string } | null;
     tags: { name: string; slug: string }[];
@@ -138,6 +141,10 @@ export async function loadArticleDetailData(
         ? buildCloudinaryUrl(rawCoverUrl, { width: 1200 })
         : "",
       heroImageAlt: article.coverImage?.alt || article.title,
+      youtubeUrl: article.youtubeUrl ?? null,
+      youtubeVideoId:
+        article.youtubeVideoId ??
+        (article.youtubeUrl ? extractYoutubeVideoId(article.youtubeUrl) : null),
       category: article.category,
       subcategory: article.subcategory ?? null,
       tags: article.tags,

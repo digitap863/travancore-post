@@ -11,11 +11,9 @@ import {
 } from "react-icons/fi";
 import { SlotRenameModal } from "@/components/admin/ads/SlotRenameModal";
 import { Button } from "@/components/ui/Button";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormatBadge } from "@/components/ui/FormatBadge";
 import { Table, type TableColumn } from "@/components/ui/Table";
 import { useToastStore } from "@/components/ui/Toast";
-import { Toggle } from "@/components/ui/Toggle";
 import { getApiErrorMessage } from "@/services/adminApi";
 import { useAdStore } from "@/stores/admin/adStore";
 import type { AdSlot } from "@/types/api";
@@ -35,11 +33,6 @@ export function SlotsManager() {
 
   const [editingSlot, setEditingSlot] = useState<AdSlot | null>(null);
   const [editName, setEditName] = useState("");
-
-  const [deactivatingSlot, setDeactivatingSlot] = useState<{
-    slot: AdSlot;
-    liveCount: number;
-  } | null>(null);
 
   const loadData = () => {
     void fetchSlots();
@@ -94,43 +87,6 @@ export function SlotsManager() {
     }
     return map;
   }, [slots]);
-
-  const handleToggleActive = async (slot: AdSlot) => {
-    if (busy) return;
-    const liveCount = liveCountByKey.get(slot.key) ?? 0;
-
-    if (slot.isActive && liveCount > 0) {
-      setDeactivatingSlot({ slot, liveCount });
-      return;
-    }
-
-    setBusy(true);
-    try {
-      await updateSlot(slot.id, { isActive: !slot.isActive });
-      showToast(
-        `Slot "${slot.name}" ${slot.isActive ? "deactivated" : "activated"}.`,
-        "success",
-      );
-    } catch (err) {
-      showToast(getApiErrorMessage(err, "Failed to update slot."), "error");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const confirmDeactivate = async () => {
-    if (!deactivatingSlot || busy) return;
-    setBusy(true);
-    try {
-      await updateSlot(deactivatingSlot.slot.id, { isActive: false });
-      showToast(`Slot "${deactivatingSlot.slot.name}" deactivated.`, "success");
-      setDeactivatingSlot(null);
-    } catch (err) {
-      showToast(getApiErrorMessage(err, "Failed to deactivate slot."), "error");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const handleMove = async (slot: AdSlot, direction: "up" | "down") => {
     if (busy) return;
@@ -264,17 +220,6 @@ export function SlotsManager() {
       },
     },
     {
-      key: "active",
-      header: "Active",
-      render: (row) => (
-        <Toggle
-          checked={row.isActive}
-          disabled={busy}
-          onChange={() => void handleToggleActive(row)}
-        />
-      ),
-    },
-    {
       key: "actions",
       header: "Actions",
       className: "text-right",
@@ -300,7 +245,7 @@ export function SlotsManager() {
         <div>
           <h2 className="text-[20px] font-semibold text-[#111827]">Ad Slots</h2>
           <p className="mt-0.5 text-[13.5px] text-[#6B7280]">
-            Manage slot labels, order, and active state.
+            Manage slot labels and display order.
           </p>
         </div>
 
@@ -323,8 +268,7 @@ export function SlotsManager() {
         <FiInfo className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
           Slots (keys, layouts, and formats) are defined by developers via the
-          seed script. Admins can rename slots, reorder them within a layout, or
-          toggle them on/off.
+          seed script. Admins can rename slots or reorder them within a layout.
         </span>
       </div>
 
@@ -366,21 +310,6 @@ export function SlotsManager() {
         onNameChange={setEditName}
         onClose={() => setEditingSlot(null)}
         onSubmit={handleSaveName}
-      />
-
-      {/* Deactivate warning */}
-      <ConfirmDialog
-        isOpen={Boolean(deactivatingSlot)}
-        onClose={() => setDeactivatingSlot(null)}
-        onConfirm={() => void confirmDeactivate()}
-        title="Deactivate active slot"
-        message={
-          deactivatingSlot
-            ? `${deactivatingSlot.liveCount} live ad${deactivatingSlot.liveCount === 1 ? "" : "s"} use this slot ("${deactivatingSlot.slot.name}"). Deactivating it will stop serving ads in this placement.`
-            : ""
-        }
-        confirmLabel="Deactivate"
-        isLoading={busy}
       />
     </div>
   );

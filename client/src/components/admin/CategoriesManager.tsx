@@ -37,6 +37,12 @@ export function CategoriesManager() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<CategoryStatusFilter>("all");
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [draggedCategoryIndex, setDraggedCategoryIndex] = useState<
+    number | null
+  >(null);
+  const [dragOverCategoryIndex, setDragOverCategoryIndex] = useState<
+    number | null
+  >(null);
 
   const [catModalOpen, setCatModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -103,15 +109,25 @@ export function CategoriesManager() {
     }
   };
 
-  const handleMoveCategory = async (index: number, direction: "up" | "down") => {
-    if (reordering) return;
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= categories.length) return;
+  const canDragCategories =
+    !search.trim() && statusFilter === "all" && !reordering;
+
+  const handleReorderCategory = async (fromIndex: number, toIndex: number) => {
+    if (
+      reordering ||
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= categories.length ||
+      toIndex >= categories.length
+    ) {
+      return;
+    }
 
     const reordered = [...categories];
-    const [moved] = reordered.splice(index, 1);
+    const [moved] = reordered.splice(fromIndex, 1);
     if (!moved) return;
-    reordered.splice(targetIndex, 0, moved);
+    reordered.splice(toIndex, 0, moved);
 
     try {
       await reorderCategories(
@@ -126,20 +142,32 @@ export function CategoriesManager() {
     }
   };
 
-  const handleMoveSubcategory = async (
+  const handleMoveCategory = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    await handleReorderCategory(index, targetIndex);
+  };
+
+  const handleReorderSubcategory = async (
     categoryId: string,
     subs: Subcategory[],
-    index: number,
-    direction: "up" | "down",
+    fromIndex: number,
+    toIndex: number,
   ) => {
-    if (reordering) return;
-    const targetIndex = direction === "up" ? index - 1 : index + 1;
-    if (targetIndex < 0 || targetIndex >= subs.length) return;
+    if (
+      reordering ||
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= subs.length ||
+      toIndex >= subs.length
+    ) {
+      return;
+    }
 
     const reordered = [...subs];
-    const [moved] = reordered.splice(index, 1);
+    const [moved] = reordered.splice(fromIndex, 1);
     if (!moved) return;
-    reordered.splice(targetIndex, 0, moved);
+    reordered.splice(toIndex, 0, moved);
 
     try {
       await reorderSubcategories(
@@ -153,6 +181,16 @@ export function CategoriesManager() {
         "error",
       );
     }
+  };
+
+  const handleMoveSubcategory = async (
+    categoryId: string,
+    subs: Subcategory[],
+    index: number,
+    direction: "up" | "down",
+  ) => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    await handleReorderSubcategory(categoryId, subs, index, targetIndex);
   };
 
   const handleDeleteCategoryConfirm = async () => {
@@ -310,28 +348,78 @@ export function CategoriesManager() {
                     </td>
                   </tr>
                 ) : (
-                  filteredCategories.map((cat) => (
-                    <CategoryRow
-                      key={cat.id}
-                      category={cat}
-                      index={categoryIndexById.get(cat.id) ?? 0}
-                      totalCount={categories.length}
-                      subcategories={
-                        subcategoriesByCategory[cat.id] ?? cat.subcategories ?? []
-                      }
-                      isExpanded={Boolean(expandedIds[cat.id])}
-                      subsLoading={Boolean(loadingSubsByCategory[cat.id])}
-                      reordering={reordering}
-                      onToggleExpand={toggleExpand}
-                      onMoveCategory={handleMoveCategory}
-                      onEditCategory={openEditCategoryModal}
-                      onDeleteCategory={setDeletingCategory}
-                      onAddSubcategory={openAddSubcategoryModal}
-                      onEditSubcategory={openEditSubcategoryModal}
-                      onDeleteSubcategory={setDeletingSubcategory}
-                      onMoveSubcategory={handleMoveSubcategory}
-                    />
-                  ))
+                  filteredCategories.map((cat) => {
+                    const rowIndex = categoryIndexById.get(cat.id) ?? 0;
+                    const isDragging = draggedCategoryIndex === rowIndex;
+                    const dragOverPosition =
+                      draggedCategoryIndex !== null &&
+                      dragOverCategoryIndex === rowIndex &&
+                      draggedCategoryIndex !== rowIndex
+                        ? draggedCategoryIndex < rowIndex
+                          ? "bottom"
+                          : "top"
+                        : null;
+
+                    return (
+                      <CategoryRow
+                        key={cat.id}
+                        category={cat}
+                        index={rowIndex}
+                        totalCount={categories.length}
+                        subcategories={
+                          subcategoriesByCategory[cat.id] ??
+                          cat.subcategories ??
+                          []
+                        }
+                        isExpanded={Boolean(expandedIds[cat.id])}
+                        subsLoading={Boolean(loadingSubsByCategory[cat.id])}
+                        reordering={reordering}
+                        canDrag={canDragCategories}
+                        isDragging={isDragging}
+                        dragOverPosition={dragOverPosition}
+                        onDragStart={() => setDraggedCategoryIndex(rowIndex)}
+                        onDragOver={(e) => {
+                          if (
+                            !canDragCategories ||
+                            draggedCategoryIndex === null
+                          ) {
+                            return;
+                          }
+                          e.preventDefault();
+                          if (dragOverCategoryIndex !== rowIndex) {
+                            setDragOverCategoryIndex(rowIndex);
+                          }
+                        }}
+                        onDragLeave={() => {
+                          if (dragOverCategoryIndex === rowIndex) {
+                            setDragOverCategoryIndex(null);
+                          }
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const fromIndex = draggedCategoryIndex;
+                          setDraggedCategoryIndex(null);
+                          setDragOverCategoryIndex(null);
+                          if (fromIndex !== null && fromIndex !== rowIndex) {
+                            void handleReorderCategory(fromIndex, rowIndex);
+                          }
+                        }}
+                        onDragEnd={() => {
+                          setDraggedCategoryIndex(null);
+                          setDragOverCategoryIndex(null);
+                        }}
+                        onToggleExpand={toggleExpand}
+                        onMoveCategory={handleMoveCategory}
+                        onEditCategory={openEditCategoryModal}
+                        onDeleteCategory={setDeletingCategory}
+                        onAddSubcategory={openAddSubcategoryModal}
+                        onEditSubcategory={openEditSubcategoryModal}
+                        onDeleteSubcategory={setDeletingSubcategory}
+                        onMoveSubcategory={handleMoveSubcategory}
+                        onReorderSubcategory={handleReorderSubcategory}
+                      />
+                    );
+                  })
                 )}
               </tbody>
             </table>

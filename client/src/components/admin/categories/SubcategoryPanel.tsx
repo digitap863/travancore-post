@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import {
   FiArrowDown,
   FiArrowUp,
   FiEdit2,
+  FiMenu,
   FiPlus,
   FiTrash2,
 } from "react-icons/fi";
@@ -24,6 +26,12 @@ interface SubcategoryPanelProps {
     index: number,
     direction: "up" | "down",
   ) => void;
+  onReorderSubcategory: (
+    categoryId: string,
+    subs: Subcategory[],
+    fromIndex: number,
+    toIndex: number,
+  ) => void;
 }
 
 export function SubcategoryPanel({
@@ -35,7 +43,11 @@ export function SubcategoryPanel({
   onEditSubcategory,
   onDeleteSubcategory,
   onMoveSubcategory,
+  onReorderSubcategory,
 }: SubcategoryPanelProps) {
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const canDrag = !reordering && subcategories.length > 1;
   return (
     <div className="rounded-md border border-[#E5E7EB] bg-white">
       <div className="flex items-center justify-between border-b border-[#E5E7EB] px-4 py-2.5">
@@ -63,14 +75,87 @@ export function SubcategoryPanel({
         </div>
       ) : (
         <div className="divide-y divide-[#E5E7EB]">
-          {subcategories.map((sub, subIdx) => (
-            <div
-              key={sub.id}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[13.5px]"
-            >
-              <div className="min-w-[180px] flex-1">
-                <div className="font-medium text-[#111827]">{sub.name}</div>
-              </div>
+          {subcategories.map((sub, subIdx) => {
+            const isDragging = draggedIndex === subIdx;
+            const dragOverPosition =
+              draggedIndex !== null &&
+              dragOverIndex === subIdx &&
+              draggedIndex !== subIdx
+                ? draggedIndex < subIdx
+                  ? "bottom"
+                  : "top"
+                : null;
+
+            return (
+              <div
+                key={sub.id}
+                draggable={canDrag}
+                onDragStart={(e) => {
+                  if (!canDrag) {
+                    e.preventDefault();
+                    return;
+                  }
+                  e.stopPropagation();
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("text/plain", sub.id);
+                  setDraggedIndex(subIdx);
+                }}
+                onDragOver={(e) => {
+                  if (!canDrag || draggedIndex === null) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (dragOverIndex !== subIdx) {
+                    setDragOverIndex(subIdx);
+                  }
+                }}
+                onDragLeave={() => {
+                  if (dragOverIndex === subIdx) {
+                    setDragOverIndex(null);
+                  }
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const fromIndex = draggedIndex;
+                  setDraggedIndex(null);
+                  setDragOverIndex(null);
+                  if (fromIndex !== null && fromIndex !== subIdx) {
+                    onReorderSubcategory(
+                      category.id,
+                      subcategories,
+                      fromIndex,
+                      subIdx,
+                    );
+                  }
+                }}
+                onDragEnd={() => {
+                  setDraggedIndex(null);
+                  setDragOverIndex(null);
+                }}
+                className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-[13.5px] transition-colors ${
+                  isDragging ? "bg-[#F3F4F6] opacity-50" : "bg-white"
+                } ${
+                  dragOverPosition === "top"
+                    ? "shadow-[inset_0_2px_0_0_#14306E]"
+                    : dragOverPosition === "bottom"
+                      ? "shadow-[inset_0_-2px_0_0_#14306E]"
+                      : ""
+                }`}
+              >
+                <div className="flex min-w-[180px] flex-1 items-center gap-2">
+                  <span
+                    title={canDrag ? "Drag to reorder" : undefined}
+                    aria-hidden="true"
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#9CA3AF] ${
+                      canDrag
+                        ? "cursor-grab hover:bg-[#F3F4F6] hover:text-[#14306E] active:cursor-grabbing"
+                        : "opacity-40"
+                    }`}
+                  >
+                    <FiMenu className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="font-medium text-[#111827]">{sub.name}</div>
+                </div>
 
               <div className="w-36">
                 <code className="rounded bg-[#F3F4F6] px-2 py-0.5 font-mono text-[12px] text-[#374151]">
@@ -142,7 +227,8 @@ export function SubcategoryPanel({
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

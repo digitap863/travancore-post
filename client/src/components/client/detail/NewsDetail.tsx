@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiTrendingUp } from "react-icons/fi";
 import AdSlot from "@/components/client/ads/AdSlot";
+import { ArticleHeroMedia } from "@/components/client/detail/ArticleHeroMedia";
 import { AD_SLOTS } from "@/constants/adSlots";
 import type {
   ArticleDetailPageData,
@@ -13,19 +14,7 @@ import type {
 const WHATSAPP_CHANNEL_URL = "#";
 const WHATSAPP_GROUP_URL = "#";
 
-const ARTICLE_HTML_CLASSES =
-  "font-malayalam space-y-4 text-[14.5px] leading-[26px] text-[#444] dark:text-[#CBD5E1] " +
-  "[&_h2]:mt-6 [&_h2]:text-[19px] [&_h2]:font-bold [&_h2]:leading-snug [&_h2]:text-[#111] dark:[&_h2]:text-white " +
-  "[&_h3]:mt-5 [&_h3]:text-[17px] [&_h3]:font-semibold [&_h3]:leading-snug [&_h3]:text-[#111] dark:[&_h3]:text-white " +
-  "[&_h4]:mt-4 [&_h4]:text-[15.5px] [&_h4]:font-semibold [&_h4]:text-[#111] dark:[&_h4]:text-white " +
-  "[&_a]:text-[#1E6BB8] [&_a]:underline dark:[&_a]:text-[#60A5FA] " +
-  "[&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 " +
-  "[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 " +
-  "[&_blockquote]:border-l-4 [&_blockquote]:border-[#1E6BB8] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#333] dark:[&_blockquote]:text-[#E5E7EB] " +
-  "[&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-[6px] " +
-  "[&_figure]:my-4 [&_figcaption]:mt-1.5 [&_figcaption]:text-center [&_figcaption]:text-[12px] [&_figcaption]:text-[#6B7280] " +
-  "[&_iframe]:my-4 [&_iframe]:aspect-video [&_iframe]:w-full [&_iframe]:rounded-[6px] " +
-  "[&_hr]:my-6 [&_hr]:border-[#E6E7EA] dark:[&_hr]:border-[#1E293B]";
+const ARTICLE_HTML_CLASSES = "article-content font-malayalam";
 
 /**
  * Splits sanitized TipTap HTML after the Nth top-level paragraph so an inline
@@ -94,20 +83,13 @@ export default function NewsDetail({
               {article.title}
             </h1>
 
-            {article.heroImage && (
-              <div className="mt-4">
-                <div className="relative w-full aspect-[455/267] rounded-[6px] overflow-hidden bg-neutral-300 dark:bg-[#1E293B]">
-                  <Image
-                    src={article.heroImage}
-                    alt={article.heroImageAlt}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 960px"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-            )}
+            <ArticleHeroMedia
+              title={article.title}
+              heroImage={article.heroImage}
+              heroImageAlt={article.heroImageAlt}
+              youtubeUrl={article.youtubeUrl}
+              youtubeVideoId={article.youtubeVideoId}
+            />
 
             {/* Body HTML + in-article ad */}
             <div className="mt-5 flex flex-col gap-5">

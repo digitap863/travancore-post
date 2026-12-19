@@ -7,12 +7,9 @@ import {
   getArticleStatsHandler,
   listAdminArticlesHandler,
   publishArticleHandler,
-  rejectArticleHandler,
   restoreArticleHandler,
   scheduleArticleHandler,
-  submitArticleHandler,
   suggestArticleKeywordsHandler,
-  unscheduleArticleHandler,
   updateArticleHandler,
 } from "../../controllers/admin/article.controller.js";
 import { requireAuth, requireRole } from "../../middleware/auth.js";
@@ -20,7 +17,6 @@ import { keywordSuggestRateLimiter } from "../../middleware/rateLimit.js";
 import { validateBody } from "../../middleware/validate.js";
 import {
   createArticleSchema,
-  rejectArticleSchema,
   scheduleArticleSchema,
   updateArticleSchema,
 } from "../../schemas/article.schema.js";
@@ -50,21 +46,13 @@ router.patch(
 router.delete("/:id", deleteArticleHandler);
 
 // Publishing workflow
-router.post("/:id/submit", submitArticleHandler);
-router.post(
-  "/:id/reject",
-  requireRole("admin"),
-  validateBody(rejectArticleSchema),
-  rejectArticleHandler,
-);
 router.post(
   "/:id/schedule",
   requireRole("admin"),
   validateBody(scheduleArticleSchema),
   scheduleArticleHandler,
 );
-router.post("/:id/publish", requireRole("admin"), publishArticleHandler);
-router.post("/:id/unschedule", requireRole("admin"), unscheduleArticleHandler);
+router.post("/:id/publish", publishArticleHandler);
 router.post("/:id/archive", requireRole("admin"), archiveArticleHandler);
 router.post("/:id/restore", requireRole("admin"), restoreArticleHandler);
 
