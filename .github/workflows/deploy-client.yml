@@ -1,0 +1,72 @@
+name: Deploy Client (Beta)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "client/**"
+      - ".github/workflows/deploy-client.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy-client:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Client
+        working-directory: client
+        env:
+          NEXT_PUBLIC_API_URL: https://beta.travancorepost.in/api/v1
+          NEXT_PUBLIC_SITE_URL: https://beta.travancorepost.in
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload Client build to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" "mkdir -p /var/www/travancore-post/client"
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            --exclude 'node_modules' \
+            --exclude '.env*' \
+            client/.next client/public client/package.json client/package-lock.json client/next.config.ts \
+            "$VPS_USER@$VPS_HOST:/var/www/travancore-post/client/"
+
+      - name: Restart Client PM2 service
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" << 'ENDSSH'
+            set -e
+            cd /var/www/travancore-post/client
+            npm ci --omit=dev
+            if pm2 describe travancore-beta-client > /dev/null 2>&1; then
+              pm2 reload travancore-beta-client --update-env
+            else
+              pm2 start npx --name travancore-beta-client -- next start -p 3020
+            fi
+            pm2 save
+          ENDSSH
