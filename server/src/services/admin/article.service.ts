@@ -117,17 +117,9 @@ export async function createArticle(
     : undefined;
   const tagIds = await validateActiveTags(input.tags);
 
-  const baseSlug = input.slug ?? generateArticleSlug(input.title);
-  if (!baseSlug) {
-    throw new AppError(
-      "Please provide an English slug when the title has no English letters or numbers",
-      400,
-      "SLUG_REQUIRED",
-    );
-  }
-
+  const baseSlug = input.slug?.trim() || generateArticleSlug(input.title);
   const slug = await ensureUniqueArticleSlug(baseSlug);
-  const cleanHtml = sanitizeArticleHtml(input.bodyHtml);
+  const cleanHtml = input.bodyHtml ? sanitizeArticleHtml(input.bodyHtml) : "";
   const targetStatus = input.status ?? "published";
 
   assertArticleComplete({
@@ -359,7 +351,7 @@ export async function updateArticle(
     article.body = input.body;
   }
   if (input.bodyHtml !== undefined) {
-    article.bodyHtml = sanitizeArticleHtml(input.bodyHtml);
+    article.bodyHtml = input.bodyHtml ? sanitizeArticleHtml(input.bodyHtml) : "";
   }
   if (input.coverImage !== undefined) {
     article.coverImage = input.coverImage ?? undefined;
@@ -482,16 +474,6 @@ function assertArticleComplete(article: {
 
   if (!article.title?.trim()) {
     missingFields.push("title");
-  }
-  if (!article.summary?.trim()) {
-    missingFields.push("summary");
-  }
-
-  const html = article.bodyHtml ?? "";
-  const hasText = html.replace(/<[^>]+>/g, "").trim().length > 0;
-  const hasMedia = /<(img|iframe)\b/i.test(html);
-  if (!hasText && !hasMedia) {
-    missingFields.push("body");
   }
 
   if (!article.category) {

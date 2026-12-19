@@ -67,10 +67,24 @@ interface FieldErrors {
 
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function isEmptyBodyHtml(html: string): boolean {
-  const text = html.replace(/<[^>]+>/g, "").trim();
-  const hasMedia = /<(img|iframe)\b/i.test(html);
-  return !text && !hasMedia;
+function generateSlugFromTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function buildCategoryAltText(
+  categoryName: string,
+  subcategoryName: string,
+): string {
+  const cat = categoryName.trim();
+  const sub = subcategoryName.trim();
+  if (cat && sub) return `${cat} - ${sub}`;
+  return cat;
 }
 
 export function ArticleForm({ articleId }: ArticleFormProps) {
@@ -105,6 +119,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
   const [editorKey, setEditorKey] = useState(0);
 
   const [coverImage, setCoverImage] = useState<MediaImage | null>(null);
+  const [altTouched, setAltTouched] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [youtubeVideoId, setYoutubeVideoId] = useState<string | undefined>(
     undefined,
@@ -148,7 +163,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     return false;
   }, [permissionMessage, isEditMode, status]);
 
-  const isSlugReadOnly = isReadOnly || status === "published";
+  const isSlugReadOnly = isReadOnly || (isEditMode && status === "published");
 
   const populateFromArticle = useCallback((article: Article) => {
     setStatus(article.status);
@@ -167,6 +182,7 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     setEditorKey((k) => k + 1);
 
     setCoverImage(article.coverImage ?? null);
+    setAltTouched(Boolean(article.coverImage?.alt?.trim()));
     setYoutubeUrl(article.youtubeUrl ?? "");
     setYoutubeVideoId(article.youtubeVideoId);
     setCategoryId(article.category?._id ?? "");
@@ -244,6 +260,10 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
+    if (!isEditMode && !slugTouched) {
+      setSlug(generateSlugFromTitle(val));
+      setFieldErrors((prev) => ({ ...prev, slug: undefined }));
+    }
     setIsDirty(true);
   };
 
@@ -259,23 +279,15 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
       errors.title = "Title must be 200 characters or fewer.";
     }
 
-    if (!trimmedSummary) {
-      errors.summary = "Summary is required.";
-    } else if (trimmedSummary.length > 300) {
+    if (trimmedSummary.length > 300) {
       errors.summary = "Summary must be 300 characters or fewer.";
-    }
-
-    if (isEmptyBodyHtml(bodyHtml)) {
-      errors.bodyHtml = "Article body is required.";
     }
 
     if (!categoryId) {
       errors.category = "Category is required.";
     }
 
-    if (!trimmedSlug) {
-      errors.slug = "Please enter an English slug for this Malayalam article.";
-    } else if (!SLUG_REGEX.test(trimmedSlug)) {
+    if (trimmedSlug && !SLUG_REGEX.test(trimmedSlug)) {
       errors.slug =
         "Slug must contain only lowercase letters, numbers, and hyphens.";
     }
@@ -613,8 +625,20 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
     (names: { categoryName: string; subcategoryName: string }) => {
       setCategoryName(names.categoryName);
       setSubcategoryName(names.subcategoryName);
+
+      const generatedAlt = buildCategoryAltText(
+        names.categoryName,
+        names.subcategoryName,
+      );
+      if (!altTouched && generatedAlt) {
+        setCoverImage((prev) => {
+          if (!prev || prev.alt === generatedAlt) return prev;
+          return { ...prev, alt: generatedAlt };
+        });
+        setFieldErrors((prev) => ({ ...prev, coverImage: undefined }));
+      }
     },
-    [],
+    [altTouched],
   );
 
   const localKeywordCandidates = useMemo(
@@ -758,7 +782,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                     htmlFor="article-summary"
                     className="block text-[13px] font-medium text-[#374151]"
                   >
-                    Summary <span className="text-[#C81E2B]">*</span>
+                    Summary{" "}
+                    <span className="font-normal text-[#6B7280]">(optional)</span>
                   </label>
                   <span className="text-[12px] text-[#6B7280]">
                     {summary.length}/300
@@ -788,7 +813,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
               {/* Body */}
               <div id="article-body-section">
                 <label className="mb-1.5 block text-[13px] font-medium text-[#374151]">
-                  Body <span className="text-[#C81E2B]">*</span>
+                  Body{" "}
+                  <span className="font-normal text-[#6B7280]">(optional)</span>
                 </label>
                 <RichTextEditor
                   key={editorKey}
@@ -850,7 +876,39 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
             <ImageUploader
               value={coverImage}
               onChange={(img) => {
-                setCoverImage(img);
+                if (!img) {
+                  setAltTouched(false);
+                  setCoverImage(null);
+                  setIsDirty(true);
+                  return;
+                }
+
+                const isNewUpload =
+                  !coverImage || img.publicId !== coverImage.publicId;
+                if (isNewUpload) {
+                  const autoAlt = buildCategoryAltText(
+                    categoryName,
+                    subcategoryName,
+                  );
+                  const manualAlt = img.alt.trim();
+                  setAltTouched(Boolean(manualAlt));
+                  setCoverImage({ ...img, alt: manualAlt || autoAlt });
+                  if (manualAlt || autoAlt) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      coverImage: undefined,
+                    }));
+                  }
+                } else {
+                  setAltTouched(true);
+                  setCoverImage(img);
+                  if (img.alt.trim()) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      coverImage: undefined,
+                    }));
+                  }
+                }
                 setIsDirty(true);
               }}
               type="articles"
@@ -925,7 +983,8 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 htmlFor="article-slug"
                 className="mb-1.5 block text-[13px] font-medium text-[#374151]"
               >
-                Slug <span className="text-[#C81E2B]">*</span>
+                Slug{" "}
+                <span className="font-normal text-[#6B7280]">(optional)</span>
               </label>
               <input
                 id="article-slug"
@@ -933,17 +992,19 @@ export function ArticleForm({ articleId }: ArticleFormProps) {
                 disabled={isSlugReadOnly}
                 value={slug}
                 onChange={(e) => {
-                  setSlugTouched(true);
-                  setSlug(e.target.value.toLowerCase());
+                  const next = e.target.value.toLowerCase();
+                  setSlugTouched(Boolean(next.trim()));
+                  setSlug(next);
+                  setFieldErrors((prev) => ({ ...prev, slug: undefined }));
                   setIsDirty(true);
                 }}
-                placeholder="Enter English slug (e.g. kerala-budget-2026)"
+                placeholder="Auto-generated from title (or e.g. kerala-budget-2026)"
                 className="h-10 w-full rounded-md border border-[#D1D5DB] bg-white px-3 font-mono text-[13px] text-[#111827] outline-none focus:border-[#14306E] disabled:cursor-not-allowed disabled:bg-[#F3F4F6] disabled:text-[#6B7280]"
               />
               <p className="mt-1 text-[12px] text-[#6B7280]">
-                {status === "published"
+                {isEditMode && status === "published"
                   ? "Slug is locked after publishing."
-                  : "Use English letters, numbers, and hyphens for shareable URLs."}
+                  : "Leave blank to auto-generate a unique URL slug (works for Malayalam titles too)."}
               </p>
               {fieldErrors.slug && (
                 <p className="mt-1 text-[12.5px] text-[#C81E2B]">

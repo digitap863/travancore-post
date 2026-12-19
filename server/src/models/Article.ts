@@ -118,17 +118,20 @@ const articleSchema = new Schema<IArticle>(
     },
     summary: {
       type: String,
-      required: true,
+      required: false,
+      default: "",
       trim: true,
       maxlength: 300,
     },
     body: {
       type: Schema.Types.Mixed,
-      required: true,
+      required: false,
+      default: { type: "doc", content: [{ type: "paragraph" }] },
     },
     bodyHtml: {
       type: String,
-      required: true,
+      required: false,
+      default: "",
     },
     coverImage: {
       type: coverImageSchema,

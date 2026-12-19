@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import sanitizeHtml from "sanitize-html";
 import { env } from "../config/env.js";
@@ -88,17 +89,20 @@ export function sanitizeArticleHtml(html: string): string {
 }
 
 /**
- * Generates a URL-safe lowercase slug from an English title.
- * Returns an empty string if the title contains no ASCII letters or digits.
+ * Generates a URL-safe lowercase slug from an article title.
+ * Falls back to "article-<random>" when the title contains no ASCII letters or digits (e.g. Malayalam).
  */
 export function generateArticleSlug(title: string): string {
-  return title
+  const base = title
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
+
+  if (base) return base;
+  return `article-${crypto.randomBytes(4).toString("hex")}`;
 }
 
 /**

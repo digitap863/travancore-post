@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, type DragEvent } from "react";
 import {
   FiArrowDown,
   FiArrowUp,
   FiChevronDown,
   FiChevronRight,
   FiEdit2,
+  FiMenu,
   FiPlus,
   FiTrash2,
 } from "react-icons/fi";
@@ -21,6 +22,14 @@ interface CategoryRowProps {
   isExpanded: boolean;
   subsLoading: boolean;
   reordering: boolean;
+  canDrag: boolean;
+  isDragging: boolean;
+  dragOverPosition: "top" | "bottom" | null;
+  onDragStart: () => void;
+  onDragOver: (e: DragEvent<HTMLTableRowElement>) => void;
+  onDragLeave: () => void;
+  onDrop: (e: DragEvent<HTMLTableRowElement>) => void;
+  onDragEnd: () => void;
   onToggleExpand: (categoryId: string) => void;
   onMoveCategory: (index: number, direction: "up" | "down") => void;
   onEditCategory: (category: Category) => void;
@@ -34,6 +43,12 @@ interface CategoryRowProps {
     index: number,
     direction: "up" | "down",
   ) => void;
+  onReorderSubcategory: (
+    categoryId: string,
+    subs: Subcategory[],
+    fromIndex: number,
+    toIndex: number,
+  ) => void;
 }
 
 export function CategoryRow({
@@ -44,6 +59,14 @@ export function CategoryRow({
   isExpanded,
   subsLoading,
   reordering,
+  canDrag,
+  isDragging,
+  dragOverPosition,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
   onToggleExpand,
   onMoveCategory,
   onEditCategory,
@@ -52,12 +75,54 @@ export function CategoryRow({
   onEditSubcategory,
   onDeleteSubcategory,
   onMoveSubcategory,
+  onReorderSubcategory,
 }: CategoryRowProps) {
   return (
     <Fragment>
-      <tr className="hover:bg-[#F9FAFB]/70">
+      <tr
+        draggable={canDrag}
+        onDragStart={(e) => {
+          if (!canDrag) {
+            e.preventDefault();
+            return;
+          }
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", category.id);
+          onDragStart();
+        }}
+        onDragOver={onDragOver}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
+        onDragEnd={onDragEnd}
+        className={`transition-colors ${
+          isDragging
+            ? "bg-[#F3F4F6] opacity-50"
+            : "hover:bg-[#F9FAFB]/70"
+        } ${
+          dragOverPosition === "top"
+            ? "shadow-[inset_0_2px_0_0_#14306E]"
+            : dragOverPosition === "bottom"
+              ? "shadow-[inset_0_-2px_0_0_#14306E]"
+              : ""
+        }`}
+      >
         <td className="px-4 py-3.5 align-middle">
-          <div className="flex items-start gap-2">
+          <div className="flex items-start gap-1.5">
+            <span
+              title={
+                canDrag
+                  ? "Drag to reorder"
+                  : "Clear search and filters to drag-reorder"
+              }
+              aria-hidden="true"
+              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded text-[#9CA3AF] ${
+                canDrag
+                  ? "cursor-grab hover:bg-[#F3F4F6] hover:text-[#14306E] active:cursor-grabbing"
+                  : "cursor-not-allowed opacity-40"
+              }`}
+            >
+              <FiMenu className="h-3.5 w-3.5" />
+            </span>
             <button
               type="button"
               onClick={() => onToggleExpand(category.id)}
@@ -191,6 +256,7 @@ export function CategoryRow({
               onEditSubcategory={onEditSubcategory}
               onDeleteSubcategory={onDeleteSubcategory}
               onMoveSubcategory={onMoveSubcategory}
+              onReorderSubcategory={onReorderSubcategory}
             />
           </td>
         </tr>

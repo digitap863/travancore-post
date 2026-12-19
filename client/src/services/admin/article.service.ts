@@ -20,10 +20,10 @@ export interface ListArticlesParams {
 
 export interface CreateArticlePayload {
   title: string;
-  summary: string;
+  summary?: string;
   slug?: string;
-  body: Record<string, unknown>;
-  bodyHtml: string;
+  body?: Record<string, unknown>;
+  bodyHtml?: string;
   coverImage?: MediaImage;
   youtubeUrl?: string;
   category: string;

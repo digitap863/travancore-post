@@ -71,7 +71,7 @@ export default function EventsPage() {
         ) : (
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 sm:gap-x-[13px] gap-y-8 sm:gap-y-[44px] mt-8 sm:mt-[44px] sm:px-[13px]">
             {items.map((event) => {
-              const imageSrc = event.coverImage?.url || "/images/temp/news1.png";
+              const imageSrc = event.coverImage?.url ?? "";
               const imageAlt = event.coverImage?.alt || event.title;
               const label = event.dateLabel
                 ? `${event.title} | ${event.dateLabel}`
@@ -81,14 +81,16 @@ export default function EventsPage() {
 
               const cardContent = (
                 <>
-                  <div className="relative w-full aspect-[273/142] rounded-t-[6px] overflow-hidden bg-neutral-800">
-                    <Image
-                      src={imageSrc}
-                      alt={imageAlt}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 440px"
-                      className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                    />
+                  <div className="relative w-full aspect-[273/142] rounded-t-[6px] overflow-hidden bg-neutral-300 dark:bg-[#1E293B]">
+                    {imageSrc && (
+                      <Image
+                        src={imageSrc}
+                        alt={imageAlt}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 440px"
+                        className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                      />
+                    )}
                   </div>
                   <p className="font-malayalam mt-[10px] text-center text-[11px] sm:text-[12px] leading-[16px] font-bold text-[#222] dark:text-[#E5E7EB] group-hover:text-[#1E6BB8] dark:group-hover:text-[#60A5FA] transition-colors">
                     {label}

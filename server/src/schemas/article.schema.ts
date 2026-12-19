@@ -82,11 +82,15 @@ export const createArticleSchema = z.object({
   summary: z
     .string()
     .trim()
-    .min(1, "Summary is required")
-    .max(300, "Summary must be 300 characters or fewer"),
+    .max(300, "Summary must be 300 characters or fewer")
+    .optional()
+    .default(""),
   slug: slugSchema.optional(),
-  body: z.record(z.string(), z.unknown()),
-  bodyHtml: z.string().min(1, "Article body HTML is required"),
+  body: z
+    .record(z.string(), z.unknown())
+    .optional()
+    .default({ type: "doc", content: [{ type: "paragraph" }] }),
+  bodyHtml: z.string().optional().default(""),
   coverImage: coverImageSchema.optional(),
   youtubeUrl: optionalYoutubeUrlCreateSchema,
   category: z.string().trim().min(1, "Category is required"),
@@ -117,12 +121,11 @@ export const updateArticleSchema = z.object({
   summary: z
     .string()
     .trim()
-    .min(1, "Summary cannot be empty")
     .max(300, "Summary must be 300 characters or fewer")
     .optional(),
   slug: slugSchema.optional(),
   body: z.record(z.string(), z.unknown()).optional(),
-  bodyHtml: z.string().min(1, "Article body HTML cannot be empty").optional(),
+  bodyHtml: z.string().optional(),
   coverImage: coverImageSchema.nullable().optional(),
   youtubeUrl: optionalYoutubeUrlUpdateSchema,
   category: z.string().trim().min(1, "Category cannot be empty").optional(),
