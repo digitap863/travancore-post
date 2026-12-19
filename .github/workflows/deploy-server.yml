@@ -51,16 +51,11 @@ jobs:
             server/dist server/package.json server/package-lock.json \
             "$VPS_USER@$VPS_HOST:/var/www/travancore-post/server/"
 
-      - name: Write server .env and restart Server PM2 service
+      - name: Restart Server PM2 service
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-          SERVER_ENV: ${{ secrets.SERVER_ENV }}
         run: |
-          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" "cat > /var/www/travancore-post/server/.env" << 'EOF'
-          ${{ secrets.SERVER_ENV }}
-          EOF
-
           ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" << 'ENDSSH'
             set -e
             cd /var/www/travancore-post/server
