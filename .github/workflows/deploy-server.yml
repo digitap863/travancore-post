@@ -1,0 +1,74 @@
+name: Deploy Server (Beta)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server/**"
+      - ".github/workflows/deploy-server.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy-server:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Server
+        working-directory: server
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload Server build to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" "mkdir -p /var/www/travancore-post/server"
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            --exclude 'node_modules' \
+            --exclude '.env' \
+            server/dist server/package.json server/package-lock.json \
+            "$VPS_USER@$VPS_HOST:/var/www/travancore-post/server/"
+
+      - name: Write server .env and restart Server PM2 service
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          SERVER_ENV: ${{ secrets.SERVER_ENV }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" "cat > /var/www/travancore-post/server/.env" << 'EOF'
+          ${{ secrets.SERVER_ENV }}
+          EOF
+
+          ssh -i ~/.ssh/deploy_key "$VPS_USER@$VPS_HOST" << 'ENDSSH'
+            set -e
+            cd /var/www/travancore-post/server
+            npm ci --omit=dev
+            if pm2 describe travancore-beta-server > /dev/null 2>&1; then
+              pm2 reload travancore-beta-server --update-env
+            else
+              pm2 start npm --name travancore-beta-server -- run start:server
+            fi
+            pm2 save
+          ENDSSH
