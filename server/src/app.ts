@@ -9,10 +9,20 @@ import apiRouter from "./routes/index.js";
 
 const app = express();
  
-app.use(helmet()); 
+const allowedOrigins = [env.CLIENT_URL, env.ADMIN_URL]
+  .filter((v): v is string => Boolean(v))
+  .map((v) => v.replace(/\/+$/, ""));
+
+app.use(helmet());
 app.use(
   cors({
-    origin: env.CLIENT_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   }),
 );
