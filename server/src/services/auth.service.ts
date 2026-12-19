@@ -189,8 +189,8 @@ export async function forgotPassword(email: string): Promise<void> {
 
   await user.save();
 
-  const clientBaseUrl = env.CLIENT_URL.replace(/\/+$/, "");
-  const resetUrl = `${clientBaseUrl}/admin/reset-password?token=${rawToken}`;
+  const adminBaseUrl = (env.ADMIN_URL ?? env.CLIENT_URL).replace(/\/+$/, "");
+  const resetUrl = `${adminBaseUrl}/admin/reset-password?token=${rawToken}`;
   await sendPasswordResetLinkEmail(user.email, user.name, resetUrl);
 }
 
