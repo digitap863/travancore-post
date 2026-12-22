@@ -30,6 +30,7 @@ import { usePathname, useRouter } from "next/navigation";
 import AdSlot from "@/components/client/ads/AdSlot";
 import { SubscribeButton } from "@/components/client/SubscribeModal";
 import { AD_SLOTS } from "@/constants/adSlots";
+import { STATIC_VIDEO_ADS } from "@/constants/staticVideoAds";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { timeAgo } from "@/lib/timeAgo";
 import { fetchLatestCategoryArticlesClient } from "@/services/client/article.service";
@@ -294,11 +295,11 @@ function Masthead({ now }: { now: Date | null }) {
               width={311}
               height={195}
               priority
-              className="h-auto w-[210px] sm:w-[270px] lg:w-[311px]"
+              className="h-auto w-[165px] sm:w-[230px] lg:w-[311px]"
             />
           </Link>
 
-          <div className="flex h-[72px] w-full min-w-0 items-center justify-center gap-1 sm:h-[147px] lg:h-[180px] lg:w-auto lg:justify-end">
+          <div className="flex h-[115px] w-full min-w-0 items-center justify-center gap-1.5 sm:h-[155px] lg:h-[180px] lg:w-auto lg:justify-end">
             {/* Left header advertisement */}
             <AdSlot
               slotKey={AD_SLOTS.SITE_01}
@@ -309,12 +310,15 @@ function Masthead({ now }: { now: Date | null }) {
               className="h-full min-w-0 rounded-lg lg:w-[568px]"
             />
 
-            {/* Right header advertisement (persists at top-right while scrolling on desktop) */}
-            <div ref={adAnchorRef} className="h-full shrink-0 lg:w-[305px]">
+            {/* Right header advertisement (persists at top-right while scrolling on mobile & desktop) */}
+            <div
+              ref={adAnchorRef}
+              className="h-full w-[195px] shrink-0 sm:w-[260px] lg:w-[305px]"
+            >
               <div
                 className={
                   isPinned
-                    ? "h-full lg:fixed lg:right-4 lg:top-[92px] lg:z-30 lg:h-[180px] lg:w-[305px] lg:rounded-lg lg:bg-white lg:shadow-xl lg:ring-1 lg:ring-black/10 dark:lg:bg-[#0F172A] dark:lg:ring-white/10"
+                    ? "fixed right-2 top-[90px] z-30 h-[112px] w-[190px] rounded-lg bg-white shadow-xl ring-1 ring-black/10 sm:right-3 sm:h-[135px] sm:w-[230px] lg:right-4 lg:top-[92px] lg:h-[180px] lg:w-[305px] dark:bg-[#0F172A] dark:ring-white/10"
                     : "h-full"
                 }
               >
@@ -324,6 +328,7 @@ function Masthead({ now }: { now: Date | null }) {
                   fallbackHeight={180}
                   fallbackMobileHidden={false}
                   eager
+                  staticVideos={STATIC_VIDEO_ADS[AD_SLOTS.SITE_02]}
                   className="h-full w-full rounded-lg"
                 />
               </div>

@@ -1,6 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import StaticVideoAd from "@/components/client/ads/StaticVideoAd";
+import {
+  STATIC_VIDEO_ADS,
+  type StaticVideoAdItem,
+} from "@/constants/staticVideoAds";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { usePublicAdStore } from "@/stores/client/publicAdStore";
 
@@ -13,6 +18,8 @@ interface AdSlotProps {
   eager?: boolean;
   className?: string;
   fallbackHref?: string;
+  /** Optional static video playlist override for this slot (leaves normal ad logic intact when omitted/empty) */
+  staticVideos?: readonly StaticVideoAdItem[];
 }
 
 export default function AdSlot({
@@ -23,6 +30,7 @@ export default function AdSlot({
   eager = false,
   className = "",
   fallbackHref = "/advertise",
+  staticVideos,
 }: AdSlotProps) {
   const slot = usePublicAdStore((state) => state.slots[slotKey]);
   const loading = usePublicAdStore((state) => state.loading);
@@ -33,6 +41,20 @@ export default function AdSlot({
   const mobileHidden = slot?.mobile?.hidden ?? fallbackMobileHidden;
   const mobileWidth = slot?.mobile?.width;
   const mobileHeight = slot?.mobile?.height;
+
+  const resolvedStaticVideos = staticVideos ?? STATIC_VIDEO_ADS[slotKey];
+
+  if (resolvedStaticVideos && resolvedStaticVideos.length > 0) {
+    return (
+      <StaticVideoAd
+        videos={resolvedStaticVideos}
+        width={width}
+        height={height}
+        mobileHidden={mobileHidden}
+        className={className}
+      />
+    );
+  }
 
   const visibilityClass = mobileHidden ? "hidden md:block" : "block";
   const loadingAttr = eager ? "eager" : "lazy";
