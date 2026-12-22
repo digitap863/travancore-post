@@ -145,6 +145,9 @@ export function SubscribeModal({
               Subscribe to Travancore Post for breaking Kerala news, top
               headlines, and exclusive updates delivered directly to you.
             </p>
+            <div className="mt-4 inline-flex items-center rounded-full bg-[#14306E]/10 px-3 py-1 text-[12px] font-semibold text-[#14306E] dark:bg-[#60A5FA]/15 dark:text-[#93C5FD]">
+              Trusted by 1,000+ readers
+            </div>
           </div>
 
           {/* Right: Form / Success */}

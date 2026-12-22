@@ -186,7 +186,7 @@ export default function NewsDetail({
                   Stay updated with Travancore Post
                 </p>
                 <p className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
-                  Subscribe with your name, phone number, and email for breaking news updates.
+                  Join 1,000+ readers getting breaking news and daily updates directly.
                 </p>
               </div>
               <SubscribeButton
