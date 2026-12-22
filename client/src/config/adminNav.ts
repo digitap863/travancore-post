@@ -1,5 +1,6 @@
 import type { IconType } from "react-icons";
 import {
+  FiBell,
   FiCalendar,
   FiFileText,
   FiFolder,
@@ -56,6 +57,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Messages",
     path: "/admin/messages",
     icon: FiMail,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Subscribers",
+    path: "/admin/subscribers",
+    icon: FiBell,
     allowedRoles: ["admin"],
   },
   {

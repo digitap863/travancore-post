@@ -8,6 +8,7 @@ import {
   getActiveLanguage,
   switchGoogleTranslateLanguage,
 } from "@/components/client/GoogleTranslate";
+import { SubscribeButton } from "@/components/client/SubscribeModal";
 
 const mainLinks = [
   { label: "E-Paper", href: "/epaper" },
@@ -100,6 +101,15 @@ export default function Footer() {
             ))}
           </ul>
         </nav>
+
+        {/* Subscribe button */}
+        <div className="mt-6">
+          <SubscribeButton
+            source="footer"
+            label="Subscribe for Latest News"
+            className="h-[38px] rounded-full bg-[#C81E2B] px-6 text-[13px] font-semibold text-white shadow-sm hover:bg-[#A81823]"
+          />
+        </div>
 
         {/* Social icons + store badges */}
         <div className="flex flex-wrap items-center justify-center gap-[7px] mt-[22px]">

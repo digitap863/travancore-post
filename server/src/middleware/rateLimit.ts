@@ -102,3 +102,20 @@ export const contactIpRateLimiter = rateLimit({
     },
   },
 });
+
+/**
+ * Rate limiter for public newsletter/subscriber signups (10 per IP per hour).
+ */
+export const subscriberIpRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: "RATE_LIMITED",
+      message: "Too many subscription attempts. Please try again later.",
+    },
+  },
+});

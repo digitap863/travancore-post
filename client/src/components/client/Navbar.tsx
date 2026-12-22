@@ -28,6 +28,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import AdSlot from "@/components/client/ads/AdSlot";
+import { SubscribeButton } from "@/components/client/SubscribeModal";
 import { AD_SLOTS } from "@/constants/adSlots";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { timeAgo } from "@/lib/timeAgo";
@@ -227,7 +228,7 @@ function TopBar({ now }: { now: Date | null }) {
       <div className={`mx-auto max-w-[1400px] flex h-[30px] ${MAX_W} items-center justify-between px-4 text-[12px]`}>
         <span className="truncate">{now ? malayalamDate(now) : "\u00A0"}</span>
 
-        <div className="flex items-center gap-5 sm:gap-7">
+        <div className="flex items-center gap-3 sm:gap-5">
           <Link href="/epaper" className="hidden hover:opacity-80 md:inline">
             ഇ- പേപ്പർ
           </Link>
@@ -235,6 +236,12 @@ function TopBar({ now }: { now: Date | null }) {
             പരസ്യത്തിന്
           </Link>
           <span className="hidden lg:inline">Ph: 12345 12345</span>
+
+          <SubscribeButton
+            source="navbar"
+            label="Subscribe"
+            className="h-[22px] rounded-full bg-[#C81E2B] px-3 text-[11px] font-semibold uppercase tracking-wide text-white hover:bg-[#A81823]"
+          />
 
           <div className="flex items-center gap-4">
             <a href="#" aria-label="X" className="hover:opacity-80">

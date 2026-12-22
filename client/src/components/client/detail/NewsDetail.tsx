@@ -5,6 +5,7 @@ import { FiTrendingUp } from "react-icons/fi";
 import AdSlot from "@/components/client/ads/AdSlot";
 import { ArticleHeroMedia } from "@/components/client/detail/ArticleHeroMedia";
 import { ArticleShareBar } from "@/components/client/detail/ArticleShareBar";
+import { SubscribeButton } from "@/components/client/SubscribeModal";
 import { AD_SLOTS } from "@/constants/adSlots";
 import type {
   ArticleDetailPageData,
@@ -176,6 +177,23 @@ export default function NewsDetail({
                 <FaWhatsapp className="w-4 h-4" />
                 Join now
               </Link>
+            </div>
+
+            {/* Subscribe CTA banner */}
+            <div className="mt-4 flex flex-col sm:flex-row items-center gap-3 sm:gap-5 bg-white dark:bg-[#111827] border border-[#E5E7EB] dark:border-[#1E293B] px-5 py-4 rounded-[4px]">
+              <div className="flex-1 text-center sm:text-left">
+                <p className="text-[14px] font-bold text-[#111827] dark:text-white">
+                  Stay updated with Travancore Post
+                </p>
+                <p className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF] mt-0.5">
+                  Subscribe with your name, phone number, and email for breaking news updates.
+                </p>
+              </div>
+              <SubscribeButton
+                source="article"
+                label="Subscribe"
+                className="shrink-0 h-[36px] px-6 rounded-[4px] bg-[#C81E2B] hover:bg-[#A81823] text-white text-[12px] font-semibold uppercase tracking-wide"
+              />
             </div>
           </article>
 

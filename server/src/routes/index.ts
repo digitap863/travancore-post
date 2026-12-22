@@ -11,6 +11,7 @@ import adminMediaRoutes from "./admin/media.routes.js";
 import adminPodcastRoutes from "./admin/podcast.routes.js";
 import adminSlotRoutes from "./admin/slot.routes.js";
 import adminSubcategoryRoutes from "./admin/subcategory.routes.js";
+import adminSubscriberRoutes from "./admin/subscriber.routes.js";
 import adminTagRoutes from "./admin/tag.routes.js";
 import adminUserRoutes from "./admin/user.routes.js";
 import authRoutes from "./auth.routes.js";
@@ -21,6 +22,7 @@ import clientContactRoutes from "./client/contact.routes.js";
 import clientEventRoutes from "./client/event.routes.js";
 import clientPodcastRoutes from "./client/podcast.routes.js";
 import clientSearchRoutes from "./client/search.routes.js";
+import clientSubscriberRoutes from "./client/subscriber.routes.js";
 import clientTagRoutes from "./client/tag.routes.js";
 
 const router = Router();
@@ -35,6 +37,7 @@ router.use("/contact", clientContactRoutes);
 router.use("/events", clientEventRoutes);
 router.use("/podcasts", clientPodcastRoutes);
 router.use("/search", clientSearchRoutes);
+router.use("/subscribers", clientSubscriberRoutes);
 router.use("/tags", clientTagRoutes);
 
 // Admin routes
@@ -49,6 +52,7 @@ router.use("/admin/media", adminMediaRoutes);
 router.use("/admin/podcasts", adminPodcastRoutes);
 router.use("/admin/slots", adminSlotRoutes);
 router.use("/admin/subcategories", adminSubcategoryRoutes);
+router.use("/admin/subscribers", adminSubscriberRoutes);
 router.use("/admin/tags", adminTagRoutes);
 router.use("/admin/users", adminUserRoutes);
 
