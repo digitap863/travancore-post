@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  FaFacebookF,
-  FaPinterestP,
-  FaPrint,
-  FaTwitter,
-  FaWhatsapp,
-} from "react-icons/fa";
+import { useState } from "react";
+import { FaCheck, FaFacebookF, FaInstagram, FaWhatsapp } from "react-icons/fa";
 
 const WHATSAPP_GROUP_URL =
   process.env.NEXT_PUBLIC_WHATSAPP_GROUP_URL ||
@@ -16,7 +11,6 @@ interface ArticleShareBarProps {
   title: string;
   summary?: string;
   bodyHtml?: string;
-  image?: string;
 }
 
 function buildShareExcerpt(
@@ -53,8 +47,9 @@ export function ArticleShareBar({
   title,
   summary,
   bodyHtml,
-  image,
 }: ArticleShareBarProps) {
+  const [instaCopied, setInstaCopied] = useState(false);
+
   const getShareUrl = () => {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
     if (siteUrl) {
@@ -74,7 +69,6 @@ export function ArticleShareBar({
 
   const cleanTitle = title.trim();
   const excerpt = buildShareExcerpt(summary, bodyHtml);
-  const shareText = excerpt ? `${cleanTitle}\n${excerpt}` : cleanTitle;
 
   const handleFacebook = () => {
     openSharePopup(
@@ -83,13 +77,37 @@ export function ArticleShareBar({
     );
   };
 
-  const handleTwitter = () => {
-    const tweetText = excerpt
-      ? `${cleanTitle} — ${buildShareExcerpt(summary, bodyHtml, 120)}`
-      : cleanTitle;
-    openSharePopup(
-      (url) =>
-        `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(tweetText)}`,
+  const handleInstagram = async () => {
+    const currentUrl = getShareUrl();
+    const text = excerpt ? `${cleanTitle}\n${excerpt}` : cleanTitle;
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: cleanTitle,
+          text,
+          url: currentUrl,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(`${text}\n${currentUrl}`);
+      setInstaCopied(true);
+      setTimeout(() => setInstaCopied(false), 2000);
+    } catch {
+      // Clipboard may be blocked; still open Instagram
+    }
+
+    window.open(
+      "https://www.instagram.com/",
+      "_blank",
+      "noopener,noreferrer",
     );
   };
 
@@ -107,23 +125,6 @@ export function ArticleShareBar({
       ];
       return `https://api.whatsapp.com/send?text=${encodeURIComponent(lines.join("\n"))}`;
     });
-  };
-
-  const handlePinterest = () => {
-    openSharePopup((url) => {
-      const params = new URLSearchParams({
-        url,
-        description: shareText,
-      });
-      if (image) {
-        params.set("media", image);
-      }
-      return `https://pinterest.com/pin/create/button/?${params.toString()}`;
-    });
-  };
-
-  const handlePrint = () => {
-    window.print();
   };
 
   const buttonBase =
@@ -146,12 +147,16 @@ export function ArticleShareBar({
 
       <button
         type="button"
-        onClick={handleTwitter}
-        aria-label="Share on Twitter"
-        title="Share on Twitter"
-        className={`${buttonBase} border-[#38BDF8] text-[#1DA1F2] hover:border-[#1DA1F2] hover:bg-[#1DA1F2] focus-visible:ring-[#1DA1F2]`}
+        onClick={() => void handleInstagram()}
+        aria-label={instaCopied ? "Link copied for Instagram" : "Share on Instagram"}
+        title={instaCopied ? "Copied! Paste in Instagram" : "Share on Instagram"}
+        className={`${buttonBase} border-[#E1306C] text-[#E1306C] hover:border-[#E1306C] hover:bg-[#E1306C] focus-visible:ring-[#E1306C]`}
       >
-        <FaTwitter className="h-[15px] w-[15px]" />
+        {instaCopied ? (
+          <FaCheck className="h-[14px] w-[14px]" />
+        ) : (
+          <FaInstagram className="h-[17px] w-[17px]" />
+        )}
       </button>
 
       <button
@@ -162,26 +167,6 @@ export function ArticleShareBar({
         className={`${buttonBase} border-[#4ADE80] text-[#25D366] hover:border-[#25D366] hover:bg-[#25D366] focus-visible:ring-[#25D366]`}
       >
         <FaWhatsapp className="h-[17px] w-[17px]" />
-      </button>
-
-      <button
-        type="button"
-        onClick={handlePinterest}
-        aria-label="Share on Pinterest"
-        title="Share on Pinterest"
-        className={`${buttonBase} border-[#FB7185] text-[#E60023] hover:border-[#E60023] hover:bg-[#E60023] focus-visible:ring-[#E60023]`}
-      >
-        <FaPinterestP className="h-[16px] w-[16px]" />
-      </button>
-
-      <button
-        type="button"
-        onClick={handlePrint}
-        aria-label="Print article"
-        title="Print article"
-        className={`${buttonBase} border-[#B91C1C] text-[#B91C1C] hover:border-[#B91C1C] hover:bg-[#B91C1C] focus-visible:ring-[#B91C1C]`}
-      >
-        <FaPrint className="h-[15px] w-[15px]" />
       </button>
     </div>
   );

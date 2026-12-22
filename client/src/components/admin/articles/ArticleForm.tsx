@@ -12,7 +12,7 @@ import {
 import { ArticleHistoryPanel } from "@/components/admin/articles/ArticleHistoryPanel";
 import {
   ArticleKeywordsSection,
-  MAX_ARTICLE_KEYWORDS,
+  MAX_ARTICLE_KEYWORDS, 
   MAX_KEYWORD_LENGTH,
   MIN_KEYWORD_LENGTH,
 } from "@/components/admin/articles/ArticleKeywordsSection";

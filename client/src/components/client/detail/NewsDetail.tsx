@@ -100,7 +100,6 @@ export default function NewsDetail({
                   title={article.title}
                   summary={article.summary}
                   bodyHtml={article.bodyHtml}
-                  image={article.heroImage || undefined}
                 />
               </div>
             </div>
