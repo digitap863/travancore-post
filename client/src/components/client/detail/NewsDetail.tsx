@@ -84,20 +84,26 @@ export default function NewsDetail({
               {article.title}
             </h1>
 
-            <ArticleHeroMedia
-              title={article.title}
-              heroImage={article.heroImage}
-              heroImageAlt={article.heroImageAlt}
-              youtubeUrl={article.youtubeUrl}
-              youtubeVideoId={article.youtubeVideoId}
-            />
+            <div className="flex flex-col">
+              <div className="order-2 lg:order-1">
+                <ArticleHeroMedia
+                  title={article.title}
+                  heroImage={article.heroImage}
+                  heroImageAlt={article.heroImageAlt}
+                  youtubeUrl={article.youtubeUrl}
+                  youtubeVideoId={article.youtubeVideoId}
+                />
+              </div>
 
-            <ArticleShareBar
-              title={article.title}
-              summary={article.summary}
-              bodyHtml={article.bodyHtml}
-              image={article.heroImage || undefined}
-            />
+              <div className="order-1 lg:order-2">
+                <ArticleShareBar
+                  title={article.title}
+                  summary={article.summary}
+                  bodyHtml={article.bodyHtml}
+                  image={article.heroImage || undefined}
+                />
+              </div>
+            </div>
 
             {/* Body HTML + in-article ad */}
             <div className="mt-5 flex flex-col gap-5">
