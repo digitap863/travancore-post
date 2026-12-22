@@ -4,6 +4,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { FiTrendingUp } from "react-icons/fi";
 import AdSlot from "@/components/client/ads/AdSlot";
 import { ArticleHeroMedia } from "@/components/client/detail/ArticleHeroMedia";
+import { ArticleShareBar } from "@/components/client/detail/ArticleShareBar";
 import { AD_SLOTS } from "@/constants/adSlots";
 import type {
   ArticleDetailPageData,
@@ -89,6 +90,11 @@ export default function NewsDetail({
               heroImageAlt={article.heroImageAlt}
               youtubeUrl={article.youtubeUrl}
               youtubeVideoId={article.youtubeVideoId}
+            />
+
+            <ArticleShareBar
+              title={article.title}
+              image={article.heroImage || undefined}
             />
 
             {/* Body HTML + in-article ad */}
