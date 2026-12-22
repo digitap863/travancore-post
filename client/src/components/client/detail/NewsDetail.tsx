@@ -94,6 +94,8 @@ export default function NewsDetail({
 
             <ArticleShareBar
               title={article.title}
+              summary={article.summary}
+              bodyHtml={article.bodyHtml}
               image={article.heroImage || undefined}
             />
 

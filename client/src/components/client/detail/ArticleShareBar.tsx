@@ -14,10 +14,47 @@ const WHATSAPP_GROUP_URL =
 
 interface ArticleShareBarProps {
   title: string;
+  summary?: string;
+  bodyHtml?: string;
   image?: string;
 }
 
-export function ArticleShareBar({ title, image }: ArticleShareBarProps) {
+function buildShareExcerpt(
+  summary?: string,
+  bodyHtml?: string,
+  maxLength = 180,
+): string {
+  const cleanSummary = summary?.replace(/\s+/g, " ").trim() ?? "";
+  if (cleanSummary) {
+    return cleanSummary.length > maxLength
+      ? `${cleanSummary.slice(0, maxLength).trimEnd()}...`
+      : cleanSummary;
+  }
+
+  const plainBody =
+    bodyHtml
+      ?.replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/\s+/g, " ")
+      .trim() ?? "";
+
+  if (!plainBody) return "";
+  return plainBody.length > maxLength
+    ? `${plainBody.slice(0, maxLength).trimEnd()}...`
+    : plainBody;
+}
+
+export function ArticleShareBar({
+  title,
+  summary,
+  bodyHtml,
+  image,
+}: ArticleShareBarProps) {
   const getShareUrl = () => {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
     if (siteUrl) {
@@ -35,6 +72,10 @@ export function ArticleShareBar({ title, image }: ArticleShareBarProps) {
     );
   };
 
+  const cleanTitle = title.trim();
+  const excerpt = buildShareExcerpt(summary, bodyHtml);
+  const shareText = excerpt ? `${cleanTitle}\n${excerpt}` : cleanTitle;
+
   const handleFacebook = () => {
     openSharePopup(
       (url) =>
@@ -43,24 +84,28 @@ export function ArticleShareBar({ title, image }: ArticleShareBarProps) {
   };
 
   const handleTwitter = () => {
+    const tweetText = excerpt
+      ? `${cleanTitle} — ${buildShareExcerpt(summary, bodyHtml, 120)}`
+      : cleanTitle;
     openSharePopup(
       (url) =>
-        `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+        `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(tweetText)}`,
     );
   };
 
   const handleWhatsApp = () => {
     openSharePopup((url) => {
-      const message = [
-        `*${title.trim()}*`,
+      const lines = [
+        `*${cleanTitle}*`,
+        ...(excerpt ? ["", excerpt] : []),
         url,
         "▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂▂",
         "",
         "🪀Join for live news",
         "വാർത്തകൾ തത്സമയം ലഭിക്കാൻ",
         `►${WHATSAPP_GROUP_URL}`,
-      ].join("\n");
-      return `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+      ];
+      return `https://api.whatsapp.com/send?text=${encodeURIComponent(lines.join("\n"))}`;
     });
   };
 
@@ -68,7 +113,7 @@ export function ArticleShareBar({ title, image }: ArticleShareBarProps) {
     openSharePopup((url) => {
       const params = new URLSearchParams({
         url,
-        description: title,
+        description: shareText,
       });
       if (image) {
         params.set("media", image);
