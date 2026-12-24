@@ -18,7 +18,9 @@ function parsePageParam(rawPage?: string): number {
 }
 
 function buildCanonicalUrl(slug: string, page: number, hasSubcategories: boolean): string {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "";
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://travancorepost.in"
+  ).replace(/\/+$/, "");
   const path =
     hasSubcategories || page <= 1
       ? `/category/${slug}`
@@ -89,7 +91,9 @@ async function CategoryPageLoader({
     notFound();
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "";
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://travancorepost.in"
+  ).replace(/\/+$/, "");
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

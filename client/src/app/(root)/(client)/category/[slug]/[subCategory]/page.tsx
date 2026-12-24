@@ -23,7 +23,9 @@ function buildCanonicalUrl(
   subSlug: string,
   page: number,
 ): string {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "";
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://travancorepost.in"
+  ).replace(/\/+$/, "");
   const basePath = `/category/${categorySlug}/${subSlug}`;
   const path = page <= 1 ? basePath : `${basePath}?page=${page}`;
   return siteUrl ? `${siteUrl}${path}` : path;
@@ -92,7 +94,9 @@ async function SubCategoryPageLoader({
     notFound();
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "";
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://travancorepost.in"
+  ).replace(/\/+$/, "");
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

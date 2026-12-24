@@ -50,12 +50,12 @@ export function ArticleShareBar({
 }: ArticleShareBarProps) {
   const [instaCopied, setInstaCopied] = useState(false);
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://travancorepost.in"
+).replace(/\/+$/, "");
+
   const getShareUrl = () => {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-    if (siteUrl) {
-      return `${siteUrl}${window.location.pathname}`;
-    }
-    return window.location.href;
+    return `${SITE_URL}${window.location.pathname}`;
   };
 
   const openSharePopup = (buildUrl: (currentUrl: string) => string) => {

@@ -13,7 +13,9 @@ interface ArticlePageProps {
 }
 
 function buildCanonicalUrl(slug: string): string {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "";
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://travancorepost.in"
+  ).replace(/\/+$/, "");
   const path = `/news/${slug}`;
   return siteUrl ? `${siteUrl}${path}` : path;
 }
@@ -92,7 +94,9 @@ async function ArticleDetailLoader({ params }: ArticlePageProps) {
   }
 
   const { article } = data;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "";
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://travancorepost.in"
+  ).replace(/\/+$/, "");
   const articleUrl = buildCanonicalUrl(article.slug);
 
   const jsonLd = [
