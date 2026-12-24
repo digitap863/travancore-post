@@ -13,8 +13,12 @@ import type {
   ArticleDetailRelatedStory,
 } from "@/lib/articleDetail";
 
-const WHATSAPP_CHANNEL_URL = "#";
-const WHATSAPP_GROUP_URL = "#";
+const WHATSAPP_CHANNEL_URL =
+  process.env.NEXT_PUBLIC_WHATSAPP_GROUP_URL ||
+  "https://chat.whatsapp.com/LmY4b6ywrSFGIcRIOvQ3A9";
+const WHATSAPP_GROUP_URL =
+  process.env.NEXT_PUBLIC_WHATSAPP_GROUP_URL ||
+  "https://chat.whatsapp.com/LmY4b6ywrSFGIcRIOvQ3A9";
 
 const ARTICLE_HTML_CLASSES = "article-content font-malayalam";
 
@@ -170,13 +174,15 @@ export default function NewsDetail({
                 പുതിയ ടെക്നോളജി, സയൻസ് വാർത്തകളും അപ്ഡേറ്റുകളും ഉടൻ അറിയാൻ
                 ഞങ്ങളുടെ വാട്സാപ്പ് ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യൂ
               </p>
-              <Link
+              <a
                 href={WHATSAPP_GROUP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="shrink-0 inline-flex items-center gap-2 h-[34px] px-5 rounded-[4px] bg-[#1A7F6B] hover:bg-[#146554] transition-colors text-white text-[10px] font-semibold uppercase"
               >
                 <FaWhatsapp className="w-4 h-4" />
                 Join now
-              </Link>
+              </a>
             </div>
 
             {/* Subscribe CTA banner */}
@@ -228,12 +234,14 @@ export default function NewsDetail({
                   <br />
                   ഓൺലൈൻ വാട്സാപ്പ് ചാനൽ
                 </p>
-                <Link
+                <a
                   href={WHATSAPP_CHANNEL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full max-w-[260px] lg:max-w-none mt-3 h-[28px] rounded-full bg-[#1FB36B] hover:bg-[#189a5b] transition-colors text-white text-[10px] font-semibold uppercase tracking-wide flex items-center justify-center"
                 >
                   Click to join
-                </Link>
+                </a>
               </div>
 
               {recommended.length > 0 && (

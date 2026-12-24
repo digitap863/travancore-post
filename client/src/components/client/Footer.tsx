@@ -34,7 +34,13 @@ const socials = [
   { label: "Facebook", href: "#", Icon: FaFacebookF },
   { label: "Instagram", href: "#", Icon: FaInstagram },
   { label: "YouTube", href: "#", Icon: FaYoutube },
-  { label: "WhatsApp", href: "#", Icon: FaWhatsapp },
+  {
+    label: "WhatsApp",
+    href:
+      process.env.NEXT_PUBLIC_WHATSAPP_GROUP_URL ||
+      "https://chat.whatsapp.com/LmY4b6ywrSFGIcRIOvQ3A9",
+    Icon: FaWhatsapp,
+  },
 ];
 
 export default function Footer() {
@@ -117,6 +123,9 @@ export default function Footer() {
               key={label}
               href={href}
               aria-label={label}
+              {...(href.startsWith("http")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
               className="w-[25px] h-[25px] rounded-full bg-black dark:bg-[#1E293B] text-white flex items-center justify-center hover:opacity-80 transition-opacity"
             >
               <Icon className="w-[13px] h-[13px]" />

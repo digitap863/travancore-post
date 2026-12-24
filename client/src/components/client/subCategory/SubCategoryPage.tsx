@@ -10,7 +10,9 @@ import {
 } from "@/lib/category/categoryAdCadence";
 import type { SubCategoryListItem } from "@/lib/category/subCategoryData";
 
-const WHATSAPP_URL = "#"; // replace with your channel link
+const WHATSAPP_URL =
+  process.env.NEXT_PUBLIC_WHATSAPP_GROUP_URL ||
+  "https://chat.whatsapp.com/LmY4b6ywrSFGIcRIOvQ3A9"; // replace with your channel link
 
 interface SubCategoryPageProps {
   title: string;
@@ -252,12 +254,14 @@ export default function SubCategoryPage({
               <br />
               ഓൺലൈൻ വാട്സാപ്പ് ചാനൽ
             </p>
-            <Link
+            <a
               href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="w-full mt-3 h-[28px] rounded-full bg-[#1FB36B] hover:bg-[#189a5b] transition-colors text-white text-[10px] font-semibold uppercase tracking-wide flex items-center justify-center"
             >
               Click to join
-            </Link>
+            </a>
           </div>
 
           <div className="border-t-[3px] border-[#E3E5E9] dark:border-[#1E293B]" />

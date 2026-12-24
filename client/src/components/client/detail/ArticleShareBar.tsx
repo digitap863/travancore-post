@@ -5,7 +5,7 @@ import { FaCheck, FaFacebookF, FaInstagram, FaWhatsapp } from "react-icons/fa";
 
 const WHATSAPP_GROUP_URL =
   process.env.NEXT_PUBLIC_WHATSAPP_GROUP_URL ||
-  "https://chat.whatsapp.com/BDgw11OtWd7405OSJoA4fO?s=cl&p=a&mlu=4&ilr=4";
+  "https://chat.whatsapp.com/LmY4b6ywrSFGIcRIOvQ3A9";
 
 interface ArticleShareBarProps {
   title: string;
