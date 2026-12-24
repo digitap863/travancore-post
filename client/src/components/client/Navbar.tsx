@@ -319,7 +319,7 @@ function Masthead({ now }: { now: Date | null }) {
               <div
                 className={
                   isPinned
-                    ? "fixed right-2 top-[90px] z-30 h-[112px] w-[190px] rounded-lg bg-white shadow-xl ring-1 ring-black/10 sm:right-3 sm:h-[135px] sm:w-[230px] lg:right-4 lg:top-[92px] lg:h-[180px] lg:w-[305px] dark:bg-[#0F172A] dark:ring-white/10"
+                    ? "fixed right-2 top-[116px] z-30 h-[112px] w-[190px] rounded-lg bg-white shadow-xl ring-1 ring-black/10 sm:right-3 sm:h-[135px] sm:w-[230px] lg:right-4 lg:top-[92px] lg:h-[180px] lg:w-[305px] dark:bg-[#0F172A] dark:ring-white/10"
                     : "h-full"
                 }
               >
@@ -863,6 +863,42 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
             </div>
           )}
         </div>
+
+        {/* Mobile: horizontally scrollable categories strip */}
+        {categories.length > 0 && (
+          <nav
+            aria-label="Categories"
+            className="flex lg:hidden items-center gap-4 overflow-x-auto border-t border-[#EEF0F3] bg-white px-4 py-2 dark:border-[#1E293B] dark:bg-[#111827] [&::-webkit-scrollbar]:hidden"
+            style={{ scrollbarWidth: "none" }}
+          >
+            <Link
+              href="/"
+              className={`shrink-0 whitespace-nowrap text-[12.5px] font-semibold transition-colors ${
+                pathname === "/"
+                  ? "text-[#E53935]"
+                  : "text-[#1F2937] hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
+              }`}
+            >
+              News
+            </Link>
+            {categories.map((c) => {
+              const active = isActive(`/category/${c.slug}`);
+              return (
+                <Link
+                  key={c.slug}
+                  href={`/category/${c.slug}`}
+                  className={`shrink-0 whitespace-nowrap border-b-2 pb-0.5 text-[12.5px] font-medium transition-colors ${
+                    active
+                      ? "border-[#E53935] text-[#E53935]"
+                      : "border-transparent text-[#374151] hover:text-[#E53935] dark:text-white dark:hover:text-[#E53935]"
+                  }`}
+                >
+                  {c.name}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
         {/* Row 2: quick links — stays visible and moves down together with the dropdown */}
         {(quickLinks ? quickLinks.length > 0 : storeQuickLinks.length > 0) && (
