@@ -1,4 +1,4 @@
-name: Deploy Server (Beta)
+name: Deploy Server (Production)
 
 on:
   push:
