@@ -25,7 +25,7 @@ export async function createSubscriberHandler(
       );
     }
 
-    const { name, phone, email, source } = parsed.data;
+    const { name, phone, email } = parsed.data;
 
     const existing = await Subscriber.exists({ email });
     if (existing) {
@@ -40,7 +40,6 @@ export async function createSubscriberHandler(
       name: name.replace(/\s+/g, " "),
       phone,
       email,
-      source: source || "website",
     });
 
     res.status(201).json({

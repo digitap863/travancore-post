@@ -4,12 +4,8 @@ import { Subscriber } from "../../models/Subscriber.js";
 import { listAdminSubscribersQuerySchema } from "../../schemas/subscriber.schema.js";
 import { AppError } from "../../utils/AppError.js";
 
-function buildFilter(query: { search?: string | undefined; source?: string | undefined }) {
+function buildFilter(query: { search?: string | undefined }) {
   const filter: Record<string, unknown> = {};
-
-  if (query.source) {
-    filter.source = query.source;
-  }
 
   if (query.search) {
     const escaped = query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -56,7 +52,6 @@ export async function listAdminSubscribersHandler(
           name: item.name,
           phone: item.phone,
           email: item.email,
-          source: item.source,
           createdAt: item.createdAt,
         })),
         pagination: {
@@ -86,7 +81,7 @@ export async function exportAdminSubscribersHandler(
       .limit(5000)
       .lean();
 
-    const header = ["Name", "Phone", "Email", "Source", "Subscribed At"]
+    const header = ["Name", "Phone", "Email", "Subscribed At"]
       .map(escapeCsvCell)
       .join(",");
 
@@ -97,7 +92,7 @@ export async function exportAdminSubscribersHandler(
         timeStyle: "short",
       }).format(new Date(row.createdAt));
 
-      return [row.name, row.phone, row.email, row.source, dateStr]
+      return [row.name, row.phone, row.email, dateStr]
         .map(escapeCsvCell)
         .join(",");
     });

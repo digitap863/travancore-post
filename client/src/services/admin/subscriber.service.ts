@@ -6,13 +6,11 @@ export interface SubscriberItem {
   name: string;
   phone: string;
   email: string;
-  source: string;
   createdAt: string;
 }
 
 export interface ListSubscribersParams {
   search?: string;
-  source?: string;
   page?: number;
   limit?: number;
 }

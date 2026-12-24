@@ -190,7 +190,6 @@ export default function NewsDetail({
                 </p>
               </div>
               <SubscribeButton
-                source="article"
                 label="Subscribe"
                 className="shrink-0 h-[36px] px-6 rounded-[4px] bg-[#C81E2B] hover:bg-[#A81823] text-white text-[12px] font-semibold uppercase tracking-wide"
               />

@@ -6,7 +6,6 @@ export interface SubscribePayload {
   name: string;
   phone: string;
   email: string;
-  source?: string;
 }
 
 export type SubscribeFieldErrors = Partial<

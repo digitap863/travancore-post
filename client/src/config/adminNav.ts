@@ -10,6 +10,7 @@ import {
   FiMap,
   FiMic,
   FiMonitor,
+  FiTv,
   FiUsers,
 } from "react-icons/fi";
 import type { UserRole } from "@/types/api";
@@ -51,6 +52,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Events",
     path: "/admin/events",
     icon: FiCalendar,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Live TV",
+    path: "/admin/live-tv",
+    icon: FiTv,
     allowedRoles: ["admin"],
   },
   {

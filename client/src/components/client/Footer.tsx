@@ -105,7 +105,6 @@ export default function Footer() {
         {/* Subscribe button */}
         <div className="mt-6">
           <SubscribeButton
-            source="footer"
             label="Subscribe for Latest News"
             className="h-[38px] rounded-full bg-[#C81E2B] px-6 text-[13px] font-semibold text-white shadow-sm hover:bg-[#A81823]"
           />

@@ -18,13 +18,6 @@ import {
 } from "@/services/admin/subscriber.service";
 import { getApiErrorMessage } from "@/services/adminApi";
 
-const SOURCE_LABELS: Record<string, string> = {
-  navbar: "Navbar",
-  footer: "Footer",
-  article: "Article",
-  website: "Website",
-};
-
 function formatDateIST(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
@@ -50,7 +43,6 @@ export function SubscribersManager() {
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [sourceFilter, setSourceFilter] = useState("");
   const [exporting, setExporting] = useState(false);
 
   const [deletingItem, setDeletingItem] = useState<SubscriberItem | null>(null);
@@ -75,7 +67,6 @@ export function SubscribersManager() {
         page,
         limit,
         ...(search ? { search } : {}),
-        ...(sourceFilter ? { source: sourceFilter } : {}),
       });
       setItems(res.items);
       setTotal(res.pagination.total);
@@ -85,7 +76,7 @@ export function SubscribersManager() {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, search, sourceFilter]);
+  }, [page, limit, search]);
 
   useEffect(() => {
     void loadSubscribers();
@@ -97,7 +88,6 @@ export function SubscribersManager() {
     try {
       const blob = await subscriberService.exportCsv({
         ...(search ? { search } : {}),
-        ...(sourceFilter ? { source: sourceFilter } : {}),
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -149,22 +139,6 @@ export function SubscribersManager() {
               className="h-9 w-full rounded-md border border-[#D1D5DB] bg-white pl-9 pr-3 text-[13.5px] text-[#111827] outline-none focus:border-[#14306E]"
             />
           </div>
-
-          <select
-            aria-label="Filter by source"
-            value={sourceFilter}
-            onChange={(e) => {
-              setSourceFilter(e.target.value);
-              setPage(1);
-            }}
-            className="h-9 rounded-md border border-[#D1D5DB] bg-white px-3 text-[13.5px] text-[#111827] outline-none focus:border-[#14306E]"
-          >
-            <option value="">All sources</option>
-            <option value="navbar">Navbar</option>
-            <option value="footer">Footer</option>
-            <option value="article">Article</option>
-            <option value="website">Website</option>
-          </select>
 
           <span className="text-[13px] text-[#6B7280]">
             {total} {total === 1 ? "subscriber" : "subscribers"}
@@ -220,9 +194,7 @@ export function SubscribersManager() {
             <FiBell className="h-5 w-5" />
           </div>
           <p className="mt-3 text-[15px] font-medium text-[#111827]">
-            {search || sourceFilter
-              ? "No subscribers match your filters"
-              : "No subscribers yet"}
+            {search ? "No subscribers match your search" : "No subscribers yet"}
           </p>
           <p className="mt-1 text-[13.5px] text-[#6B7280]">
             Users who subscribe from the Navbar, Footer, or Articles will appear here.
@@ -234,7 +206,7 @@ export function SubscribersManager() {
             <table className="min-w-full divide-y divide-[#E5E7EB] text-left">
               <thead className="bg-[#F9FAFB]">
                 <tr>
-                  {["Name", "Phone", "Email", "Source", "Subscribed At"].map(
+                  {["Name", "Phone", "Email", "Subscribed At"].map(
                     (heading) => (
                       <th
                         key={heading}
@@ -274,11 +246,6 @@ export function SubscribersManager() {
                       >
                         {item.email}
                       </a>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex rounded-full bg-[#14306E]/10 px-2.5 py-0.5 text-[12px] font-medium text-[#14306E]">
-                        {SOURCE_LABELS[item.source] ?? item.source}
-                      </span>
                     </td>
                     <td className="px-4 py-3 text-[13px] text-[#6B7280]">
                       {formatDateIST(item.createdAt)}

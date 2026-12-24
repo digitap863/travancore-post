@@ -13,14 +13,9 @@ import {
 interface SubscribeModalProps {
   isOpen: boolean;
   onClose: () => void;
-  source?: string;
 }
 
-export function SubscribeModal({
-  isOpen,
-  onClose,
-  source = "website",
-}: SubscribeModalProps) {
+export function SubscribeModal({ isOpen, onClose }: SubscribeModalProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -83,7 +78,6 @@ export function SubscribeModal({
         name: name.trim(),
         phone: phone.trim(),
         email: email.trim().toLowerCase(),
-        source,
       });
       setSuccessMessage(msg);
       setName("");
@@ -303,13 +297,11 @@ export function SubscribeModal({
 }
 
 interface SubscribeButtonProps {
-  source: string;
   label?: string;
   className?: string;
 }
 
 export function SubscribeButton({
-  source,
   label = "Subscribe",
   className = "",
 }: SubscribeButtonProps) {
@@ -325,11 +317,7 @@ export function SubscribeButton({
         <FiBell className="h-3.5 w-3.5 shrink-0" />
         <span>{label}</span>
       </button>
-      <SubscribeModal
-        isOpen={open}
-        onClose={() => setOpen(false)}
-        source={source}
-      />
+      <SubscribeModal isOpen={open} onClose={() => setOpen(false)} />
     </>
   );
 }

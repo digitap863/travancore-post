@@ -25,14 +25,12 @@ export const createSubscriberSchema = z.object({
     .toLowerCase()
     .email("Please enter a valid email address")
     .max(254, "Email must be 254 characters or fewer"),
-  source: z.string().trim().max(40).optional().default("website"),
 });
 
 export type CreateSubscriberInput = z.infer<typeof createSubscriberSchema>;
 
 export const listAdminSubscribersQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),
-  source: z.string().trim().max(40).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });

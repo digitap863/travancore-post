@@ -31,6 +31,7 @@ import AdSlot from "@/components/client/ads/AdSlot";
 import { SubscribeButton } from "@/components/client/SubscribeModal";
 import { AD_SLOTS } from "@/constants/adSlots";
 import { STATIC_VIDEO_ADS } from "@/constants/staticVideoAds";
+import { api } from "@/lib/api";
 import { buildCloudinaryUrl } from "@/lib/cloudinary";
 import { timeAgo } from "@/lib/timeAgo";
 import { fetchLatestCategoryArticlesClient } from "@/services/client/article.service";
@@ -58,6 +59,7 @@ import {
   type PublicCategory,
 } from "@/stores/client/publicCategoryStore";
 
+const DEFAULT_LIVE_TV_URL = "https://www.youtube.com/@travancoreportnews24";
 const MAX_W = "max-w-[1400px]";
 const NAV_ROW_H = 44; // px — height of the main nav row (the dropdown starts right below it)
 const MORE_LABEL = "More"; // name of the right-hand dropdown
@@ -239,7 +241,6 @@ function TopBar({ now }: { now: Date | null }) {
           <span className="hidden lg:inline">Ph: 12345 12345</span>
 
           <SubscribeButton
-            source="navbar"
             label="Subscribe"
             className="h-[22px] rounded-full bg-[#C81E2B] px-3 text-[11px] font-semibold uppercase tracking-wide text-white hover:bg-[#A81823]"
           />
@@ -514,6 +515,25 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
   const [openMobileItem, setOpenMobileItem] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [liveTvUrl, setLiveTvUrl] = useState(DEFAULT_LIVE_TV_URL);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<{ success?: boolean; data?: { url?: string } }>("/live-tv")
+      .then(({ data }) => {
+        const nextUrl = data?.data?.url?.trim();
+        if (!cancelled && nextUrl) {
+          setLiveTvUrl(nextUrl);
+        }
+      })
+      .catch(() => {
+        // Keep DEFAULT_LIVE_TV_URL fallback if API is unavailable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const lang = useSyncExternalStore(
     (onStoreChange) => {
       window.addEventListener("tp-lang-change", onStoreChange);
@@ -767,13 +787,15 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
             className="ml-auto flex shrink-0 items-center gap-3 pl-2 text-[#1F2937] dark:text-white sm:gap-4 sm:pl-4 lg:ml-0 lg:border-l lg:border-[#E5E7EB] lg:dark:border-[#1E293B] lg:pl-5"
             onMouseEnter={closeNow}
           >
-            <Link
-              href="/live"
+            <a
+              href={liveTvUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#6B7280] transition-colors hover:text-[#1F2937] dark:text-white dark:hover:text-[#E53935]"
             >
               <MdLiveTv className="h-[18px] w-[18px] text-[#E53935]" />
               LIVE TV
-            </Link>
+            </a>
             <button
               type="button"
               onClick={toggleTheme}

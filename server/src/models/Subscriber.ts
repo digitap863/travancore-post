@@ -5,7 +5,6 @@ export interface ISubscriber extends Document {
   name: string;
   phone: string;
   email: string;
-  source: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -32,12 +31,6 @@ const subscriberSchema = new Schema<ISubscriber>(
       lowercase: true,
       unique: true,
       maxlength: 254,
-    },
-    source: {
-      type: String,
-      default: "website",
-      trim: true,
-      maxlength: 40,
     },
   },
   {
