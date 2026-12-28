@@ -39,7 +39,7 @@ function TopBar({ now }: { now: Date | null }) {
                     <Link href="/advertise" className="hidden hover:opacity-80 md:inline">
                         പരസ്യത്തിന്
                     </Link>
-                    <span className="hidden lg:inline">Ph: 12345 12345</span>
+                    <span className="hidden lg:inline">Ph: 98950 48018 / 98470 33403</span>
 
                     <div className="flex items-center gap-4">
                         <a href="#" aria-label="X" className="hover:opacity-80">

@@ -4,19 +4,19 @@ const queries = [
   {
     Icon: FiHeadphones,
     title: "Customer Support",
-    phone: "+91 12345 12345",
+    phones: ["+91 98950 48018", "+91 98470 33403"],
     email: "customersupport@mm.co.in",
   },
   {
     Icon: FiSend,
     title: "News Desk",
-    phone: "+91 12345 12345",
+    phones: ["+91 98950 48018", "+91 98470 33403"],
     email: "onlineadvertising@mm.co.in",
   },
   {
     Icon: FiSend,
     title: "Advertising Related",
-    phone: "+91 12345 12345",
+    phones: ["+91 98950 48018", "+91 98470 33403"],
     email: "onlineadvertising@mm.co.in",
   },
 ];
@@ -39,12 +39,15 @@ export default function ContactSection() {
             Kochi, Kerala 682011
           </address>
 
-          <a
-            href="tel:+911234512345"
-            className="inline-block mt-2.5 text-[12px] font-bold text-[#0BB4F0] dark:text-[#38BDF8]"
-          >
-            +91 12345 12345
-          </a>
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold text-[#0BB4F0] dark:text-[#38BDF8]">
+            <a href="tel:+919895048018" className="hover:underline">
+              +91 98950 48018
+            </a>
+            <span className="text-[#2B2F55]/40 dark:text-white/30">|</span>
+            <a href="tel:+919847033403" className="hover:underline">
+              +91 98470 33403
+            </a>
+          </div>
 
           <div className="mt-[44px] text-[11px] leading-[16px] text-[#333] dark:text-[#9CA3AF]">
             <p>Newsroom: 24×7</p>
@@ -57,7 +60,7 @@ export default function ContactSection() {
           <h2 className="text-[20px] leading-[28px] font-bold text-[#161A45] dark:text-white">Other Queries:</h2>
 
           <ul className="mt-[7px] grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-[11px]">
-            {queries.map(({ Icon, title, phone, email }) => (
+            {queries.map(({ Icon, title, phones, email }) => (
               <li
                 key={title}
                 className="relative overflow-hidden rounded-[5px] bg-gradient-to-r from-[#E41E2B] via-[#8E1C34] to-[#1B1B47] px-[12px] py-[12px] text-white"
@@ -74,9 +77,19 @@ export default function ContactSection() {
                 </div>
 
                 <div className="relative mt-[6px] pl-[3px] text-[11px] leading-[15px]">
-                  <a href={`tel:${phone.replace(/\s/g, "")}`} className="block ml-[2px] hover:underline">
-                    {phone}
-                  </a>
+                  <div className="ml-[2px] flex flex-wrap items-center gap-x-2">
+                    {phones.map((phone, i) => (
+                      <span key={phone} className="inline-flex items-center gap-2">
+                        {i > 0 && <span className="opacity-50">/</span>}
+                        <a
+                          href={`tel:${phone.replace(/\s/g, "")}`}
+                          className="hover:underline"
+                        >
+                          {phone}
+                        </a>
+                      </span>
+                    ))}
+                  </div>
                   <a href={`mailto:${email}`} className="block mt-[1px] hover:underline">
                     {email}
                   </a>
