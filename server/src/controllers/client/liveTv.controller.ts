@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { DEFAULT_LIVE_TV_URL, LiveTv } from "../../models/LiveTv.js";
+import { getLiveTvState } from "../../models/LiveTv.js";
 
 export async function getPublicLiveTvHandler(
   _req: Request,
@@ -7,16 +7,19 @@ export async function getPublicLiveTvHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const doc = await LiveTv.findOne().sort({ updatedAt: -1 }).lean();
+    const state = await getLiveTvState();
     res.setHeader(
       "Cache-Control",
-      "public, s-maxage=60, stale-while-revalidate=300",
+      "public, s-maxage=30, stale-while-revalidate=60",
     );
     res.status(200).json({
       success: true,
       data: {
-        url: doc?.url || DEFAULT_LIVE_TV_URL,
-        isDefault: !doc?.url,
+        url: state.url,
+        isDefault: state.isDefault,
+        status: state.status,
+        live: state.live,
+        upcoming: state.upcoming,
       },
     });
   } catch (err) {

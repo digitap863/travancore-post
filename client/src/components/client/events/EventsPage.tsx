@@ -2,13 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiTv } from "react-icons/fi";
 import AdSlot from "@/components/client/ads/AdSlot";
 import { AdsProvider } from "@/components/client/ads/AdsProvider";
 import { AD_LAYOUTS, AD_SLOTS } from "@/constants/adSlots";
+import { api } from "@/lib/api";
+import type { LiveTvItem } from "@/services/admin/liveTv.service";
 import { usePublicEventStore } from "@/stores/client/publicEventStore";
+
+function formatUpcomingIST(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
 
 const EVENTS_PAGE_SIZE = 9;
 const BASE_PATH = "/events";
@@ -30,10 +46,28 @@ export default function EventsPage() {
   const currentPage = Math.max(1, Number(searchParams.get("page")) || 1);
 
   const { items, totalPages, loading, error, fetchList } = usePublicEventStore();
+  const [upcomingLives, setUpcomingLives] = useState<LiveTvItem[]>([]);
 
   useEffect(() => {
     void fetchList({ page: currentPage, limit: EVENTS_PAGE_SIZE });
   }, [currentPage, fetchList]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<{ success?: boolean; data?: { upcoming?: LiveTvItem[] } }>("/live-tv")
+      .then(({ data }) => {
+        if (!cancelled && Array.isArray(data?.data?.upcoming)) {
+          setUpcomingLives(data.data.upcoming);
+        }
+      })
+      .catch(() => {
+        // Ignore if live-tv endpoint fails
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <AdsProvider layout={AD_LAYOUTS.EVENTS}>
@@ -50,6 +84,54 @@ export default function EventsPage() {
             eager
             className="mt-6 mx-auto"
           />
+
+          {upcomingLives.length > 0 && (
+            <div className="mt-8 sm:px-[13px]">
+              <div className="flex items-center gap-2 text-[#C81E2B]">
+                <FiTv className="h-4 w-4" />
+                <h2 className="text-[16px] font-bold uppercase tracking-wide">
+                  Upcoming Live
+                </h2>
+              </div>
+              <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 sm:gap-x-[13px] gap-y-6">
+                {upcomingLives.map((stream) => (
+                  <li key={stream.id}>
+                    <a
+                      href={stream.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group block"
+                    >
+                      <div className="relative w-full aspect-[273/142] rounded-t-[6px] overflow-hidden bg-neutral-300 dark:bg-[#1E293B]">
+                        {stream.thumbnail?.url ? (
+                          <Image
+                            src={stream.thumbnail.url}
+                            alt={stream.thumbnail.alt || stream.title || "Upcoming Live"}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 440px"
+                            className="object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-[#04162F] text-white/70">
+                            <FiTv className="h-8 w-8" />
+                          </div>
+                        )}
+                        <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded bg-[#C81E2B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow">
+                          Upcoming Live
+                        </span>
+                      </div>
+                      <p className="font-malayalam mt-[10px] text-center text-[11px] sm:text-[12px] leading-[16px] font-bold text-[#222] dark:text-[#E5E7EB] group-hover:text-[#1E6BB8] dark:group-hover:text-[#60A5FA] transition-colors">
+                        {stream.title || "Live Broadcast"}
+                        {stream.scheduledAt
+                          ? ` | ${formatUpcomingIST(stream.scheduledAt)} IST`
+                          : ""}
+                      </p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
         {loading ? (
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 sm:gap-x-[13px] gap-y-8 sm:gap-y-[44px] mt-8 sm:mt-[44px] sm:px-[13px]">
