@@ -25,11 +25,11 @@ async function HomeFeed() {
         trendingItems={feed.trending}
       />
       <NewsSectionTwo left={feed.topLeft} right={feed.topRight} />
-      <CarouselSection title="Local News" items={feed.localCarousel} />
+      <CarouselSection title={feed.carouselTitle} items={feed.localCarousel} />
       <div translate="no" className="notranslate">
         <BusinessMediaBanner />
       </div>
-      <NewsImageGrid title="Business News" items={feed.businessGrid} />
+      <NewsImageGrid title={feed.gridTitle} items={feed.businessGrid} />
       <NewsListGrid items={feed.mixedList} />
       <PodcastGrid
         title="Podcasts"

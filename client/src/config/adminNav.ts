@@ -6,6 +6,7 @@ import {
   FiFolder,
   FiGrid,
   FiHome,
+  FiLayout,
   FiMail,
   FiMap,
   FiMic,
@@ -40,6 +41,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: "Categories",
     path: "/admin/categories",
     icon: FiFolder,
+    allowedRoles: ["admin"],
+  },
+  {
+    label: "Home Sections",
+    path: "/admin/home-sections",
+    icon: FiLayout,
     allowedRoles: ["admin"],
   },
   {

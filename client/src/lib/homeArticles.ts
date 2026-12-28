@@ -21,7 +21,59 @@ import type {
   PodcastItem,
 } from "@/types/home";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
+  "http://localhost:4000/api/v1";
+
+interface ResolvedClientHomeSection {
+  key: string;
+  title: string;
+  categorySlug: string | "all";
+  limit: number;
+  component:
+    | "LatestNews"
+    | "NewsSectionTwoLeft"
+    | "NewsSectionTwoRight"
+    | "NewsCarousel"
+    | "NewsImageGrid"
+    | "NewsListGrid";
+}
+
+function getDefaultHomeSections(): ResolvedClientHomeSection[] {
+  return HOME_SECTIONS.filter((s) => s.id !== "hero-latest").map((s) => ({
+    key: s.id,
+    title: s.title?.en ?? "",
+    categorySlug: s.categorySlug,
+    limit: s.limit,
+    component: s.component,
+  }));
+}
+
+async function fetchResolvedHomeSections(): Promise<
+  ResolvedClientHomeSection[]
+> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/home-sections`, {
+      cache: "no-store",
+    });
+    if (!res.ok) return getDefaultHomeSections();
+    const json = (await res.json()) as {
+      success?: boolean;
+      data?: { sections?: ResolvedClientHomeSection[] };
+    };
+    const sections = json?.data?.sections;
+    if (!json?.success || !Array.isArray(sections) || sections.length === 0) {
+      return getDefaultHomeSections();
+    }
+    return sections;
+  } catch {
+    return getDefaultHomeSections();
+  }
+}
+
 export interface HomeFeedData {
+  carouselTitle: string;
+  gridTitle: string;
   latest: NewsItem[];
   trending: NewsItem[];
   topLeft: CategoryNews | null;
@@ -93,14 +145,17 @@ function toPodcastItem(p: PublicPodcastCard): PodcastItem {
 export async function loadHomeFeed(): Promise<HomeFeedData> {
   "use cache";
   cacheLife("minutes");
-  const categoryTags = HOME_SECTIONS.filter((s) => s.categorySlug !== "all").map(
-    (s) => `category:${s.categorySlug}`,
-  );
-  cacheTag("articles", "podcasts", ...categoryTags);
 
-  const [results, trendingRaw, homePodcasts] = await Promise.all([
+  const activeSections = await fetchResolvedHomeSections();
+  const categoryTags = activeSections
+    .filter((s) => s.categorySlug !== "all")
+    .map((s) => `category:${s.categorySlug}`);
+  cacheTag("articles", "podcasts", "home-sections", ...categoryTags);
+
+  const [heroResults, results, trendingRaw, homePodcasts] = await Promise.all([
+    fetchPublicArticles({ category: "all", limit: 5 }),
     Promise.all(
-      HOME_SECTIONS.map((section) =>
+      activeSections.map((section) =>
         fetchPublicArticles({
           category: section.categorySlug,
           limit: section.limit,
@@ -112,14 +167,20 @@ export async function loadHomeFeed(): Promise<HomeFeedData> {
   ]);
 
   const bySectionId = new Map<string, PublicArticleCard[]>();
-  HOME_SECTIONS.forEach((section, index) => {
-    bySectionId.set(section.id, results[index] ?? []);
+  const configByKey = new Map<string, ResolvedClientHomeSection>();
+  activeSections.forEach((section, index) => {
+    bySectionId.set(section.key, results[index] ?? []);
+    configByKey.set(section.key, section);
   });
+
+  const carouselTitle =
+    configByKey.get("local-carousel")?.title || "Local News";
+  const gridTitle = configByKey.get("business-grid")?.title || "Business News";
 
   const usedIds = new Set<string>();
 
-  // 1. Hero slider ("Latest")
-  const heroRaw = takeUnique(bySectionId.get("hero-latest") ?? [], usedIds, 5);
+  // 1. Hero slider ("Latest" — always fixed, latest published across all categories)
+  const heroRaw = takeUnique(heroResults, usedIds, 5);
   const latest: NewsItem[] = heroRaw.map((a) => ({
     id: a.id,
     slug: a.slug,
@@ -195,13 +256,13 @@ export async function loadHomeFeed(): Promise<HomeFeedData> {
     time: timeAgo(a.publishedAt, "ml"),
   }));
 
-  // 5. Mixed rows (Health, Technology, Movies-Music, India)
-  const mixedSections = HOME_SECTIONS.filter(
+  // 5. Mixed rows (4 configurable slots)
+  const mixedSections = activeSections.filter(
     (s) => s.component === "NewsListGrid",
   );
   const mixedRaw: PublicArticleCard[] = [];
   for (const section of mixedSections) {
-    const items = takeUnique(bySectionId.get(section.id) ?? [], usedIds, 2);
+    const items = takeUnique(bySectionId.get(section.key) ?? [], usedIds, 2);
     mixedRaw.push(...items);
   }
   const mixedList: ListGridItem[] = mixedRaw.map((a) => ({
@@ -221,6 +282,8 @@ export async function loadHomeFeed(): Promise<HomeFeedData> {
   const podcastItems = homePodcasts.items.map(toPodcastItem);
 
   return {
+    carouselTitle,
+    gridTitle,
     latest,
     trending,
     topLeft,
