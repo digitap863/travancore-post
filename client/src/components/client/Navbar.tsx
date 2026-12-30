@@ -239,7 +239,7 @@ function TopBar({ now }: { now: Date | null }) {
             പരസ്യത്തിന്
           </Link>
           <span className="hidden lg:inline">
-            Ph: 98950 48018 / 98470 33403
+            Ph: 98470 33403 / 98950 48018
           </span>
 
           <SubscribeButton
@@ -1059,8 +1059,9 @@ function MainNav({ quickLinks }: { quickLinks?: QuickLink[] }) {
             ))}
           </nav>
 
-          <div className="shrink-0 border-t border-[#E5E7EB] px-5 py-4 text-[13px] text-[#6B7280] dark:border-[#1E293B] dark:text-white/75">
-            Ph: 98950 48018 / 98470 33403
+          <div className="shrink-0 border-t border-[#E5E7EB] px-5 py-4 text-[13px] text-[#6B7280] dark:border-[#1E293B] dark:text-white/75 flex flex-col gap-0.5">
+            <span>Ph: 98470 33403</span>
+            <span className="pl-[26px]">98950 48018</span>
           </div>
         </aside>
       </div>

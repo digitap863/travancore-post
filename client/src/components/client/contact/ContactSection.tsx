@@ -4,19 +4,19 @@ const queries = [
   {
     Icon: FiHeadphones,
     title: "Customer Support",
-    phones: ["+91 98950 48018", "+91 98470 33403"],
+    phones: ["+91 98470 33403", "+91 98950 48018"],
     email: "customersupport@mm.co.in",
   },
   {
     Icon: FiSend,
     title: "News Desk",
-    phones: ["+91 98950 48018", "+91 98470 33403"],
+    phones: ["+91 98470 33403", "+91 98950 48018"],
     email: "onlineadvertising@mm.co.in",
   },
   {
     Icon: FiSend,
     title: "Advertising Related",
-    phones: ["+91 98950 48018", "+91 98470 33403"],
+    phones: ["+91 98470 33403", "+91 98950 48018"],
     email: "onlineadvertising@mm.co.in",
   },
 ];
@@ -39,13 +39,12 @@ export default function ContactSection() {
             Kochi, Kerala 682011
           </address>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold text-[#0BB4F0] dark:text-[#38BDF8]">
-            <a href="tel:+919895048018" className="hover:underline">
-              +91 98950 48018
-            </a>
-            <span className="text-[#2B2F55]/40 dark:text-white/30">|</span>
-            <a href="tel:+919847033403" className="hover:underline">
+          <div className="mt-2.5 flex flex-col gap-0.5 text-[12px] font-bold text-[#0BB4F0] dark:text-[#38BDF8]">
+            <a href="tel:+919847033403" className="w-fit hover:underline">
               +91 98470 33403
+            </a>
+            <a href="tel:+919895048018" className="w-fit hover:underline">
+              +91 98950 48018
             </a>
           </div>
 
@@ -77,20 +76,18 @@ export default function ContactSection() {
                 </div>
 
                 <div className="relative mt-[6px] pl-[3px] text-[11px] leading-[15px]">
-                  <div className="ml-[2px] flex flex-wrap items-center gap-x-2">
-                    {phones.map((phone, i) => (
-                      <span key={phone} className="inline-flex items-center gap-2">
-                        {i > 0 && <span className="opacity-50">/</span>}
-                        <a
-                          href={`tel:${phone.replace(/\s/g, "")}`}
-                          className="hover:underline"
-                        >
-                          {phone}
-                        </a>
-                      </span>
+                  <div className="ml-[2px] flex flex-col gap-0.5">
+                    {phones.map((phone) => (
+                      <a
+                        key={phone}
+                        href={`tel:${phone.replace(/\s/g, "")}`}
+                        className="w-fit hover:underline"
+                      >
+                        {phone}
+                      </a>
                     ))}
                   </div>
-                  <a href={`mailto:${email}`} className="block mt-[1px] hover:underline">
+                  <a href={`mailto:${email}`} className="block mt-[2px] hover:underline">
                     {email}
                   </a>
                 </div>
