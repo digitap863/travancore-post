@@ -1,12 +1,12 @@
 import { FiTarget, FiEye, FiFileText, FiBarChart2, FiFilm, FiVideo, FiVolume2, FiCalendar } from "react-icons/fi";
 
 const services = [
-  { Icon: FiFileText, title: "News 24 * 7", desc: "Local, regional and in-depth coverage" },
-  { Icon: FiBarChart2, title: "Business Media", desc: "Industry updates, trade and entrepreneur stories" },
-  { Icon: FiFilm, title: "Cinema & Entertainment", desc: "Movie news, interviews and promotions" },
-  { Icon: FiVideo, title: "Video Production", desc: "Ad films, Corporate videos and event coverage" },
-  { Icon: FiVolume2, title: "Advertising & Promotion", desc: "Result-driven media campaigns for businesses" },
-  { Icon: FiCalendar, title: "Events & Sponsorship", desc: "Live events, coverage and brand partnerships" },
+  { Icon: FiFileText, title: "News 24 * 7", desc: "Local, regional and in-depth coverage." },
+  { Icon: FiBarChart2, title: "Business Media", desc: "Industry updates, trade and entrepreneur stories." },
+  { Icon: FiFilm, title: "Cinema & Entertainment", desc: "Movie news, interviews and promotions." },
+  { Icon: FiVideo, title: "Video Production", desc: "Ad films, corporate videos and event coverage." },
+  { Icon: FiVolume2, title: "Advertising & Promotion", desc: "Result-driven media campaigns for businesses." },
+  { Icon: FiCalendar, title: "Events & Sponsorship", desc: "Live events, coverage and brand partnerships." },
 ];
 
 export default function MissionVisionSection() {

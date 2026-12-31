@@ -6,20 +6,20 @@ const services = [
   {
     Icon: MdOutlineNewspaper,
     title: "Ad Films",
-    desc: "Television, digital, and Social media ad films.",
-    points: ["Concept & Script", "Shoot & Direction", "Post-production & VFX"],
+    desc: "Television, digital, and social media ad films.",
+    points: ["Concept & Script", "Shoot & Direction", "Post-Production & VFX"],
   },
   {
     Icon: MdOutlineNewspaper,
     title: "Corporate Videos",
-    desc: "Company profile, training, international communication videos",
-    points: ["Brand stories", "Product Demos", "HR & Training"],
+    desc: "Company profile, training, international communication videos.",
+    points: ["Brand Stories", "Product Demos", "HR & Training"],
   },
   {
     Icon: FiFilm,
     title: "Event Coverage",
-    desc: "Multi-camera coverage for Conference, festivals, lounge events",
-    points: ["Live Streaming", "Highlight Reels", "Same-day Edit"],
+    desc: "Multi-camera coverage for conference, festivals, lounge events.",
+    points: ["Live Streaming", "Highlight Reels", "Same-Day Edit"],
   },
 ];
 
