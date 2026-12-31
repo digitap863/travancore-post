@@ -204,16 +204,6 @@ function useNow() {
   return now;
 }
 
-function malayalamDate(d: Date) {
-  const weekday = new Intl.DateTimeFormat("ml-IN", { weekday: "long" }).format(d);
-  const day = new Intl.DateTimeFormat("en-IN", { day: "numeric" }).format(d);
-  const month = new Intl.DateTimeFormat("ml-IN", { month: "long" }).format(d);
-  const time = d
-    .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true })
-    .replace(":", ".")
-    .toLowerCase();
-  return `${weekday}  ${day}- ${month}  ${time}`;
-}
 
 function englishDate(d: Date) {
   const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
@@ -229,7 +219,7 @@ function TopBar({ now }: { now: Date | null }) {
   return (
     <div translate="no" className="notranslate bg-[#04162F] text-white">
       <div className={`mx-auto max-w-[1400px] flex h-[30px] ${MAX_W} items-center justify-between px-4 text-[12px]`}>
-        <span className="truncate">{now ? malayalamDate(now) : "\u00A0"}</span>
+        <span className="truncate">{now ? englishDate(now) : "\u00A0"}</span>
 
         <div className="flex items-center gap-3 sm:gap-5">
           <Link href="/epaper" className="hidden hover:opacity-80 md:inline">
